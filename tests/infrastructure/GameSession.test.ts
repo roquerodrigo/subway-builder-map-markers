@@ -98,4 +98,26 @@ describe('GameSession', () => {
       expect(session.saveId()).toBeNull()
     })
   })
+
+  describe('sessionId', () => {
+    it('reads the playthrough id from the public api', () => {
+      const session = new GameSession({ gameState: { getGameSessionId: () => 'playthrough' } }, null)
+      expect(session.sessionId()).toBe('playthrough')
+    })
+
+    it('returns null on a game older than the session id', () => {
+      expect(new GameSession({}, null).sessionId()).toBeNull()
+    })
+
+    it('returns null for an empty id', () => {
+      expect(new GameSession({ gameState: { getGameSessionId: () => '' } }, null).sessionId()).toBeNull()
+    })
+
+    it('returns null instead of throwing when the api throws', () => {
+      const getGameSessionId = (): string => {
+        throw new Error('no game')
+      }
+      expect(new GameSession({ gameState: { getGameSessionId } }, null).sessionId()).toBeNull()
+    })
+  })
 })

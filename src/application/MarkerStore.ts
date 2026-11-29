@@ -38,6 +38,7 @@ interface PendingWrite {
   groups: MarkerGroup[]
   markers: Marker[]
   saveId: null | string
+  sessionId: null | string
 }
 
 const PERSIST_DEBOUNCE_MS = 250
@@ -47,9 +48,10 @@ const PERSIST_DEBOUNCE_MS = 250
 // and (debounced) persists.
 //
 // Markers and groups are scoped to the current save: keyed by the loaded save's id and
-// mirrored to a per-city "recent" cache. The game reopens the newest autosave (a
-// different file each time), so a save's own bucket is often empty on load and inherits
-// from the city cache — that's how the same game keeps its board across sessions. A
+// mirrored to the playthrough's session bucket and a per-city "recent" cache. The game
+// reopens the newest autosave (a different file each time), so a save's own bucket is
+// often empty on load and inherits from the session bucket — the game keeps its session
+// id across autosaves — or, for a save older than that id, from the city cache. A
 // brand-new game (onGameInit → startNewGame) starts empty and stops reading that cache
 // until a save is loaded, so it can't inherit the previous game's board. Nothing is
 // ever deleted to achieve that: the cache is the only thread holding a board between
@@ -78,6 +80,7 @@ export class MarkerStore {
   private retiredColors = new Set<string>()
   private saveId: null | string = null
   private selectedId: null | string = null
+  private sessionId: null | string = null
 
   constructor(
     private readonly repository: MarkerRepository,
@@ -339,6 +342,7 @@ export class MarkerStore {
     // slower sync read a newer save than the one it was called for and race the sync
     // that actually owns it.
     const saveId = this.session.saveId()
+    const sessionId = this.session.sessionId()
     const city = this.session.cityCode()
 
     // An edit still inside the debounce window isn't in the buckets yet, and the
@@ -353,20 +357,22 @@ export class MarkerStore {
       // and a sync runs on every autosave.
       this.freshGame = false
       this.saveId = saveId
+      this.sessionId = sessionId
       this.city = city
       this.loadToken++
 
       return
     }
 
-    if (saveId === this.saveId && city === this.city && this.loadToken > 0) {
+    if (saveId === this.saveId && sessionId === this.sessionId && city === this.city && this.loadToken > 0) {
       return
     }
     const wasUnsaved = this.saveId === null
     this.saveId = saveId
+    this.sessionId = sessionId
     this.city = city
     const token = ++this.loadToken
-    const loaded = await this.loadData(saveId, city)
+    const loaded = await this.loadData(saveId, sessionId, city)
     if (token !== this.loadToken) {
       return // superseded by a newer sync
     }
@@ -457,26 +463,44 @@ export class MarkerStore {
       await this.repository.saveForSave(pending.saveId, pending.markers, pending.city)
       await this.repository.saveGroupsForSave(pending.saveId, pending.groups, pending.city)
     }
+    if (pending.sessionId) {
+      await this.repository.saveForSession(pending.sessionId, pending.markers, pending.city)
+      await this.repository.saveGroupsForSession(pending.sessionId, pending.groups, pending.city)
+    }
     if (pending.city) {
       await this.repository.saveRecent(pending.city, pending.markers)
       await this.repository.saveGroupsRecent(pending.city, pending.groups)
     }
   }
 
-  // Save's own bucket, empty on load → inherit the city's recent board → the newest
-  // board this city has in any bucket → empty. Markers gate the choice; the folders of
-  // the same bucket come along with them.
+  // Save's own bucket, empty on load → the playthrough's session bucket → the city's
+  // recent board → the newest board this city has in any bucket → empty. Markers gate
+  // the choice; the folders of the same bucket come along with them.
+  //
+  // The session bucket comes after the save's own so loading an older save of the same
+  // playthrough still opens the board filed under that file. It is read even for a
+  // brand-new game: a session id names one playthrough, so it can't be another game's.
   //
   // That third step is what keeps a lost key from reading as a lost board: the game
   // reopens a fresh autosave whose bucket is empty, and if the city cache is gone too
   // — it has been deleted out from under the mod — the board is still there, filed
   // under the saves it was drawn in. Showing an empty map with the board one bucket
   // away is how the player's work went missing.
-  private async loadData(saveId: null | string, city: null | string): Promise<{ groups: MarkerGroup[], markers: Marker[] }> {
+  private async loadData(
+    saveId: null | string,
+    sessionId: null | string,
+    city: null | string,
+  ): Promise<{ groups: MarkerGroup[], markers: Marker[] }> {
     if (saveId) {
       const own = await this.repository.loadForSave(saveId)
       if (own.length > 0) {
         return migrated({ groups: await this.repository.loadGroupsForSave(saveId), markers: own })
+      }
+    }
+    if (sessionId) {
+      const playthrough = await this.repository.loadForSession(sessionId)
+      if (playthrough.length > 0) {
+        return migrated({ groups: await this.repository.loadGroupsForSession(sessionId), markers: playthrough })
       }
     }
     if (city && this.inheritsCityCache) {
@@ -508,6 +532,7 @@ export class MarkerStore {
       groups: this.groupList,
       markers: withLegacyGroupIds(this.markers, this.groupList),
       saveId: this.saveId,
+      sessionId: this.sessionId,
     }
     if (this.persistTimer !== null) {
       clearTimeout(this.persistTimer)

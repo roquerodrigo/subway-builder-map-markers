@@ -67,6 +67,25 @@ describe('MarkerRepository', () => {
     expect([...storage.entries.keys()]).toEqual(['save:sao-paulo', 'recent:sao-paulo'])
   })
 
+  it('round-trips the markers and folders of a playthrough under their own keys', async () => {
+    const storage = createMemoryStorage()
+    const repository = new MarkerRepository(storage)
+    const folder = { color: null, hidden: false, id: 'group-1', markerIds: ['marker-1'], name: 'Line 1' }
+    await repository.saveForSession('session-a', [marker()], 'RMSP')
+    await repository.saveGroupsForSession('session-a', [folder], 'RMSP')
+    expect(await repository.loadForSession('session-a')).toEqual([marker()])
+    expect(await repository.loadGroupsForSession('session-a')).toEqual([folder])
+    expect([...storage.entries.keys()]).toEqual(['session:session-a', 'groups:session:session-a'])
+  })
+
+  it('recovers a stranded board from a playthrough bucket', async () => {
+    const repository = new MarkerRepository(createMemoryStorage())
+    vi.spyOn(console, 'warn').mockImplementation(() => undefined)
+    await repository.saveForSession('session-a', [marker({ label: 'kept by the session' })], 'RMSP')
+    const recovered = await repository.loadLatestForCity('RMSP')
+    expect(recovered?.markers.map((stored) => stored.label)).toEqual(['kept by the session'])
+  })
+
   it('stores a schema version alongside the markers', async () => {
     const storage = createMemoryStorage()
     const repository = new MarkerRepository(storage)

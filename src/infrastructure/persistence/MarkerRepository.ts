@@ -7,12 +7,15 @@ import { logger } from '@/shared/Logger'
 
 const SCHEMA_VERSION = 1
 const SAVE_PREFIX = 'save:'
+const SESSION_PREFIX = 'session:'
 const RECENT_PREFIX = 'recent:'
+const BOARD_PREFIXES = [SAVE_PREFIX, SESSION_PREFIX, RECENT_PREFIX]
 // Folders live in their own keys, next to the markers of the same bucket. Keeping them
 // out of the marker payload means an existing marker bucket loads unchanged (no schema
 // migration, so no risk of dropping markers over a version bump), and a save from
 // before folders existed simply reads back an empty folder list.
 const GROUPS_SAVE_PREFIX = 'groups:save:'
+const GROUPS_SESSION_PREFIX = 'groups:session:'
 const GROUPS_RECENT_PREFIX = 'groups:recent:'
 
 interface Candidate {
@@ -40,13 +43,11 @@ interface StoredPayload {
   version: number
 }
 
-// Persists a save's board (markers + folders) scoped to the current save. Four keys,
-// all in the mod's own storage: `save:<saveId>` / `groups:save:<saveId>` hold a
-// specific save's markers and folders, and `recent:<cityCode>` / `groups:recent:<cityCode>`
-// cache the most recent board per city so the same game keeps it across sessions (the
-// game reopens the newest autosave — a different file — so its own bucket is empty and
-// inherits from here). All reads are defensive: a malformed payload yields an empty set
-// and heals unknown icons/fields rather than throwing.
+// Persists a board (markers + folders), each in a marker key and a `groups:` key of the
+// mod's own storage: `save:<saveId>` for the loaded save file, `session:<sessionId>`
+// for the playthrough (the game's session id, kept by its autosaves and "save as"), and
+// `recent:<cityCode>`, the newest board per city. All reads are defensive: a malformed
+// payload yields an empty set and heals unknown icons/fields rather than throwing.
 export class MarkerRepository {
   constructor(private readonly storage: ModStorage) {}
 
@@ -54,8 +55,16 @@ export class MarkerRepository {
     return this.read(SAVE_PREFIX + saveId)
   }
 
+  async loadForSession(sessionId: string): Promise<Marker[]> {
+    return this.read(SESSION_PREFIX + sessionId)
+  }
+
   async loadGroupsForSave(saveId: string): Promise<MarkerGroup[]> {
     return this.readGroups(GROUPS_SAVE_PREFIX + saveId)
+  }
+
+  async loadGroupsForSession(sessionId: string): Promise<MarkerGroup[]> {
+    return this.readGroups(GROUPS_SESSION_PREFIX + sessionId)
   }
 
   async loadGroupsRecent(cityCode: string): Promise<MarkerGroup[]> {
@@ -72,7 +81,7 @@ export class MarkerRepository {
     let match: Candidate | null = null
     let unlabelled: Candidate | null = null
     for (const key of keys) {
-      if (!key.startsWith(SAVE_PREFIX) && !key.startsWith(RECENT_PREFIX)) {
+      if (!BOARD_PREFIXES.some((prefix) => key.startsWith(prefix))) {
         continue
       }
       const payload = await this.storage.get<null | StoredPayload>(key, null)
@@ -109,8 +118,16 @@ export class MarkerRepository {
     await this.write(SAVE_PREFIX + saveId, markers, cityCode)
   }
 
+  async saveForSession(sessionId: string, markers: Marker[], cityCode: null | string): Promise<void> {
+    await this.write(SESSION_PREFIX + sessionId, markers, cityCode)
+  }
+
   async saveGroupsForSave(saveId: string, groups: MarkerGroup[], cityCode: null | string): Promise<void> {
     await this.writeGroups(GROUPS_SAVE_PREFIX + saveId, groups, cityCode)
+  }
+
+  async saveGroupsForSession(sessionId: string, groups: MarkerGroup[], cityCode: null | string): Promise<void> {
+    await this.writeGroups(GROUPS_SESSION_PREFIX + sessionId, groups, cityCode)
   }
 
   async saveGroupsRecent(cityCode: string, groups: MarkerGroup[]): Promise<void> {
