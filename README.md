@@ -136,7 +136,8 @@ Requires Node. The dev scripts are macOS-only (they use the macOS app paths).
 ```bash
 npm install
 npm run install-mod    # build + copy the mod into the game
-npm run debug          # relaunch the game with DevTools + a CDP port
+npm run debug          # relaunch the game with DevTools, a CDP port and agent control
+npm run control -- get_game_status  # drive the game through its agent-control server
 npm run play           # install-mod, then debug
 npm run package        # build the release assets into dist/release/
 npm test               # vitest run
@@ -159,7 +160,8 @@ subway-builder-map-markers/
 │   ├── build.mjs         #   esbuild → dist/index.js (one IIFE)
 │   ├── install-mod.mjs   #   copy the built mod into the game
 │   ├── package-release.mjs #  the ZIP + standalone manifest for a release
-│   ├── debug.mjs         #   relaunch the game with DevTools + a CDP port
+│   ├── debug.mjs         #   relaunch the game with DevTools, CDP and agent control
+│   ├── control.mjs       #   call the game's agent-control server (new game, build, save)
 │   └── cdp-eval.mjs      #   evaluate JS in the running renderer (inspection)
 ├── tests/                # vitest + jsdom, mirrors src/ (90% coverage floor)
 ├── docs/
@@ -174,7 +176,7 @@ API reference: <https://www.subwaybuilder.com/docs/v1.0.0/api-reference>
 
 | Var | Default | Used by |
 |---|---|---|
-| `SB_DATA_DIR` | `~/Library/Application Support/metro-maker4` | `install-mod` (mod lands in `<dir>/mods/map-markers/`) |
+| `SB_DATA_DIR` | `~/Library/Application Support/metro-maker4` | `install-mod` (mod lands in `<dir>/mods/map-markers/`), `control` (reads `<dir>/control.json`) |
 | `SB_APP` | `/Applications/Subway Builder.app` | `debug` (the `.app` bundle to launch) |
 | `SB_DEBUG_PORT` | `9222` | `debug` / `cdp-eval` (Chrome DevTools Protocol port) |
 

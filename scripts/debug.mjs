@@ -8,7 +8,8 @@
 // The env var only applies on a fresh launch and macOS `open` drops it, so the
 // running game is quit and its binary started directly.
 //
-// Also opens a Chrome DevTools Protocol port (SB_DEBUG_PORT, default 9222) so the
+// Also enables the game's agent-control server (--control; see scripts/control.mjs) and
+// opens a Chrome DevTools Protocol port (SB_DEBUG_PORT, default 9222) so the
 // running renderer can be inspected from scripts/cdp-eval.mjs. See
 // docs/inspecting-the-game.md.
 //
@@ -63,8 +64,8 @@ const logPath = path.join(logsDir, `debug-${stamp}.log`);
 const fh = fs.openSync(logPath, "w");
 
 const port = process.env.SB_DEBUG_PORT || "9222";
-const child = spawn(exe, [`--remote-debugging-port=${port}`], {
-  env: { ...process.env, DEBUG_PROD: "true" },
+const child = spawn(exe, [`--remote-debugging-port=${port}`, "--control"], {
+  env: { ...process.env, DEBUG_PROD: "true", SB_CONTROL: "1" },
   detached: true,
   stdio: ["ignore", fh, fh],
 });
@@ -72,3 +73,4 @@ child.unref();
 
 console.log(`debug: ${name} (DEBUG_PROD, CDP :${port}) launched -> log ${logPath}`);
 console.log(`inspect with: node scripts/cdp-eval.mjs '<js expression>'`);
+console.log(`control with: node scripts/control.mjs --tools`);
