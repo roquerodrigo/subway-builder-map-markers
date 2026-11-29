@@ -1,5 +1,24 @@
 # Changelog
 
+## [1.4.0](https://github.com/roquerodrigo/subway-builder-map-markers/compare/v1.3.0...v1.4.0) (2026-11-29)
+
+Markers can now be exported and imported as JSON files, new markers follow the game's Station names setting, and markers stay with their own game across autosaves.
+
+### New features
+
+- Settings now has a Backup section: Export markers saves the game's markers and folders to a JSON file, and Import markers replaces them with an exported file after asking for confirmation. ([#48](https://github.com/roquerodrigo/subway-builder-map-markers/pull/48))
+- An example board of 328 current and planned São Paulo rail stations, with one folder per line, is included and can be imported into a São Paulo game. ([#48](https://github.com/roquerodrigo/subway-builder-map-markers/pull/48))
+- New markers follow the game's Station names setting: with Nearest intersection, a marker is named after the two nearest streets, as the game names a station built there. ([#46](https://github.com/roquerodrigo/subway-builder-map-markers/pull/46))
+
+### Improvements
+
+- Street name abbreviations in new marker names follow the game's current rules, so Saint becomes St and an existing St is kept. ([#46](https://github.com/roquerodrigo/subway-builder-map-markers/pull/46))
+
+### Bug fixes
+
+- Reopening a game's newest autosave showed the markers of the last game played in the same city; markers now stay with their own game across autosaves. ([#46](https://github.com/roquerodrigo/subway-builder-map-markers/pull/46))
+- The Map Markers panel no longer closes by itself when the city or map finishes loading while it is open. ([#46](https://github.com/roquerodrigo/subway-builder-map-markers/pull/46))
+
 ## [1.3.0](https://github.com/roquerodrigo/subway-builder-map-markers/compare/v1.2.1...v1.3.0) (2026-11-03)
 
 This release lets folders serve as lines: markers join them from the map, lines are drawn through their stations, and new markers are named after nearby streets.
