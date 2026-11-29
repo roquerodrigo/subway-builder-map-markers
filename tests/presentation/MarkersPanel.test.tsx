@@ -1,6 +1,7 @@
 import { act, createEvent, fireEvent, render, screen } from '@testing-library/react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
+import type { BoardTransfer } from '@/application/BoardTransfer'
 import type { MarkerStore } from '@/application/MarkerStore'
 import type { SettingsStore } from '@/application/SettingsStore'
 import type { MarkerGroup } from '@/domain/group/MarkerGroup'
@@ -107,6 +108,7 @@ function renderPanel(markers: Marker[] = [], groups: MarkerGroup[] = []) {
     controller: controller as unknown as MapMarkersController,
     settings: settings as unknown as SettingsStore,
     store: store as unknown as MarkerStore,
+    transfer: { exportBoard: vi.fn(), importBoard: vi.fn() } as unknown as BoardTransfer,
   } satisfies PanelDependencies
   const MarkersPanel = createMarkersPanel(dependencies)
   const view = render(<MarkersPanel />)

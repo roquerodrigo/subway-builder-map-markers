@@ -1,3 +1,4 @@
+import type { BoardTransfer } from '@/application/BoardTransfer'
 import type { MarkerStore } from '@/application/MarkerStore'
 import type { SettingsStore } from '@/application/SettingsStore'
 import type { MapMarkersController } from '@/infrastructure/map/MapMarkersController'
@@ -12,4 +13,5 @@ export interface PanelDependencies {
   controller: MapMarkersController
   settings: SettingsStore
   store: MarkerStore
+  transfer: BoardTransfer
 }

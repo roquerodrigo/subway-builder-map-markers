@@ -173,6 +173,11 @@ coverage floor in `vitest.config.ts` that CI enforces. Non-obvious:
   backdrop eats the map's wheel/drag events, and the map must stay interactive.
 - **No `window.confirm`/`alert`** — a native dialog blocks the renderer and can't be
   dismissed over CDP ("remove all" uses an inline two-click confirm).
+- **Exporting opens the native "Save as" dialog.** The game handles no `will-download`,
+  so Electron asks where to save the link download, and that dialog can't be answered
+  over CDP. A live check wraps `URL.createObjectURL` to read the blob instead; an import
+  is driven by setting the file input's `files` from a `DataTransfer`. **Import adds a
+  copy** of the file's board (fresh ids) and never replaces what is there.
 - **`reloadMods` stacks the mod** (a fresh bootstrap per call, orphaning old
   stores/wrappers), and an orphan can persist **stale state** on the next autosave (this
   wrote hidden-folder flags and a shrunken marker count to a save). For any live check of

@@ -1,3 +1,4 @@
+import type { Board } from '@/domain/backup/BoardBackup'
 import type { MarkerGroup } from '@/domain/group/MarkerGroup'
 import type { Marker } from '@/domain/marker/Marker'
 import type { MarkerSeed } from '@/domain/marker/MarkerFactory'
@@ -6,6 +7,7 @@ import type { MarkerRepository } from '@/infrastructure/persistence/MarkerReposi
 import type { GameSession } from '@/infrastructure/store/GameSession'
 import type { Coordinate } from '@/shared/game/Coordinate'
 
+import { copyOfBoard } from '@/domain/backup/BoardBackup'
 import { withLegacyGroupIds, withSequencesFromLegacy } from '@/domain/group/LegacyGroupLink'
 import { createGroup } from '@/domain/group/MarkerGroupFactory'
 import { iconForMembership } from '@/domain/marker/InterchangeIcon'
@@ -13,6 +15,7 @@ import { createMarker } from '@/domain/marker/MarkerFactory'
 import { colorForMembership } from '@/domain/marker/MembershipColor'
 import { moveAfter, moveBefore } from '@/domain/ordering/ItemOrder'
 import { insertionIndexFor, orderAlongPath } from '@/domain/route/PathOrder'
+import { newId } from '@/shared/id'
 
 // A marker dropped by the panel: which list it was dragged out of and which one it was
 // dropped into (null being the ungrouped list). Dragging moves; the card's folder chips
@@ -142,6 +145,16 @@ export class MarkerStore {
 
   groups(): MarkerGroup[] {
     return this.groupList
+  }
+
+  // Added next to the board, never over it: an import is a copy, so nothing already on
+  // the board is replaced or lost.
+  importBoard(board: Board): void {
+    const copy = copyOfBoard(board, newId)
+    this.markers = [...this.markers, ...copy.markers]
+    this.groupList = [...this.groupList, ...copy.groups]
+    this.selectedId = null
+    this.commit()
   }
 
   // Reorder a folder against another one. Folder order is the order of this list, which
