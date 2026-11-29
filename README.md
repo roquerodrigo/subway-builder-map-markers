@@ -33,10 +33,11 @@ markers around with it open. Two tabs: **Markers** and **Settings**.
 
 **Add one** — click **Add marker**, then click anywhere on the map to drop it (the
 pointer carries a marker pin while it's armed). It arrives **named after the streets
-around it**, the way the game names a station built there — the street the line crosses
-wins, as it does in the game. Drop it **on a folder's line**, or place it while a folder
-is open, and it joins that folder: at the point of the line it landed on, in the
-folder's color.
+around it**, the way the game names a station built there, following the game's
+**Station names** setting: the street the line crosses wins, as it does in the game, or
+the nearest intersection ("Rua A/Rua B") when the game is set to name stations that way.
+Drop it **on a folder's line**, or place it while a folder is open, and it joins that
+folder: at the point of the line it landed on, in the folder's color.
 
 **Edit one** — every marker gets a card with its **name**, a row of **color**
 swatches and a row of **icons** (station, bus, interchange, point, highlight, flag,

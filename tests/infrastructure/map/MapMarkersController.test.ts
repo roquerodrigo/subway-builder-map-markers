@@ -67,6 +67,7 @@ describe('MapMarkersController', () => {
   let controller: MapMarkersController
   let currentMap: FakeGlMap | null
   let map: FakeGlMap
+  let prepareNamer: ReturnType<typeof vi.fn>
   let settings: SettingsStore
   let store: MarkerStore
 
@@ -76,7 +77,8 @@ describe('MapMarkersController', () => {
     api = { utils: { getMap: (): unknown => currentMap } }
     store = new MarkerStore(new MarkerRepository(createModStorage()), new GameSession(api, null))
     settings = new SettingsStore(createSettingsRepository({ ...DEFAULT_SETTINGS, ...options.settings }))
-    const namer = { nameFor: options.namer ?? ((): null => null) } as unknown as RoadNamer
+    prepareNamer = vi.fn()
+    const namer = { nameFor: options.namer ?? ((): null => null), prepare: prepareNamer } as unknown as RoadNamer
     controller = new MapMarkersController(api, store, settings, namer)
   }
 
@@ -498,6 +500,13 @@ describe('MapMarkersController', () => {
       controller.togglePlacement()
       map.emit('click', { lngLat: { lat: 0, lng: 0 } })
       expect(store.all()[0].label).toBe('Av Paulista')
+    })
+
+    it('reads the player s naming scheme as soon as placement is armed', () => {
+      build()
+      controller.start()
+      controller.togglePlacement()
+      expect(prepareNamer).toHaveBeenCalledOnce()
     })
 
     it('falls back to the board s numbering where the roads say nothing', () => {

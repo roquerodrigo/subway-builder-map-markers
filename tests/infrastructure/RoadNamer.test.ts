@@ -3,6 +3,7 @@ import { describe, expect, it, vi } from 'vitest'
 import type { StoreCallbacks } from '@/shared/game/StoreCallbacks'
 
 import { RoadNamer } from '@/infrastructure/game/RoadNamer'
+import { StationNamingSchemeSetting } from '@/infrastructure/game/StationNamingSchemeSetting'
 
 interface IndexedRoad {
   feature: { geometry: { coordinates: number[][], type: string }, properties: { name?: string } }
@@ -31,6 +32,20 @@ describe('RoadNamer', () => {
   it('prefers the street the line crosses when it knows which way the line runs', () => {
     const namer = new RoadNamer(withRoads([road('Along Avenue', ALONG), road('Cross Street', CROSS)]))
     expect(namer.nameFor([0, 0], 90)).toBe('Cross St')
+  })
+
+  it('names the nearest intersection under the player s intersection scheme', () => {
+    const scheme = new StationNamingSchemeSetting()
+    vi.spyOn(scheme, 'current').mockReturnValue('intersection')
+    const namer = new RoadNamer(withRoads([road('Along Avenue', ALONG), road('Cross Street', CROSS)]), scheme)
+    expect(namer.nameFor([0, 0], 0)).toBe('Along Av/Cross St')
+  })
+
+  it('refreshes the naming scheme when asked to get ready', () => {
+    const scheme = new StationNamingSchemeSetting()
+    const refresh = vi.spyOn(scheme, 'refresh').mockResolvedValue()
+    new RoadNamer(null, scheme).prepare()
+    expect(refresh).toHaveBeenCalledOnce()
   })
 
   it('searches a box around the marker, widening as the naming asks', () => {
