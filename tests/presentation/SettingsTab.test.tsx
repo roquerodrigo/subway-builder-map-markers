@@ -1,6 +1,7 @@
 import { fireEvent, render, screen } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
 
+import type { BoardTransfer } from '@/application/BoardTransfer'
 import type { SettingsStore } from '@/application/SettingsStore'
 import type { MarkerSettings } from '@/domain/settings/MarkerSettings'
 
@@ -28,7 +29,8 @@ function createSettingsDouble(initial: Partial<MarkerSettings> = {}) {
 
 function renderTab(initial: Partial<MarkerSettings> = {}) {
   const settings = createSettingsDouble(initial)
-  render(<SettingsTab settings={settings as unknown as SettingsStore} />)
+  const transfer = { exportBoard: vi.fn(), importBoard: vi.fn() } as unknown as BoardTransfer
+  render(<SettingsTab settings={settings as unknown as SettingsStore} transfer={transfer} />)
 
   return settings
 }

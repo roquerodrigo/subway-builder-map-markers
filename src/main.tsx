@@ -1,5 +1,7 @@
+import { BoardTransfer } from '@/application/BoardTransfer'
 import { MarkerStore } from '@/application/MarkerStore'
 import { SettingsStore } from '@/application/SettingsStore'
+import { downloadTextFile } from '@/infrastructure/backup/TextFileDownload'
 import { RoadNamer } from '@/infrastructure/game/RoadNamer'
 import { StationNamer } from '@/infrastructure/game/StationNamer'
 import { MapMarkersController } from '@/infrastructure/map/MapMarkersController'
@@ -39,7 +41,8 @@ function bootstrap(): void {
   // e.g. after the game window is resized.
   clampStoredPanelGeometry()
 
-  const panel = createMarkersPanel({ api, controller, settings, store })
+  const transfer = new BoardTransfer(store, () => session.cityCode(), downloadTextFile)
+  const panel = createMarkersPanel({ api, controller, settings, store, transfer })
   const registrar = new FloatingPanelRegistrar(api, panel, () => {
     clampStoredPanelGeometry()
     controller.syncToMap()

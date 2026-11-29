@@ -105,6 +105,16 @@ Global display settings, applied to every marker:
 - **Magnetic snap** — a dragged marker snaps onto that ideal spacing.
 - **Show names** — each marker's name on the map.
 
+### Backup
+
+At the bottom of **Settings**:
+
+- **Export markers** — saves this game's markers and folders to a JSON file
+  (`map-markers-<city>-<date>.json`); the game asks where to save it.
+- **Import markers** — adds the markers and folders of an exported file to this game,
+  next to the ones already there. Nothing on the board is replaced, so importing into
+  another game, or into a new one, copies a sketch across.
+
 ## Where your markers live
 
 Markers belong to the **game you are playing**, so two games in the same city keep

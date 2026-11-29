@@ -28,7 +28,7 @@ const UNGROUPED_DROP_STYLE = { borderRadius: '0.5rem', boxShadow: 'inset 0 0 0 1
 // global display settings (the SettingsStore). Both stores are observed by the map
 // layers, so the panel and the map never drift.
 export function createMarkersPanel(dependencies: PanelDependencies): () => JSX.Element {
-  const { controller, settings, store } = dependencies
+  const { controller, settings, store, transfer } = dependencies
 
   return function MarkersPanel(): JSX.Element {
     const { groups, markers, selectedId } = useMarkers(store)
@@ -299,7 +299,7 @@ export function createMarkersPanel(dependencies: PanelDependencies): () => JSX.E
         {tab === 'settings' ?
             (
               <div className="mt-3 min-h-0 flex-1 overflow-auto">
-                <SettingsTab settings={settings} />
+                <SettingsTab settings={settings} transfer={transfer} />
               </div>
             ) :
             (

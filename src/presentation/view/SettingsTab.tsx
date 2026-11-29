@@ -1,3 +1,4 @@
+import type { BoardTransfer } from '@/application/BoardTransfer'
 import type { SettingsStore } from '@/application/SettingsStore'
 
 import {
@@ -9,16 +10,19 @@ import {
   RADIUS_STEP_METERS,
 } from '@/domain/settings/MarkerSettings'
 import { h } from '@/infrastructure/ui/react'
+import { BackupSection } from '@/presentation/components/BackupSection'
 import { Toggle } from '@/presentation/components/Toggle'
 import { useSettings } from '@/presentation/hooks/useSettings'
 
 export interface SettingsTabProps {
   settings: SettingsStore
+  transfer: BoardTransfer
 }
 
-// The global display settings: the influence radius and the show/hide toggles.
-// Editing here writes to the shared SettingsStore, which the map layers observe.
-export function SettingsTab({ settings }: SettingsTabProps): JSX.Element {
+// The global display settings (the influence radius and the show/hide toggles), and
+// the board's backup to and from a file. Settings edits write to the shared
+// SettingsStore, which the map layers observe.
+export function SettingsTab({ settings, transfer }: SettingsTabProps): JSX.Element {
   const current = useSettings(settings)
 
   return (
@@ -104,6 +108,10 @@ export function SettingsTab({ settings }: SettingsTabProps): JSX.Element {
           label="Name stations from markers"
           onChange={(value) => settings.update({ nameStationsFromMarkers: value })}
         />
+      </div>
+
+      <div className="border-t border-border pt-4">
+        <BackupSection transfer={transfer} />
       </div>
     </div>
   )
