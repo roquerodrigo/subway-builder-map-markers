@@ -10,8 +10,13 @@ function chooseFile(file: File): void {
   fireEvent.change(screen.getByLabelText('Markers file to import'), { target: { files: [file] } })
 }
 
-function renderSection(exported: BoardExportOutcome, imported: BoardImportOutcome = { folders: 0, markers: 0, ok: true }) {
+function renderSection(
+  exported: BoardExportOutcome,
+  imported: BoardImportOutcome = { folders: 0, markers: 0, ok: true },
+  boardSize = 0,
+) {
   const transfer = {
+    boardSize: vi.fn(() => boardSize),
     exportBoard: vi.fn(() => exported),
     importBoard: vi.fn<(contents: string) => BoardImportOutcome>(() => imported),
   }
@@ -42,7 +47,27 @@ describe('BackupSection', () => {
     expect(input.accept).toBe('application/json,.json')
   })
 
-  it('imports the chosen file and says what it added', async () => {
+  it('asks before replacing the markers already on the board', () => {
+    renderSection({ ok: false, reason: '' }, undefined, 3)
+    const input = screen.getByLabelText<HTMLInputElement>('Markers file to import')
+    const click = vi.spyOn(input, 'click').mockImplementation(() => undefined)
+
+    fireEvent.click(screen.getByRole('button', { name: 'Import markers' }))
+    expect(click).not.toHaveBeenCalled()
+    fireEvent.click(screen.getByRole('button', { name: 'Replace 3 markers?' }))
+
+    expect(click).toHaveBeenCalledOnce()
+    expect(screen.getByRole('button', { name: 'Import markers' })).toBeTruthy()
+  })
+
+  it('drops the replace question when the button loses focus', () => {
+    renderSection({ ok: false, reason: '' }, undefined, 1)
+    fireEvent.click(screen.getByRole('button', { name: 'Import markers' }))
+    fireEvent.blur(screen.getByRole('button', { name: 'Replace 1 marker?' }))
+    expect(screen.getByRole('button', { name: 'Import markers' })).toBeTruthy()
+  })
+
+  it('imports the chosen file and says what it brought in', async () => {
     const transfer = renderSection({ ok: false, reason: '' }, { folders: 1, markers: 1, ok: true })
     chooseFile(new File(['{"markers":[]}'], 'markers.json', { type: 'application/json' }))
     await waitFor(() => expect(screen.getByRole('status').textContent).toBe('Imported 1 marker and 1 folder.'))

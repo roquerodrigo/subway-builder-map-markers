@@ -9,7 +9,7 @@ export type BoardImportOutcome = { folders: number, markers: number, ok: true } 
 export type SaveTextFile = (fileName: string, contents: string) => void
 
 // Moves the current board in and out of a JSON file. Exporting writes the markers and
-// folders as they are; importing adds the file's board to the current one as copies.
+// folders as they are; importing replaces the current board with the file's.
 export class BoardTransfer {
   constructor(
     private readonly store: MarkerStore,
@@ -17,6 +17,10 @@ export class BoardTransfer {
     private readonly saveFile: SaveTextFile,
     private readonly clock: () => Date = () => new Date(),
   ) {}
+
+  boardSize(): number {
+    return this.store.all().length
+  }
 
   exportBoard(): BoardExportOutcome {
     const markers = this.store.all()
@@ -43,7 +47,7 @@ export class BoardTransfer {
     if (!reading.ok) {
       return reading
     }
-    this.store.importBoard(reading.board)
+    this.store.replaceBoard(reading.board)
 
     return { folders: reading.board.groups.length, markers: reading.board.markers.length, ok: true }
   }

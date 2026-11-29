@@ -8,7 +8,6 @@ import {
   BOARD_BACKUP_FORMAT,
   boardBackupFileName,
   boardBackupOf,
-  copyOfBoard,
   readBoardBackup,
 } from '@/domain/backup/BoardBackup'
 
@@ -107,19 +106,5 @@ describe('readBoardBackup', () => {
 
   it('reads a file with markers and no folders', () => {
     expect(readBoardBackup({ markers: [marker('a')] })).toEqual({ board: { groups: [], markers: [marker('a')] }, ok: true })
-  })
-})
-
-describe('copyOfBoard', () => {
-  it('gives every marker and folder a fresh id and keeps the folders pointing at their markers', () => {
-    let next = 0
-    const copy = copyOfBoard(
-      { groups: [folder('line', ['a', 'b'])], markers: [marker('a'), marker('b')] },
-      () => `new-${++next}`,
-    )
-    expect(copy.markers.map((copied) => copied.id)).toEqual(['new-1', 'new-2'])
-    expect(copy.groups[0].id).toBe('new-3')
-    expect(copy.groups[0].markerIds).toEqual(['new-1', 'new-2'])
-    expect(copy.markers[0].label).toBe('a')
   })
 })

@@ -7,7 +7,6 @@ import type { MarkerRepository } from '@/infrastructure/persistence/MarkerReposi
 import type { GameSession } from '@/infrastructure/store/GameSession'
 import type { Coordinate } from '@/shared/game/Coordinate'
 
-import { copyOfBoard } from '@/domain/backup/BoardBackup'
 import { withLegacyGroupIds, withSequencesFromLegacy } from '@/domain/group/LegacyGroupLink'
 import { createGroup } from '@/domain/group/MarkerGroupFactory'
 import { iconForMembership } from '@/domain/marker/InterchangeIcon'
@@ -15,7 +14,6 @@ import { createMarker } from '@/domain/marker/MarkerFactory'
 import { colorForMembership } from '@/domain/marker/MembershipColor'
 import { moveAfter, moveBefore } from '@/domain/ordering/ItemOrder'
 import { insertionIndexFor, orderAlongPath } from '@/domain/route/PathOrder'
-import { newId } from '@/shared/id'
 
 // A marker dropped by the panel: which list it was dragged out of and which one it was
 // dropped into (null being the ungrouped list). Dragging moves; the card's folder chips
@@ -147,16 +145,6 @@ export class MarkerStore {
     return this.groupList
   }
 
-  // Added next to the board, never over it: an import is a copy, so nothing already on
-  // the board is replaced or lost.
-  importBoard(board: Board): void {
-    const copy = copyOfBoard(board, newId)
-    this.markers = [...this.markers, ...copy.markers]
-    this.groupList = [...this.groupList, ...copy.groups]
-    this.selectedId = null
-    this.commit()
-  }
-
   // Reorder a folder against another one. Folder order is the order of this list, which
   // is also the order the panel draws them in.
   moveGroup(movedId: string, targetId: string, side: DropSide): void {
@@ -266,6 +254,15 @@ export class MarkerStore {
     if (changed) {
       this.commit()
     }
+  }
+
+  // The file's board takes the place of this game's: importing the board a game was
+  // exported from must leave it as it was, not twice over.
+  replaceBoard(board: Board): void {
+    this.markers = board.markers
+    this.groupList = board.groups
+    this.selectedId = null
+    this.commit()
   }
 
   // A save was loaded (onGameLoaded), so whatever new game was pending isn't one: this

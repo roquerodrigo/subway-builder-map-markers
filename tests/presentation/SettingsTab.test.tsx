@@ -29,7 +29,7 @@ function createSettingsDouble(initial: Partial<MarkerSettings> = {}) {
 
 function renderTab(initial: Partial<MarkerSettings> = {}) {
   const settings = createSettingsDouble(initial)
-  const transfer = { exportBoard: vi.fn(), importBoard: vi.fn() } as unknown as BoardTransfer
+  const transfer = { boardSize: vi.fn(() => 0), exportBoard: vi.fn(), importBoard: vi.fn() } as unknown as BoardTransfer
   render(<SettingsTab settings={settings as unknown as SettingsStore} transfer={transfer} />)
 
   return settings

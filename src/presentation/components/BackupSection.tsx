@@ -13,10 +13,13 @@ interface Feedback {
   text: string
 }
 
-const BUTTON_CLASS = 'flex-1 rounded-md bg-primary/10 px-3 py-1.5 text-xs text-muted-foreground transition hover:bg-primary/20'
+const BUTTON_CLASS = 'flex-1 rounded-md px-3 py-1.5 text-xs transition'
+const IDLE_BUTTON_CLASS = `${BUTTON_CLASS} bg-primary/10 text-muted-foreground hover:bg-primary/20`
+const CONFIRM_BUTTON_CLASS = `${BUTTON_CLASS} bg-red-500/25 text-red-300`
 
 export function BackupSection({ transfer }: BackupSectionProps): JSX.Element {
   const [feedback, setFeedback] = React.useState<Feedback | null>(null)
+  const [confirmReplace, setConfirmReplace] = React.useState(0)
   const fileInput = React.useRef<HTMLInputElement>(null)
 
   const exportBoard = (): void => {
@@ -24,6 +27,17 @@ export function BackupSection({ transfer }: BackupSectionProps): JSX.Element {
     setFeedback(outcome.ok ?
         { kind: 'success', text: `Exported ${count(outcome.markers, 'marker')} to ${outcome.fileName}.` } :
         { kind: 'error', text: outcome.reason })
+  }
+
+  const chooseFile = (): void => {
+    const markers = transfer.boardSize()
+    if (markers > 0 && confirmReplace === 0) {
+      setConfirmReplace(markers)
+
+      return
+    }
+    setConfirmReplace(0)
+    fileInput.current?.click()
   }
 
   const importFile = async (event: ChangeEvent<HTMLInputElement>): Promise<void> => {
@@ -55,13 +69,18 @@ export function BackupSection({ transfer }: BackupSectionProps): JSX.Element {
       <div>
         <div className="text-sm font-medium">Backup</div>
         <p className="text-xs text-muted-foreground">
-          Save the markers to a JSON file, or add the markers of a file to this game.
+          Save the markers to a JSON file, or replace this game's markers with a file's.
         </p>
       </div>
       <div className="flex gap-2">
-        <button className={BUTTON_CLASS} onClick={exportBoard} type="button">Export markers</button>
-        <button className={BUTTON_CLASS} onClick={() => fileInput.current?.click()} type="button">
-          Import markers
+        <button className={IDLE_BUTTON_CLASS} onClick={exportBoard} type="button">Export markers</button>
+        <button
+          className={confirmReplace > 0 ? CONFIRM_BUTTON_CLASS : IDLE_BUTTON_CLASS}
+          onBlur={() => setConfirmReplace(0)}
+          onClick={chooseFile}
+          type="button"
+        >
+          {confirmReplace > 0 ? `Replace ${count(confirmReplace, 'marker')}?` : 'Import markers'}
         </button>
       </div>
       <input
