@@ -4,12 +4,13 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { FloatingPanelRegistrar } from '@/infrastructure/ui/FloatingPanelRegistrar'
 
-const LIFECYCLE_HOOKS = ['onGameInit', 'onCityLoad', 'onMapReady']
+const START_HOOKS = ['onGameInit', 'onGameLoaded', 'onCityLoad', 'onMapReady']
+const ALL_HOOKS = [...START_HOOKS, 'onGameEnd']
 
 function createHooksDouble() {
   const callbacks = new Map<string, (argument?: string) => void>()
   const hooks: Record<string, (callback: (argument?: string) => void) => void> = {}
-  for (const name of LIFECYCLE_HOOKS) {
+  for (const name of ALL_HOOKS) {
     hooks[name] = vi.fn((callback) => callbacks.set(name, callback))
   }
 
@@ -17,10 +18,7 @@ function createHooksDouble() {
 }
 
 function createUiDouble() {
-  return {
-    addFloatingPanel: vi.fn(),
-    unregisterComponent: vi.fn(),
-  }
+  return { addFloatingPanel: vi.fn() }
 }
 
 let consoleError: MockInstance
@@ -46,27 +44,12 @@ describe('FloatingPanelRegistrar register', () => {
     expect(config.render).toBe(render)
   })
 
-  it('unregisters the previous button before adding one, so the strip keeps a single button', () => {
+  it('registers only once per game, since registering again remounts and closes an open panel', () => {
     const ui = createUiDouble()
-    new FloatingPanelRegistrar({ ui }, vi.fn(), vi.fn()).register()
-    expect(ui.unregisterComponent).toHaveBeenCalledWith('top-bar', 'map-markers')
-    expect(ui.unregisterComponent.mock.invocationCallOrder[0])
-      .toBeLessThan(ui.addFloatingPanel.mock.invocationCallOrder[0])
-  })
-
-  it('still registers on the very first run, when there is nothing to unregister', () => {
-    const ui = createUiDouble()
-    ui.unregisterComponent.mockImplementation(() => {
-      throw new Error('unknown component')
-    })
-    new FloatingPanelRegistrar({ ui }, vi.fn(), vi.fn()).register()
+    const registrar = new FloatingPanelRegistrar({ ui }, vi.fn(), vi.fn())
+    registrar.register()
+    registrar.register()
     expect(ui.addFloatingPanel).toHaveBeenCalledOnce()
-  })
-
-  it('registers against a host that has no unregisterComponent', () => {
-    const addFloatingPanel = vi.fn()
-    new FloatingPanelRegistrar({ ui: { addFloatingPanel } }, vi.fn(), vi.fn()).register()
-    expect(addFloatingPanel).toHaveBeenCalledOnce()
   })
 
   it('disables itself with an error when the host exposes no ui namespace', () => {
@@ -75,10 +58,18 @@ describe('FloatingPanelRegistrar register', () => {
   })
 
   it('disables itself with an error when the host cannot add a floating panel', () => {
-    const ui = { addFloatingPanel: undefined, unregisterComponent: vi.fn() }
-    new FloatingPanelRegistrar({ ui }, vi.fn(), vi.fn()).register()
+    new FloatingPanelRegistrar({ ui: { addFloatingPanel: undefined } }, vi.fn(), vi.fn()).register()
     expect(consoleError).toHaveBeenCalledWith('[MapMarkers]', expect.stringContaining('mod disabled'))
-    expect(ui.unregisterComponent).not.toHaveBeenCalled()
+  })
+
+  it('tries again after a failed registration', () => {
+    const addFloatingPanel = vi.fn<(config: unknown) => void>()
+    const ui: { addFloatingPanel?: (config: unknown) => void } = {}
+    const registrar = new FloatingPanelRegistrar({ ui }, vi.fn(), vi.fn())
+    registrar.register()
+    ui.addFloatingPanel = addFloatingPanel
+    registrar.register()
+    expect(addFloatingPanel).toHaveBeenCalledOnce()
   })
 
   it('disables itself with an error when the host supplies no React', async () => {
@@ -104,40 +95,38 @@ describe('FloatingPanelRegistrar lifecycle hooks', () => {
     expect(() => new FloatingPanelRegistrar({}, vi.fn(), vi.fn()).installLifecycleHooks()).not.toThrow()
   })
 
-  it('subscribes to every lifecycle hook that rebuilds the top bar', () => {
+  it('subscribes to the game start hooks and to the game end', () => {
     const { hooks } = createHooksDouble()
     new FloatingPanelRegistrar({ hooks, ui: createUiDouble() }, vi.fn(), vi.fn()).installLifecycleHooks()
-    for (const name of LIFECYCLE_HOOKS) {
+    for (const name of ALL_HOOKS) {
       expect(hooks[name]).toHaveBeenCalledOnce()
     }
   })
 
-  it('re-registers the panel and re-syncs the map on a lifecycle event', () => {
+  it('re-syncs the map on every start hook but leaves an already registered panel alone', () => {
     const { callbacks, hooks } = createHooksDouble()
     const ui = createUiDouble()
     const onLifecycle = vi.fn()
-    new FloatingPanelRegistrar({ hooks, ui }, vi.fn(), onLifecycle).installLifecycleHooks()
-    expect(ui.addFloatingPanel).not.toHaveBeenCalled()
-    callbacks.get('onCityLoad')?.()
-    expect(ui.addFloatingPanel).toHaveBeenCalledOnce()
-    expect(onLifecycle).toHaveBeenCalledOnce()
-  })
-
-  it('re-registers on each lifecycle hook independently', () => {
-    const { callbacks, hooks } = createHooksDouble()
-    const ui = createUiDouble()
-    new FloatingPanelRegistrar({ hooks, ui }, vi.fn(), vi.fn()).installLifecycleHooks()
-    for (const name of LIFECYCLE_HOOKS) {
+    const registrar = new FloatingPanelRegistrar({ hooks, ui }, vi.fn(), onLifecycle)
+    registrar.register()
+    registrar.installLifecycleHooks()
+    for (const name of START_HOOKS) {
       callbacks.get(name)?.()
     }
-    expect(ui.addFloatingPanel).toHaveBeenCalledTimes(LIFECYCLE_HOOKS.length)
+    expect(ui.addFloatingPanel).toHaveBeenCalledOnce()
+    expect(onLifecycle).toHaveBeenCalledTimes(START_HOOKS.length)
   })
 
-  it('skips a hook the host does not expose', () => {
-    const { hooks } = createHooksDouble()
-    const partial = { onMapReady: hooks.onMapReady }
-    new FloatingPanelRegistrar({ hooks: partial, ui: createUiDouble() }, vi.fn(), vi.fn()).installLifecycleHooks()
-    expect(hooks.onMapReady).toHaveBeenCalledOnce()
+  it('registers the panel again on the first start hook after the game ended', () => {
+    const { callbacks, hooks } = createHooksDouble()
+    const ui = createUiDouble()
+    const registrar = new FloatingPanelRegistrar({ hooks, ui }, vi.fn(), vi.fn())
+    registrar.register()
+    registrar.installLifecycleHooks()
+    callbacks.get('onGameEnd')?.()
+    callbacks.get('onCityLoad')?.()
+    callbacks.get('onGameLoaded')?.()
+    expect(ui.addFloatingPanel).toHaveBeenCalledTimes(2)
   })
 
   it('skips a hook entry that is not callable', () => {
@@ -152,8 +141,11 @@ describe('FloatingPanelRegistrar lifecycle hooks', () => {
     hooks.onGameInit = vi.fn(() => {
       throw new Error('hook rejected')
     })
+    const consoleWarn = vi.spyOn(console, 'warn').mockImplementation(() => undefined)
     new FloatingPanelRegistrar({ hooks, ui: createUiDouble() }, vi.fn(), vi.fn()).installLifecycleHooks()
     expect(hooks.onCityLoad).toHaveBeenCalledOnce()
-    expect(hooks.onMapReady).toHaveBeenCalledOnce()
+    expect(hooks.onGameEnd).toHaveBeenCalledOnce()
+    expect(consoleWarn).toHaveBeenCalled()
+    consoleWarn.mockRestore()
   })
 })
