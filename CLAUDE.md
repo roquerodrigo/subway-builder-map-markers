@@ -16,7 +16,13 @@ migrate a folder with no sequence yet (`domain/group/LegacyGroupLink`). A marker
 the map only when *every* folder holding it is hidden.
 
 A new marker is **named the way the game names a station**: `stationNameFromRoads`
-reproduces the renderer bundle's `getStationName`/`formatRoadName` over `roadsIndex`.
+reproduces the renderer bundle's `getStationName`/`getIntersectionName`/`formatRoadName`
+over `roadsIndex`, under the player's **Station names** setting (`stationNamingScheme`,
+cross street or nearest intersection, read with `window.electron.getSetting` when
+placement is armed). The intersection scheme depends on turf's sweep-line
+`lineIntersect`, whose heap order decides whether a road ending on another's vertex
+counts, so `SweepLineCrossings` ports it step by step (a plain segment test named
+stations differently from the game).
 
 **How a marker looks follows its folders** (`syncDerivedLooks`, on every commit *and* on
 load): the folder's color and station icon on one line, black (`INTERCHANGE_COLOR`) and
@@ -64,13 +70,18 @@ types through; `src/infrastructure/ui/jsx.d.ts` maps it back to `React.JSX`.
 except for a helper sitting next to them. Declared in `tsconfig.json` (`paths`), which
 esbuild reads; vite doesn't, so `vitest.config.ts` mirrors it in `resolve.alias`.
 
-## Marker scoping — markers belong to a save, not a city
+## Marker scoping — markers belong to a game, not a city
 
-Markers are keyed by the loaded save (`save:<currentSaveInfo.id>`), with a per-city
-cache (`recent:<cityCode>`): the game reopens the **newest autosave** — a different file
-every session — so a save's own bucket is usually empty on load and inherits from the
-cache. Load order: **own bucket → city cache → newest bucket of this city → empty**. The
-third step exists because the cache went missing a third time (2026-07-25) even though
+Markers are keyed by the loaded save (`save:<currentSaveInfo.id>`) and mirrored to the
+playthrough (`session:<gameSessionId>`) and a per-city cache (`recent:<cityCode>`): the
+game reopens the **newest autosave** — a different file every session — so a save's own
+bucket is usually empty on load. The session id (public since 1.8) is kept by every
+autosave and "save as" of a game, so the session bucket carries the board; the city cache
+does the same for saves older than that id. Load order: **own bucket → session bucket →
+city cache → newest bucket of this city → empty**. On a load, `onCityLoad` runs before
+the game restores the saved session id, so its sync can seed an orphan `session:` bucket
+under a throwaway id; `onGameLoaded` then reloads under the real one. The newest-bucket
+step exists because the cache went missing a third time (2026-07-25) even though
 the mod deletes nothing: every payload records its `city` and `savedAt`, so a stranded
 board is found in whatever bucket still holds it. Schema version **stays at 1** — bumping
 it would discard every board on disk. A brand-new game starts empty and **stops reading
@@ -96,18 +107,24 @@ station that is a fresh `"blueprint"` or crossing from blueprint to `"constructe
 nearest visible marker covering it. Hooking `setStations` rather than `onStationBuilt`
 shows the name the instant the **blueprint is placed**. Hard-won facts (§7):
 
-- **`updateStationName(id, name)` can't set an arbitrary name** — it re-derives from
-  nearby streets and ignores the string. Only committing the stations array with the
-  `name` changed (`setStations`) works.
+- **Renaming afterwards is a player rename.** 1.8's `updateStationName(id, { type:
+  "newName", newName })` (and `actions.renameStation`) does set a name, but it is
+  licence-gated, bypasses `setStations` and counts as a rename (achievements, a money
+  easter egg). Committing the stations array with the `name` changed (`setStations`)
+  names the station in the same commit that adds it; station groups take the new name
+  on their own, since `setStations` rebuilds them.
 - A **loaded** station is `"constructed"`, so the gate leaves it alone; once built the
   player can rename freely.
 
 ## Workflow — verify live when you can
 
 `install-mod` builds and copies into the game (then enable in Settings > Mods); `debug`
-launches the game with CDP on :9222; `node scripts/cdp-eval.mjs --file dist/index.js`
-re-injects the bundle live — the IIFE re-runs `registrar.register()` (unregister-first),
-so the toolbar button updates in place.
+force-kills the game and relaunches it with CDP on :9222 and the game's agent-control
+server; `npm run control -- <tool> '<json>'` then starts games, places stations (it
+returns the name the game gave them), saves and loads without the mouse
+(`docs/inspecting-the-game.md` §0a). Test on fresh games and delete the scratch saves.
+`node scripts/cdp-eval.mjs --file dist/index.js` re-injects the bundle for a quick UI
+check only.
 
 Run `npm run typecheck` and `npm run lint` before trusting a build — esbuild strips types
 without checking them. **Tests** (`tests/`, mirroring `src/`, vitest + jsdom) have a 90%
@@ -141,16 +158,14 @@ coverage floor in `vitest.config.ts` that CI enforces. Non-obvious:
   dispatched the event reads pre-render state, which looks like the handler never ran —
   dispatch in one call, assert in the next. Unpaired synthetic `pointerdown`/`pointerup`
   leave drag handlers armed, so the next click anywhere lands on the badge.
-- **The toolbar `icon` is a key into the game's curated set** (`MapPin`). An unknown key
+- **The toolbar `icon` is a key into the game's lucide set** (`MapPin`). An unknown key
   renders **no button** — check it first if the button vanishes after a game update.
-- **A panel registered at mod-load time is wiped on city load**, so it's re-registered on
-  the lifecycle hooks (unregister-first for a single button).
-- **`api.storage` can't be used here.** Every method bails to the fallback unless
-  `currentModId` is set, which the game does only while mod code is on the stack (load,
-  hook callbacks). A debounced write — all of this mod's — has no mod id and is dropped
-  with a `console.warn`; the wrapper also returns the raw `{success, value}` envelope.
-  Persist through `ModStorage`, which calls the same `mod-storage-*` IPC channels
-  directly (§5).
+- **Register the panel once per game.** `addFloatingPanel` upserts and remounts, so a
+  second call closes an open panel; the game clears mod UI on `onGameEnd` only, which is
+  when the registrar arms itself to register again.
+- **Persist through `ModStorage`**, which calls the `mod-storage-*` IPC channels with the
+  id `map-markers` explicitly. In 1.8 `api.storage.scoped()` would also work from timers,
+  but the explicit id keeps the board in the file it already lives in (§5).
 - **Don't assume hook ordering.** `onGameInit` can fire *before* the city is known, so
   the new-game reset is held until a city code appears — consuming it on the first sync
   silently loses the reset and the new game inherits the old markers.
@@ -199,6 +214,7 @@ registry's checks.
 > mods predating the rule are grandfathered — don't copy their manifests.
 
 `dependencies` must carry a `subway-builder` range: `>=1.4.0`, open-ended on purpose —
-1.4.x is what the mod was verified against, and no upper bound keeps it installable on
-later games. Submission is the **Publish New Mod** issue form on
-`Subway-Builder-Modded/registry`, which generates the registry entry (not committed here).
+the mod was verified on 1.4.x and on 1.8.0 (every 1.8 surface it reads is optional and
+degrades on older games), and no upper bound keeps it installable on later games.
+Submission is the **Publish New Mod** issue form on `Subway-Builder-Modded/registry`,
+which generates the registry entry (not committed here).
