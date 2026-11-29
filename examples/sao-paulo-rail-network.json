@@ -145,7 +145,7 @@
         "comendador-sant-anna",
         "terminal-jardim-angela"
       ],
-      "name": "Linha 5 Lilas"
+      "name": "Linha 5 Lilás"
     },
     {
       "color": "#f96815",
@@ -388,7 +388,7 @@
         "vila-luzita",
         "jardim-irene"
       ],
-      "name": "Linha 14 Onix"
+      "name": "Linha 14 Ônix"
     },
     {
       "color": "#7b9192",
@@ -473,7 +473,7 @@
         "washington-luis",
         "aeroporto-de-congonhas"
       ],
-      "name": "Linha 17 Ouro (Congonhas)"
+      "name": "Linha 17 Ouro - Congonhas"
     },
     {
       "color": "#4ea8de",
@@ -558,9 +558,9 @@
       "name": "Linha 22 Marrom"
     },
     {
-      "color": null,
+      "color": "#a9a9b8",
       "hidden": false,
-      "id": "ligacao-alphaville-campo-limpo",
+      "id": "linha-24",
       "markerIds": [
         "campo-limpo",
         "donatello",
@@ -582,7 +582,7 @@
         "araguaia",
         "rio-negro"
       ],
-      "name": "Ligação Alphaville - Campo Limpo"
+      "name": "Linha 24 Quartzo"
     }
   ],
   "markers": [
@@ -807,7 +807,7 @@
       ]
     },
     {
-      "color": "#3b82f6",
+      "color": "#a9a9b8",
       "icon": "station",
       "id": "araguaia",
       "label": "Araguaia",
@@ -1007,7 +1007,7 @@
       ]
     },
     {
-      "color": "#3b82f6",
+      "color": "#a9a9b8",
       "icon": "station",
       "id": "brasil",
       "label": "Brasil",
@@ -1467,7 +1467,7 @@
       ]
     },
     {
-      "color": "#3b82f6",
+      "color": "#a9a9b8",
       "icon": "station",
       "id": "donatello",
       "label": "Donatello",
@@ -1487,7 +1487,7 @@
       ]
     },
     {
-      "color": "#3b82f6",
+      "color": "#a9a9b8",
       "icon": "station",
       "id": "eiras-garcia",
       "label": "Eiras Garcia",
@@ -1797,7 +1797,7 @@
       ]
     },
     {
-      "color": "#3b82f6",
+      "color": "#a9a9b8",
       "icon": "station",
       "id": "hortensias",
       "label": "Hortênsias",
@@ -1897,7 +1897,7 @@
       ]
     },
     {
-      "color": "#3b82f6",
+      "color": "#a9a9b8",
       "icon": "station",
       "id": "integracao",
       "label": "Integração",
@@ -2047,7 +2047,7 @@
       ]
     },
     {
-      "color": "#3b82f6",
+      "color": "#a9a9b8",
       "icon": "station",
       "id": "jardim-d-abril",
       "label": "Jardim D'Abril",
@@ -2167,7 +2167,7 @@
       ]
     },
     {
-      "color": "#3b82f6",
+      "color": "#a9a9b8",
       "icon": "station",
       "id": "jardim-roberto",
       "label": "Jardim Roberto",
@@ -2467,7 +2467,7 @@
       ]
     },
     {
-      "color": "#3b82f6",
+      "color": "#a9a9b8",
       "icon": "station",
       "id": "nova-granada",
       "label": "Nova Granada",
@@ -2627,7 +2627,7 @@
       ]
     },
     {
-      "color": "#3b82f6",
+      "color": "#a9a9b8",
       "icon": "station",
       "id": "parque-da-lagoa",
       "label": "Parque da Lagoa",
@@ -2987,7 +2987,7 @@
       ]
     },
     {
-      "color": "#3b82f6",
+      "color": "#a9a9b8",
       "icon": "station",
       "id": "rio-negro",
       "label": "Rio Negro",
@@ -3067,7 +3067,7 @@
       ]
     },
     {
-      "color": "#3b82f6",
+      "color": "#a9a9b8",
       "icon": "station",
       "id": "sanazar",
       "label": "Sanazar",
@@ -3177,7 +3177,7 @@
       ]
     },
     {
-      "color": "#3b82f6",
+      "color": "#a9a9b8",
       "icon": "station",
       "id": "santo-antonio",
       "label": "Santo Antônio",
@@ -3317,7 +3317,7 @@
       ]
     },
     {
-      "color": "#3b82f6",
+      "color": "#a9a9b8",
       "icon": "station",
       "id": "sao-pedro",
       "label": "São Pedro",
@@ -3437,7 +3437,7 @@
       ]
     },
     {
-      "color": "#3b82f6",
+      "color": "#a9a9b8",
       "icon": "station",
       "id": "tambore",
       "label": "Tamboré",
