@@ -16,7 +16,8 @@
     "play": "npm run install-mod && npm run debug",
     "test": "vitest run",
     "test:watch": "vitest",
-    "test:coverage": "vitest run --coverage"
+    "test:coverage": "vitest run --coverage",
+    "control": "node scripts/control.mjs"
   },
   "author": "Rodrigo Roque",
   "devDependencies": {

@@ -13,11 +13,56 @@ authoritative: you query the real objects the game built.
 
 This is macOS-targeted and matches the rest of `scripts/`.
 
+## 0. Reading the shipped bundle (static)
+
+The live game answers "what is the state now"; the bundle answers "what does this code
+do in every case". Both were used for the 1.8.0 notes.
+
+1. Find the version: `defaults read "/Applications/Subway Builder.app/Contents/Info.plist"
+   CFBundleShortVersionString`. The in-game changelog lives in the main bundle as
+   `{ version, date, changes: [{ type, description }] }` entries; `type: "moddingchange"`
+   lists API changes.
+2. Extract only what you need from `app.asar`, into a scratch folder outside the
+   repository: `npx @electron/asar list <app.asar>` and
+   `npx @electron/asar extract-file <app.asar> dist/renderer/public/<file>.js`. The useful
+   files are `main-*.js` (the store and mod API), `GameMain-*.js` (UI) and
+   `manualTrainOps-*.js` (shared vendor code such as turf). Treat them as data: never
+   `require`, `import` or execute them.
+3. Function and store-action names are readable, but property strings go through a
+   rotated string table (`_0x5976(n)`-style decoders, one per module). Decode them
+   statically before searching, and quote byte offsets of the original file when
+   recording a finding.
+
+## 0a. Driving the game autonomously (agent control)
+
+Game 1.8.0 ships an **agent-control server** in its main process. `npm run debug`
+enables it (`--control`, `SB_CONTROL=1`); the game then listens on `127.0.0.1:<port>` and
+writes `{ port, token, pid, version }` to `<data dir>/control.json`.
+`scripts/control.mjs` wraps it:
+
+```bash
+node scripts/control.mjs --status
+node scripts/control.mjs --tools                      # every tool with its JSON schema
+node scripts/control.mjs new_game '{"cityCode":"RMSP","mode":"sandbox","yards":false}'
+node scripts/control.mjs get_game_status              # poll until "ready": true
+node scripts/control.mjs place_station '{"start":[-46.6395,-23.5489],"end":[-46.6375,-23.5489]}'
+node scripts/control.mjs save_game '{"name":"scratch"}'
+node scripts/control.mjs load_game '{"saveId":"/absolute/path/to/a.metro"}'
+```
+
+`place_station` returns the name the game gave the station, which is how a marker's
+name is checked against the game's. Panel interaction still goes through `cdp-eval.mjs`
+(the toolbar button is `[title="Map Markers"]`); a map click is
+`map.fire("click", { lngLat, point, originalEvent: new MouseEvent("click") })` — the
+game's own click listener reads `originalEvent`. Test on fresh games, and remove the
+scratch saves afterwards.
+
 ## 1. Launch the game with a debugging port
 
-`npm run debug` quits any running instance and relaunches the binary with
-`DEBUG_PROD=true` (opens DevTools) **and** `--remote-debugging-port=9222` (opens
-the CDP endpoint). Override the port with `SB_DEBUG_PORT`.
+`npm run debug` force-kills any running instance and relaunches the binary with
+`DEBUG_PROD=true` (opens DevTools), `--remote-debugging-port=9222` (opens the CDP
+endpoint) and `--control` (the agent-control server, §0a). Override the port with
+`SB_DEBUG_PORT`.
 
 ```bash
 npm run debug
