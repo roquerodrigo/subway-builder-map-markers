@@ -1,0 +1,3871 @@
+{
+  "city": "RMSP",
+  "exportedAt": "2026-11-28T12:00:00.000Z",
+  "format": "subway-builder-map-markers",
+  "groups": [
+    {
+      "color": "#1266af",
+      "hidden": false,
+      "id": "linha-1",
+      "markerIds": [
+        "jabaquara-comite-paralimpico-brasileiro",
+        "conceicao",
+        "sao-judas",
+        "saude-ultrafarma",
+        "praca-da-arvore",
+        "santa-cruz",
+        "vila-mariana",
+        "ana-rosa",
+        "paraiso",
+        "vergueiro-sebrae",
+        "sao-joaquim",
+        "japao-liberdade",
+        "se",
+        "sao-bento",
+        "luz",
+        "tiradentes",
+        "armenia",
+        "portuguesa-tiete",
+        "carandiru",
+        "santana",
+        "jardim-sao-paulo-ayrton-senna",
+        "parada-inglesa",
+        "tucuruvi"
+      ],
+      "name": "Linha 1 Azul"
+    },
+    {
+      "color": "#008162",
+      "hidden": false,
+      "id": "linha-2",
+      "markerIds": [
+        "cerro-cora",
+        "vila-madalena",
+        "santuario-nossa-senhora-de-fatima-sumare",
+        "clinicas",
+        "consolacao",
+        "trianon-masp",
+        "brigadeiro",
+        "paraiso",
+        "ana-rosa",
+        "chacara-klabin",
+        "santos-imigrantes",
+        "alto-do-ipiranga",
+        "sacoma",
+        "tamanduatei",
+        "vila-prudente",
+        "orfanato",
+        "santa-clara",
+        "analia-franco",
+        "vila-formosa",
+        "santa-isabel",
+        "guilherme-giorgi",
+        "aricanduva",
+        "penha-lojas-besni",
+        "penha-de-franca",
+        "tiquatira",
+        "paulo-freire",
+        "ponte-grande",
+        "dutra"
+      ],
+      "name": "Linha 2 Verde"
+    },
+    {
+      "color": "#ef3f32",
+      "hidden": false,
+      "id": "linha-3",
+      "markerIds": [
+        "corinthians-itaquera",
+        "artur-alvim",
+        "patriarca-vila-re",
+        "guilhermina-esperanca",
+        "vila-matilde",
+        "penha-lojas-besni",
+        "carrao-assai-atacadista",
+        "tatuape",
+        "belem",
+        "bresser-mooca",
+        "bras",
+        "pedro-ii",
+        "se",
+        "anhangabau",
+        "republica",
+        "santa-cecilia",
+        "marechal-deodoro",
+        "palmeiras-barra-funda"
+      ],
+      "name": "Linha 3 Vermelha"
+    },
+    {
+      "color": "#ffd700",
+      "hidden": false,
+      "id": "linha-4",
+      "markerIds": [
+        "luz",
+        "republica",
+        "higienopolis-mackenzie",
+        "paulista",
+        "oscar-freire",
+        "fradique-coutinho",
+        "faria-lima-pagbank",
+        "pinheiros",
+        "butanta",
+        "sao-paulo-morumbi",
+        "vila-sonia-professora-elizabeth-tenreiro",
+        "chacara-do-jockey",
+        "taboao-da-serra"
+      ],
+      "name": "Linha 4 Amarela"
+    },
+    {
+      "color": "#9200c3",
+      "hidden": false,
+      "id": "linha-5",
+      "markerIds": [
+        "ipiranga",
+        "bom-pastor",
+        "ricardo-jafet",
+        "chacara-klabin",
+        "santa-cruz",
+        "estacao-hospital-sao-paulo",
+        "aacd-servidor",
+        "moema",
+        "eucaliptos",
+        "campo-belo",
+        "brooklin",
+        "borba-gato",
+        "alto-da-boa-vista",
+        "adolfo-pinheiro-unisa",
+        "largo-treze",
+        "santo-amaro",
+        "giovanni-gronchi",
+        "vila-das-belezas",
+        "campo-limpo",
+        "capao-redondo",
+        "comendador-sant-anna",
+        "terminal-jardim-angela"
+      ],
+      "name": "Linha 5 Lilas"
+    },
+    {
+      "color": "#f96815",
+      "hidden": false,
+      "id": "linha-6",
+      "markerIds": [
+        "sao-carlos",
+        "vila-monumento",
+        "cambuci",
+        "aclimacao",
+        "sao-joaquim",
+        "bela-vista",
+        "14-bis-saracura",
+        "higienopolis-mackenzie",
+        "faap-pacaembu",
+        "puc-cardoso-de-almeida",
+        "perdizes",
+        "sesc-pompeia",
+        "agua-branca",
+        "santa-marina",
+        "freguesia-do-o",
+        "joao-paulo-i",
+        "itaberaba-hospital-vila-penteado",
+        "maristela",
+        "brasilandia",
+        "morro-grande",
+        "velha-campinas"
+      ],
+      "name": "Linha 6 Laranja"
+    },
+    {
+      "color": "#a8034f",
+      "hidden": false,
+      "id": "linha-7",
+      "markerIds": [
+        "bom-retiro",
+        "palmeiras-barra-funda",
+        "agua-branca",
+        "lapa",
+        "piqueri",
+        "pirituba",
+        "vila-clarice",
+        "jaragua",
+        "vila-aurora",
+        "perus",
+        "caieiras",
+        "franco-da-rocha",
+        "baltazar-fidelis",
+        "francisco-morato",
+        "botujuru",
+        "campo-limpo-paulista",
+        "varzea-paulista",
+        "jundiai"
+      ],
+      "name": "Linha 7 Rubi"
+    },
+    {
+      "color": "#808080",
+      "hidden": false,
+      "id": "linha-8",
+      "markerIds": [
+        "amador-bueno",
+        "santa-rita",
+        "itapevi",
+        "engenheiro-cardoso",
+        "sagrado-coracao",
+        "jandira",
+        "jardim-silveira-leo-madeiras",
+        "jardim-belval",
+        "barueri",
+        "antonio-joao",
+        "santa-terezinha",
+        "carapicuiba",
+        "general-miguel-costa",
+        "quitauna",
+        "comandante-sampaio",
+        "osasco",
+        "presidente-altino",
+        "imperatriz-leopoldina",
+        "domingos-de-moraes",
+        "lapa",
+        "palmeiras-barra-funda",
+        "bom-retiro",
+        "julio-prestes"
+      ],
+      "name": "Linha 8 Diamante"
+    },
+    {
+      "color": "#00a88e",
+      "hidden": false,
+      "id": "linha-9",
+      "markerIds": [
+        "osasco",
+        "presidente-altino",
+        "ceasa",
+        "villa-lobos-jaguare",
+        "cidade-universitaria",
+        "pinheiros",
+        "hebraica-reboucas",
+        "cidade-jardim",
+        "vila-olimpia",
+        "berrini-casas-bahia",
+        "morumbi-claro",
+        "granja-julieta",
+        "joao-dias",
+        "santo-amaro",
+        "socorro",
+        "jurubatuba-senac",
+        "autodromo",
+        "primavera-interlagos",
+        "grajau",
+        "mendes-vila-natal",
+        "varginha"
+      ],
+      "name": "Linha 9 Esmeralda"
+    },
+    {
+      "color": "#00ced1",
+      "hidden": false,
+      "id": "linha-10",
+      "markerIds": [
+        "palmeiras-barra-funda",
+        "bom-retiro",
+        "luz",
+        "pari",
+        "bras",
+        "juventus-mooca",
+        "sao-carlos",
+        "ipiranga",
+        "tamanduatei",
+        "sao-caetano-do-sul-prefeito-walter-braido",
+        "utinga",
+        "prefeito-saladino",
+        "prefeito-celso-daniel-santo-andre",
+        "abc",
+        "capuava",
+        "maua",
+        "guapituba",
+        "ribeirao-pires-antonio-bespalec",
+        "rio-grande-da-serra"
+      ],
+      "name": "Linha 10 Turquesa"
+    },
+    {
+      "color": "#ff7f50",
+      "hidden": false,
+      "id": "linha-11",
+      "markerIds": [
+        "estacao-estudantes",
+        "mogi-das-cruzes",
+        "braz-cubas",
+        "jundiapeba",
+        "suzano",
+        "calmon-viana",
+        "poa",
+        "ferraz-de-vasconcelos",
+        "antonio-gianetti-neto",
+        "lajeado",
+        "guaianases",
+        "jose-bonifacio",
+        "dom-bosco",
+        "corinthians-itaquera",
+        "penha-lojas-besni",
+        "tatuape",
+        "bras",
+        "pari",
+        "luz",
+        "bom-retiro",
+        "palmeiras-barra-funda"
+      ],
+      "name": "Linha 11 Coral"
+    },
+    {
+      "color": "#1c146b",
+      "hidden": false,
+      "id": "linha-12",
+      "markerIds": [
+        "bras",
+        "tatuape",
+        "tiquatira",
+        "cangaiba",
+        "engenheiro-goulart",
+        "usp-leste",
+        "comendador-ermelino",
+        "uniao-de-vila-nova",
+        "sao-miguel-paulista",
+        "jardim-helena-vila-mara",
+        "itaim-paulista",
+        "jardim-romano",
+        "eng-manoel-feio",
+        "itaquaquecetuba",
+        "aracare",
+        "calmon-viana"
+      ],
+      "name": "Linha 12 Safira"
+    },
+    {
+      "color": "#2ca05a",
+      "hidden": false,
+      "id": "linha-13",
+      "markerIds": [
+        "bonsucesso",
+        "bonsucesso-2",
+        "jardim-presidente-dutra",
+        "sao-joao",
+        "jardim-dos-eucaliptos",
+        "aeroporto-guarulhos",
+        "guarulhos-cecap",
+        "engenheiro-goulart",
+        "cangaiba",
+        "tiquatira"
+      ],
+      "name": "Linha 13 Jade"
+    },
+    {
+      "color": "#2b2b2b",
+      "hidden": false,
+      "id": "linha-14",
+      "markerIds": [
+        "bonsucesso",
+        "pimentas",
+        "sacramento",
+        "hospital-jardim-helena",
+        "sao-miguel-paulista",
+        "vila-jacui",
+        "imperador",
+        "cidade-a-e-carvalho",
+        "corinthians-itaquera",
+        "hosp-santa-marcelina",
+        "parque-do-carmo",
+        "rio-das-pedras-aricanduva",
+        "jardim-itapolis",
+        "sapopemba",
+        "parque-oratorio-nevada",
+        "hosp-da-mulher-cidade-dos-meninos",
+        "jardim-sorocaba",
+        "abc",
+        "miguel-couto",
+        "macedo-soares",
+        "vila-luzita",
+        "jardim-irene"
+      ],
+      "name": "Linha 14 Onix"
+    },
+    {
+      "color": "#7b9192",
+      "hidden": false,
+      "id": "linha-15",
+      "markerIds": [
+        "hospital-cidade-tiradentes",
+        "cidade-tiradentes",
+        "jardim-pedra-branca",
+        "jardim-marilu",
+        "jacu-pessego",
+        "boa-esperanca",
+        "jardim-colonial",
+        "sao-mateus",
+        "fazenda-da-juta",
+        "sapopemba",
+        "jardim-planalto",
+        "vila-uniao",
+        "vila-tolstoi",
+        "camilo-haddad",
+        "sao-lucas",
+        "oratorio",
+        "vila-prudente",
+        "ipiranga"
+      ],
+      "name": "Linha 15 Prata"
+    },
+    {
+      "color": "#7b2ff7",
+      "hidden": false,
+      "id": "linha-16",
+      "markerIds": [
+        "abel-ferreira",
+        "analia-franco",
+        "regente-feijo",
+        "alvaro-ramos",
+        "vila-bertioga",
+        "paes-de-barros",
+        "sao-carlos",
+        "parque-da-independencia",
+        "parque-aclimacao",
+        "ana-rosa",
+        "dante-pazzanese",
+        "parque-ibirapuera",
+        "jardim-paulista",
+        "nove-de-julho",
+        "oscar-freire",
+        "teodoro-sampaio"
+      ],
+      "name": "Linha 16 Violeta"
+    },
+    {
+      "color": "#de7c00",
+      "hidden": false,
+      "id": "linha-17",
+      "markerIds": [
+        "jabaquara-comite-paralimpico-brasileiro",
+        "hospital-saboia",
+        "cidade-leonor",
+        "vila-babilonia",
+        "vila-paulista",
+        "washington-luis",
+        "brooklin-paulista",
+        "vereador-jose-diniz",
+        "campo-belo",
+        "vila-cordeiro",
+        "chucri-zaidan",
+        "morumbi-claro",
+        "panambi",
+        "paraisopolis",
+        "americo-maurano",
+        "estadio-morumbi",
+        "sao-paulo-morumbi"
+      ],
+      "name": "Linha 17 Ouro"
+    },
+    {
+      "color": "#de7c00",
+      "hidden": false,
+      "id": "linha-17-congonhas",
+      "markerIds": [
+        "washington-luis",
+        "aeroporto-de-congonhas"
+      ],
+      "name": "Linha 17 Ouro (Congonhas)"
+    },
+    {
+      "color": "#4ea8de",
+      "hidden": false,
+      "id": "linha-19",
+      "markerIds": [
+        "anhangabau",
+        "sao-bento",
+        "pari",
+        "silva-teles",
+        "catumbi",
+        "vila-maria",
+        "curuca",
+        "jardim-japao",
+        "jardim-brasil",
+        "jardim-julieta",
+        "itapegica",
+        "dutra",
+        "vila-augusta",
+        "guarulhos",
+        "bosque-maia"
+      ],
+      "name": "Linha 19 Celeste"
+    },
+    {
+      "color": "#e75480",
+      "hidden": false,
+      "id": "linha-20",
+      "markerIds": [
+        "prefeito-celso-daniel-santo-andre",
+        "portugal",
+        "principe-de-gales",
+        "afonsina",
+        "rudge-ramos",
+        "taboao-pauliceia",
+        "liviero",
+        "arlindo-vieira",
+        "cursino",
+        "abraao-de-morais",
+        "saude-ultrafarma",
+        "indianopolis",
+        "rubem-berta",
+        "moema",
+        "helio-pellegrino",
+        "jesuino-cardoso",
+        "tabapua",
+        "fradique-coutinho",
+        "teodoro-sampaio",
+        "girassol",
+        "cerro-cora",
+        "vila-romana",
+        "lapa",
+        "santa-marina"
+      ],
+      "name": "Linha 20 Rosa"
+    },
+    {
+      "color": "#6f4e37",
+      "hidden": false,
+      "id": "linha-22",
+      "markerIds": [
+        "santuario-nossa-senhora-de-fatima-sumare",
+        "teodoro-sampaio",
+        "faria-lima-pagbank",
+        "hebraica-reboucas",
+        "vital-brasil",
+        "usp-praca-do-relogio",
+        "hospital-universitario",
+        "rio-pequeno",
+        "monte-belo",
+        "reserva-raposo",
+        "cohab-raposo",
+        "santa-maria",
+        "granja-viana",
+        "sao-george",
+        "cotia-km-26",
+        "parque-alexandra",
+        "sabia",
+        "portao",
+        "terminal-cotia"
+      ],
+      "name": "Linha 22 Marrom"
+    },
+    {
+      "color": null,
+      "hidden": false,
+      "id": "ligacao-alphaville-campo-limpo",
+      "markerIds": [
+        "campo-limpo",
+        "donatello",
+        "taboao-da-serra",
+        "hortensias",
+        "eiras-garcia",
+        "monte-belo",
+        "jardim-d-abril",
+        "sanazar",
+        "nova-granada",
+        "santo-antonio",
+        "jardim-roberto",
+        "sao-pedro",
+        "integracao",
+        "brasil",
+        "carapicuiba",
+        "parque-da-lagoa",
+        "tambore",
+        "araguaia",
+        "rio-negro"
+      ],
+      "name": "Ligação Alphaville - Campo Limpo"
+    }
+  ],
+  "markers": [
+    {
+      "color": "#f96815",
+      "icon": "station",
+      "id": "14-bis-saracura",
+      "label": "14 Bis",
+      "position": [
+        -46.649248,
+        -23.556645
+      ]
+    },
+    {
+      "color": "#9200c3",
+      "icon": "station",
+      "id": "aacd-servidor",
+      "label": "Servidor",
+      "position": [
+        -46.6518,
+        -23.597636
+      ]
+    },
+    {
+      "color": "#000000",
+      "icon": "interchange",
+      "id": "abc",
+      "label": "ABC",
+      "position": [
+        -46.508271,
+        -23.659407
+      ]
+    },
+    {
+      "color": "#7b2ff7",
+      "icon": "station",
+      "id": "abel-ferreira",
+      "label": "Abel Ferreira",
+      "position": [
+        -46.552838,
+        -23.568562
+      ]
+    },
+    {
+      "color": "#e75480",
+      "icon": "station",
+      "id": "abraao-de-morais",
+      "label": "Abraão de Morais",
+      "position": [
+        -46.62769,
+        -23.623851
+      ]
+    },
+    {
+      "color": "#f96815",
+      "icon": "station",
+      "id": "aclimacao",
+      "label": "Aclimação",
+      "position": [
+        -46.631637,
+        -23.565156
+      ]
+    },
+    {
+      "color": "#9200c3",
+      "icon": "station",
+      "id": "adolfo-pinheiro-unisa",
+      "label": "Adolfo Pinheiro",
+      "position": [
+        -46.703884,
+        -23.649653
+      ]
+    },
+    {
+      "color": "#de7c00",
+      "icon": "station",
+      "id": "aeroporto-de-congonhas",
+      "label": "Aeroporto de Congonhas",
+      "position": [
+        -46.661502,
+        -23.626656
+      ]
+    },
+    {
+      "color": "#2ca05a",
+      "icon": "station",
+      "id": "aeroporto-guarulhos",
+      "label": "Aeroporto - Guarulhos",
+      "position": [
+        -46.493813,
+        -23.433057
+      ]
+    },
+    {
+      "color": "#e75480",
+      "icon": "station",
+      "id": "afonsina",
+      "label": "Afonsina",
+      "position": [
+        -46.562173,
+        -23.652917
+      ]
+    },
+    {
+      "color": "#000000",
+      "icon": "interchange",
+      "id": "agua-branca",
+      "label": "Água Branca",
+      "position": [
+        -46.689045,
+        -23.521435
+      ]
+    },
+    {
+      "color": "#9200c3",
+      "icon": "station",
+      "id": "alto-da-boa-vista",
+      "label": "Alto da Boa Vista",
+      "position": [
+        -46.699056,
+        -23.641501
+      ]
+    },
+    {
+      "color": "#008162",
+      "icon": "station",
+      "id": "alto-do-ipiranga",
+      "label": "Alto do Ipiranga",
+      "position": [
+        -46.61237,
+        -23.602195
+      ]
+    },
+    {
+      "color": "#7b2ff7",
+      "icon": "station",
+      "id": "alvaro-ramos",
+      "label": "Álvaro Ramos",
+      "position": [
+        -46.578635,
+        -23.555455
+      ]
+    },
+    {
+      "color": "#808080",
+      "icon": "station",
+      "id": "amador-bueno",
+      "label": "Amador Bueno",
+      "position": [
+        -46.983756,
+        -23.530508
+      ]
+    },
+    {
+      "color": "#de7c00",
+      "icon": "station",
+      "id": "americo-maurano",
+      "label": "Américo Maurano",
+      "position": [
+        -46.720925,
+        -23.612362
+      ]
+    },
+    {
+      "color": "#000000",
+      "icon": "interchange",
+      "id": "ana-rosa",
+      "label": "Ana Rosa",
+      "position": [
+        -46.638627,
+        -23.581355
+      ]
+    },
+    {
+      "color": "#000000",
+      "icon": "interchange",
+      "id": "analia-franco",
+      "label": "Anália Franco",
+      "position": [
+        -46.560124,
+        -23.563762
+      ]
+    },
+    {
+      "color": "#000000",
+      "icon": "interchange",
+      "id": "anhangabau",
+      "label": "Anhangabaú",
+      "position": [
+        -46.638886,
+        -23.547948
+      ]
+    },
+    {
+      "color": "#ff7f50",
+      "icon": "station",
+      "id": "antonio-gianetti-neto",
+      "label": "Antonio Gianetti Neto",
+      "position": [
+        -46.38367,
+        -23.554349
+      ]
+    },
+    {
+      "color": "#808080",
+      "icon": "station",
+      "id": "antonio-joao",
+      "label": "Antônio João",
+      "position": [
+        -46.858902,
+        -23.516831
+      ]
+    },
+    {
+      "color": "#1c146b",
+      "icon": "station",
+      "id": "aracare",
+      "label": "Aracaré",
+      "position": [
+        -46.339085,
+        -23.499739
+      ]
+    },
+    {
+      "color": "#3b82f6",
+      "icon": "station",
+      "id": "araguaia",
+      "label": "Araguaia",
+      "position": [
+        -46.838771,
+        -23.501381
+      ]
+    },
+    {
+      "color": "#008162",
+      "icon": "station",
+      "id": "aricanduva",
+      "label": "Aricanduva",
+      "position": [
+        -46.541312,
+        -23.539819
+      ]
+    },
+    {
+      "color": "#e75480",
+      "icon": "station",
+      "id": "arlindo-vieira",
+      "label": "Arlindo Vieira",
+      "position": [
+        -46.606902,
+        -23.641749
+      ]
+    },
+    {
+      "color": "#1266af",
+      "icon": "station",
+      "id": "armenia",
+      "label": "Armênia",
+      "position": [
+        -46.62934,
+        -23.5255
+      ]
+    },
+    {
+      "color": "#ef3f32",
+      "icon": "station",
+      "id": "artur-alvim",
+      "label": "Artur Alvim",
+      "position": [
+        -46.48459,
+        -23.540288
+      ]
+    },
+    {
+      "color": "#00a88e",
+      "icon": "station",
+      "id": "autodromo",
+      "label": "Autódromo",
+      "position": [
+        -46.688447,
+        -23.706557
+      ]
+    },
+    {
+      "color": "#a8034f",
+      "icon": "station",
+      "id": "baltazar-fidelis",
+      "label": "Baltazar Fidélis",
+      "position": [
+        -46.723619,
+        -23.309892
+      ]
+    },
+    {
+      "color": "#808080",
+      "icon": "station",
+      "id": "barueri",
+      "label": "Barueri",
+      "position": [
+        -46.875172,
+        -23.512558
+      ]
+    },
+    {
+      "color": "#f96815",
+      "icon": "station",
+      "id": "bela-vista",
+      "label": "Bela Vista",
+      "position": [
+        -46.644805,
+        -23.56174
+      ]
+    },
+    {
+      "color": "#ef3f32",
+      "icon": "station",
+      "id": "belem",
+      "label": "Belém",
+      "position": [
+        -46.590108,
+        -23.543023
+      ]
+    },
+    {
+      "color": "#00a88e",
+      "icon": "station",
+      "id": "berrini-casas-bahia",
+      "label": "Berrini",
+      "position": [
+        -46.696976,
+        -23.605278
+      ]
+    },
+    {
+      "color": "#7b9192",
+      "icon": "station",
+      "id": "boa-esperanca",
+      "label": "Boa Esperança",
+      "position": [
+        -46.456665,
+        -23.596881
+      ]
+    },
+    {
+      "color": "#9200c3",
+      "icon": "station",
+      "id": "bom-pastor",
+      "label": "Bom Pastor",
+      "position": [
+        -46.607701,
+        -23.583528
+      ]
+    },
+    {
+      "color": "#000000",
+      "icon": "interchange",
+      "id": "bom-retiro",
+      "label": "Bom Retiro",
+      "position": [
+        -46.647739,
+        -23.52782
+      ]
+    },
+    {
+      "color": "#000000",
+      "icon": "interchange",
+      "id": "bonsucesso",
+      "label": "Bonsucesso",
+      "position": [
+        -46.40825,
+        -23.423848
+      ]
+    },
+    {
+      "color": "#2ca05a",
+      "icon": "station",
+      "id": "bonsucesso-2",
+      "label": "Bonsucesso",
+      "position": [
+        -46.413304,
+        -23.422089
+      ]
+    },
+    {
+      "color": "#9200c3",
+      "icon": "station",
+      "id": "borba-gato",
+      "label": "Borba Gato",
+      "position": [
+        -46.693015,
+        -23.633361
+      ]
+    },
+    {
+      "color": "#4ea8de",
+      "icon": "station",
+      "id": "bosque-maia",
+      "label": "Bosque Maia",
+      "position": [
+        -46.526508,
+        -23.462412
+      ]
+    },
+    {
+      "color": "#a8034f",
+      "icon": "station",
+      "id": "botujuru",
+      "label": "Botujuru",
+      "position": [
+        -46.767735,
+        -23.235826
+      ]
+    },
+    {
+      "color": "#000000",
+      "icon": "interchange",
+      "id": "bras",
+      "label": "Brás",
+      "position": [
+        -46.615909,
+        -23.547884
+      ]
+    },
+    {
+      "color": "#3b82f6",
+      "icon": "station",
+      "id": "brasil",
+      "label": "Brasil",
+      "position": [
+        -46.830316,
+        -23.525066
+      ]
+    },
+    {
+      "color": "#f96815",
+      "icon": "station",
+      "id": "brasilandia",
+      "label": "Brasilândia",
+      "position": [
+        -46.698308,
+        -23.470414
+      ]
+    },
+    {
+      "color": "#ff7f50",
+      "icon": "station",
+      "id": "braz-cubas",
+      "label": "Braz Cubas",
+      "position": [
+        -46.22553,
+        -23.536301
+      ]
+    },
+    {
+      "color": "#ef3f32",
+      "icon": "station",
+      "id": "bresser-mooca",
+      "label": "Bresser - Mooca",
+      "position": [
+        -46.60754,
+        -23.546476
+      ]
+    },
+    {
+      "color": "#008162",
+      "icon": "station",
+      "id": "brigadeiro",
+      "label": "Brigadeiro",
+      "position": [
+        -46.647354,
+        -23.56888
+      ]
+    },
+    {
+      "color": "#9200c3",
+      "icon": "station",
+      "id": "brooklin",
+      "label": "Brooklin",
+      "position": [
+        -46.688028,
+        -23.627253
+      ]
+    },
+    {
+      "color": "#de7c00",
+      "icon": "station",
+      "id": "brooklin-paulista",
+      "label": "Brooklin Paulista",
+      "position": [
+        -46.673617,
+        -23.629508
+      ]
+    },
+    {
+      "color": "#ffd700",
+      "icon": "station",
+      "id": "butanta",
+      "label": "Butantã",
+      "position": [
+        -46.70824,
+        -23.571993
+      ]
+    },
+    {
+      "color": "#a8034f",
+      "icon": "station",
+      "id": "caieiras",
+      "label": "Caieiras",
+      "position": [
+        -46.751636,
+        -23.366276
+      ]
+    },
+    {
+      "color": "#000000",
+      "icon": "interchange",
+      "id": "calmon-viana",
+      "label": "Calmon Viana",
+      "position": [
+        -46.332389,
+        -23.525683
+      ]
+    },
+    {
+      "color": "#f96815",
+      "icon": "station",
+      "id": "cambuci",
+      "label": "Cambuci",
+      "position": [
+        -46.620836,
+        -23.564146
+      ]
+    },
+    {
+      "color": "#7b9192",
+      "icon": "station",
+      "id": "camilo-haddad",
+      "label": "Camilo Haddad",
+      "position": [
+        -46.537693,
+        -23.595413
+      ]
+    },
+    {
+      "color": "#000000",
+      "icon": "interchange",
+      "id": "campo-belo",
+      "label": "Campo Belo",
+      "position": [
+        -46.682319,
+        -23.618974
+      ]
+    },
+    {
+      "color": "#000000",
+      "icon": "interchange",
+      "id": "campo-limpo",
+      "label": "Campo Limpo",
+      "position": [
+        -46.758961,
+        -23.649384
+      ]
+    },
+    {
+      "color": "#a8034f",
+      "icon": "station",
+      "id": "campo-limpo-paulista",
+      "label": "Campo Limpo Paulista",
+      "position": [
+        -46.785291,
+        -23.206689
+      ]
+    },
+    {
+      "color": "#000000",
+      "icon": "interchange",
+      "id": "cangaiba",
+      "label": "Cangaíba",
+      "position": [
+        -46.536025,
+        -23.502828
+      ]
+    },
+    {
+      "color": "#9200c3",
+      "icon": "station",
+      "id": "capao-redondo",
+      "label": "Capão Redondo",
+      "position": [
+        -46.768012,
+        -23.659299
+      ]
+    },
+    {
+      "color": "#00ced1",
+      "icon": "station",
+      "id": "capuava",
+      "label": "Capuava",
+      "position": [
+        -46.490109,
+        -23.658349
+      ]
+    },
+    {
+      "color": "#1266af",
+      "icon": "station",
+      "id": "carandiru",
+      "label": "Carandiru",
+      "position": [
+        -46.624963,
+        -23.509276
+      ]
+    },
+    {
+      "color": "#000000",
+      "icon": "interchange",
+      "id": "carapicuiba",
+      "label": "Carapicuíba",
+      "position": [
+        -46.835417,
+        -23.518536
+      ]
+    },
+    {
+      "color": "#ef3f32",
+      "icon": "station",
+      "id": "carrao-assai-atacadista",
+      "label": "Carrão",
+      "position": [
+        -46.564155,
+        -23.537851
+      ]
+    },
+    {
+      "color": "#4ea8de",
+      "icon": "station",
+      "id": "catumbi",
+      "label": "Catumbi",
+      "position": [
+        -46.60404,
+        -23.530295
+      ]
+    },
+    {
+      "color": "#00a88e",
+      "icon": "station",
+      "id": "ceasa",
+      "label": "Ceasa",
+      "position": [
+        -46.742611,
+        -23.537419
+      ]
+    },
+    {
+      "color": "#000000",
+      "icon": "interchange",
+      "id": "cerro-cora",
+      "label": "Cerro Corá",
+      "position": [
+        -46.701554,
+        -23.54074
+      ]
+    },
+    {
+      "color": "#ffd700",
+      "icon": "station",
+      "id": "chacara-do-jockey",
+      "label": "Chácara do Jockey",
+      "position": [
+        -46.743782,
+        -23.601543
+      ]
+    },
+    {
+      "color": "#000000",
+      "icon": "interchange",
+      "id": "chacara-klabin",
+      "label": "Chácara Klabin",
+      "position": [
+        -46.630486,
+        -23.592632
+      ]
+    },
+    {
+      "color": "#de7c00",
+      "icon": "station",
+      "id": "chucri-zaidan",
+      "label": "Chucri Zaidan",
+      "position": [
+        -46.695958,
+        -23.613763
+      ]
+    },
+    {
+      "color": "#2b2b2b",
+      "icon": "station",
+      "id": "cidade-a-e-carvalho",
+      "label": "Cidade A.E. Carvalho",
+      "position": [
+        -46.467192,
+        -23.527786
+      ]
+    },
+    {
+      "color": "#00a88e",
+      "icon": "station",
+      "id": "cidade-jardim",
+      "label": "Cidade Jardim",
+      "position": [
+        -46.691163,
+        -23.585524
+      ]
+    },
+    {
+      "color": "#de7c00",
+      "icon": "station",
+      "id": "cidade-leonor",
+      "label": "Cidade Leonor",
+      "position": [
+        -46.651857,
+        -23.650265
+      ]
+    },
+    {
+      "color": "#7b9192",
+      "icon": "station",
+      "id": "cidade-tiradentes",
+      "label": "Cidade Tiradentes",
+      "position": [
+        -46.409482,
+        -23.582904
+      ]
+    },
+    {
+      "color": "#00a88e",
+      "icon": "station",
+      "id": "cidade-universitaria",
+      "label": "Cidade Universitária",
+      "position": [
+        -46.711777,
+        -23.557643
+      ]
+    },
+    {
+      "color": "#008162",
+      "icon": "station",
+      "id": "clinicas",
+      "label": "Clínicas",
+      "position": [
+        -46.670762,
+        -23.554111
+      ]
+    },
+    {
+      "color": "#6f4e37",
+      "icon": "station",
+      "id": "cohab-raposo",
+      "label": "Cohab Raposo",
+      "position": [
+        -46.804108,
+        -23.583386
+      ]
+    },
+    {
+      "color": "#808080",
+      "icon": "station",
+      "id": "comandante-sampaio",
+      "label": "Comandante Sampaio",
+      "position": [
+        -46.795869,
+        -23.525705
+      ]
+    },
+    {
+      "color": "#1c146b",
+      "icon": "station",
+      "id": "comendador-ermelino",
+      "label": "Comendador Ermelino",
+      "position": [
+        -46.482409,
+        -23.485142
+      ]
+    },
+    {
+      "color": "#9200c3",
+      "icon": "station",
+      "id": "comendador-sant-anna",
+      "label": "Comendador Sant'Anna",
+      "position": [
+        -46.773807,
+        -23.671525
+      ]
+    },
+    {
+      "color": "#1266af",
+      "icon": "station",
+      "id": "conceicao",
+      "label": "Conceição",
+      "position": [
+        -46.641332,
+        -23.635378
+      ]
+    },
+    {
+      "color": "#008162",
+      "icon": "station",
+      "id": "consolacao",
+      "label": "Consolação",
+      "position": [
+        -46.661192,
+        -23.557228
+      ]
+    },
+    {
+      "color": "#000000",
+      "icon": "interchange",
+      "id": "corinthians-itaquera",
+      "label": "Itaquera",
+      "position": [
+        -46.471078,
+        -23.542305
+      ]
+    },
+    {
+      "color": "#6f4e37",
+      "icon": "station",
+      "id": "cotia-km-26",
+      "label": "Cotia Km 26",
+      "position": [
+        -46.857271,
+        -23.600671
+      ]
+    },
+    {
+      "color": "#e75480",
+      "icon": "station",
+      "id": "cursino",
+      "label": "Cursino",
+      "position": [
+        -46.616183,
+        -23.632809
+      ]
+    },
+    {
+      "color": "#4ea8de",
+      "icon": "station",
+      "id": "curuca",
+      "label": "Curuçá",
+      "position": [
+        -46.587162,
+        -23.515067
+      ]
+    },
+    {
+      "color": "#7b2ff7",
+      "icon": "station",
+      "id": "dante-pazzanese",
+      "label": "Dante Pazzanese",
+      "position": [
+        -46.646475,
+        -23.5856
+      ]
+    },
+    {
+      "color": "#ff7f50",
+      "icon": "station",
+      "id": "dom-bosco",
+      "label": "Dom Bosco",
+      "position": [
+        -46.448129,
+        -23.541798
+      ]
+    },
+    {
+      "color": "#808080",
+      "icon": "station",
+      "id": "domingos-de-moraes",
+      "label": "Domingos de Moraes",
+      "position": [
+        -46.721485,
+        -23.51893
+      ]
+    },
+    {
+      "color": "#3b82f6",
+      "icon": "station",
+      "id": "donatello",
+      "label": "Donatello",
+      "position": [
+        -46.75712,
+        -23.627099
+      ]
+    },
+    {
+      "color": "#000000",
+      "icon": "interchange",
+      "id": "dutra",
+      "label": "Dutra",
+      "position": [
+        -46.546234,
+        -23.487664
+      ]
+    },
+    {
+      "color": "#3b82f6",
+      "icon": "station",
+      "id": "eiras-garcia",
+      "label": "Eiras Garcia",
+      "position": [
+        -46.767944,
+        -23.590893
+      ]
+    },
+    {
+      "color": "#1c146b",
+      "icon": "station",
+      "id": "eng-manoel-feio",
+      "label": "Engenheiro Manoel Feio",
+      "position": [
+        -46.364469,
+        -23.478636
+      ]
+    },
+    {
+      "color": "#808080",
+      "icon": "station",
+      "id": "engenheiro-cardoso",
+      "label": "Engenheiro Cardoso",
+      "position": [
+        -46.928579,
+        -23.535233
+      ]
+    },
+    {
+      "color": "#000000",
+      "icon": "interchange",
+      "id": "engenheiro-goulart",
+      "label": "Engenheiro Goulart",
+      "position": [
+        -46.520102,
+        -23.498101
+      ]
+    },
+    {
+      "color": "#ff7f50",
+      "icon": "station",
+      "id": "estacao-estudantes",
+      "label": "Estudantes",
+      "position": [
+        -46.184863,
+        -23.515654
+      ]
+    },
+    {
+      "color": "#9200c3",
+      "icon": "station",
+      "id": "estacao-hospital-sao-paulo",
+      "label": "Hospital São Paulo",
+      "position": [
+        -46.64536,
+        -23.59816
+      ]
+    },
+    {
+      "color": "#de7c00",
+      "icon": "station",
+      "id": "estadio-morumbi",
+      "label": "Estádio Morumbi",
+      "position": [
+        -46.720167,
+        -23.596939
+      ]
+    },
+    {
+      "color": "#9200c3",
+      "icon": "station",
+      "id": "eucaliptos",
+      "label": "Eucaliptos",
+      "position": [
+        -46.668991,
+        -23.610145
+      ]
+    },
+    {
+      "color": "#f96815",
+      "icon": "station",
+      "id": "faap-pacaembu",
+      "label": "Pacaembu",
+      "position": [
+        -46.661356,
+        -23.546562
+      ]
+    },
+    {
+      "color": "#000000",
+      "icon": "interchange",
+      "id": "faria-lima-pagbank",
+      "label": "Faria Lima",
+      "position": [
+        -46.693988,
+        -23.567158
+      ]
+    },
+    {
+      "color": "#7b9192",
+      "icon": "station",
+      "id": "fazenda-da-juta",
+      "label": "Fazenda da Juta",
+      "position": [
+        -46.487472,
+        -23.611688
+      ]
+    },
+    {
+      "color": "#ff7f50",
+      "icon": "station",
+      "id": "ferraz-de-vasconcelos",
+      "label": "Ferraz de Vasconcelos",
+      "position": [
+        -46.368269,
+        -23.540751
+      ]
+    },
+    {
+      "color": "#000000",
+      "icon": "interchange",
+      "id": "fradique-coutinho",
+      "label": "Fradique Coutinho",
+      "position": [
+        -46.684165,
+        -23.566169
+      ]
+    },
+    {
+      "color": "#a8034f",
+      "icon": "station",
+      "id": "francisco-morato",
+      "label": "Francisco Morato",
+      "position": [
+        -46.742544,
+        -23.281685
+      ]
+    },
+    {
+      "color": "#a8034f",
+      "icon": "station",
+      "id": "franco-da-rocha",
+      "label": "Franco da Rocha",
+      "position": [
+        -46.726294,
+        -23.329637
+      ]
+    },
+    {
+      "color": "#f96815",
+      "icon": "station",
+      "id": "freguesia-do-o",
+      "label": "Freguesia do Ó",
+      "position": [
+        -46.693852,
+        -23.50144
+      ]
+    },
+    {
+      "color": "#808080",
+      "icon": "station",
+      "id": "general-miguel-costa",
+      "label": "General Miguel Costa",
+      "position": [
+        -46.815695,
+        -23.523423
+      ]
+    },
+    {
+      "color": "#9200c3",
+      "icon": "station",
+      "id": "giovanni-gronchi",
+      "label": "Giovanni Gronchi",
+      "position": [
+        -46.734096,
+        -23.643965
+      ]
+    },
+    {
+      "color": "#e75480",
+      "icon": "station",
+      "id": "girassol",
+      "label": "Girassol",
+      "position": [
+        -46.690581,
+        -23.553512
+      ]
+    },
+    {
+      "color": "#00a88e",
+      "icon": "station",
+      "id": "grajau",
+      "label": "Grajaú",
+      "position": [
+        -46.697015,
+        -23.736449
+      ]
+    },
+    {
+      "color": "#00a88e",
+      "icon": "station",
+      "id": "granja-julieta",
+      "label": "Granja Julieta",
+      "position": [
+        -46.712288,
+        -23.627916
+      ]
+    },
+    {
+      "color": "#6f4e37",
+      "icon": "station",
+      "id": "granja-viana",
+      "label": "Granja Viana",
+      "position": [
+        -46.825966,
+        -23.591379
+      ]
+    },
+    {
+      "color": "#ff7f50",
+      "icon": "station",
+      "id": "guaianases",
+      "label": "Guaianases",
+      "position": [
+        -46.415612,
+        -23.542318
+      ]
+    },
+    {
+      "color": "#00ced1",
+      "icon": "station",
+      "id": "guapituba",
+      "label": "Guapituba",
+      "position": [
+        -46.448849,
+        -23.692031
+      ]
+    },
+    {
+      "color": "#4ea8de",
+      "icon": "station",
+      "id": "guarulhos",
+      "label": "Guarulhos",
+      "position": [
+        -46.529342,
+        -23.470366
+      ]
+    },
+    {
+      "color": "#2ca05a",
+      "icon": "station",
+      "id": "guarulhos-cecap",
+      "label": "Guarulhos - Cecap",
+      "position": [
+        -46.493693,
+        -23.447441
+      ]
+    },
+    {
+      "color": "#008162",
+      "icon": "station",
+      "id": "guilherme-giorgi",
+      "label": "Guilherme Giorgi",
+      "position": [
+        -46.541709,
+        -23.547606
+      ]
+    },
+    {
+      "color": "#ef3f32",
+      "icon": "station",
+      "id": "guilhermina-esperanca",
+      "label": "Guilhermina - Esperança",
+      "position": [
+        -46.516548,
+        -23.529263
+      ]
+    },
+    {
+      "color": "#000000",
+      "icon": "interchange",
+      "id": "hebraica-reboucas",
+      "label": "Rebouças",
+      "position": [
+        -46.698792,
+        -23.573612
+      ]
+    },
+    {
+      "color": "#e75480",
+      "icon": "station",
+      "id": "helio-pellegrino",
+      "label": "Hélio Pellegrino",
+      "position": [
+        -46.673295,
+        -23.597361
+      ]
+    },
+    {
+      "color": "#000000",
+      "icon": "interchange",
+      "id": "higienopolis-mackenzie",
+      "label": "Higienópolis",
+      "position": [
+        -46.652261,
+        -23.548952
+      ]
+    },
+    {
+      "color": "#3b82f6",
+      "icon": "station",
+      "id": "hortensias",
+      "label": "Hortênsias",
+      "position": [
+        -46.76489,
+        -23.602793
+      ]
+    },
+    {
+      "color": "#2b2b2b",
+      "icon": "station",
+      "id": "hosp-da-mulher-cidade-dos-meninos",
+      "label": "Hospital da Mulher - Cidade dos Meninos",
+      "position": [
+        -46.502922,
+        -23.634084
+      ]
+    },
+    {
+      "color": "#2b2b2b",
+      "icon": "station",
+      "id": "hosp-santa-marcelina",
+      "label": "Hospital Santa Marcelina",
+      "position": [
+        -46.46408,
+        -23.55407
+      ]
+    },
+    {
+      "color": "#7b9192",
+      "icon": "station",
+      "id": "hospital-cidade-tiradentes",
+      "label": "Hospital Cidade Tiradentes",
+      "position": [
+        -46.402202,
+        -23.599002
+      ]
+    },
+    {
+      "color": "#2b2b2b",
+      "icon": "station",
+      "id": "hospital-jardim-helena",
+      "label": "Hospital Jardim Helena",
+      "position": [
+        -46.42662,
+        -23.476496
+      ]
+    },
+    {
+      "color": "#de7c00",
+      "icon": "station",
+      "id": "hospital-saboia",
+      "label": "Hospital Saboia",
+      "position": [
+        -46.644809,
+        -23.653523
+      ]
+    },
+    {
+      "color": "#6f4e37",
+      "icon": "station",
+      "id": "hospital-universitario",
+      "label": "Hospital Universitário",
+      "position": [
+        -46.744485,
+        -23.564836
+      ]
+    },
+    {
+      "color": "#2b2b2b",
+      "icon": "station",
+      "id": "imperador",
+      "label": "Imperador",
+      "position": [
+        -46.456019,
+        -23.515096
+      ]
+    },
+    {
+      "color": "#808080",
+      "icon": "station",
+      "id": "imperatriz-leopoldina",
+      "label": "Imperatriz Leopoldina",
+      "position": [
+        -46.737592,
+        -23.523754
+      ]
+    },
+    {
+      "color": "#e75480",
+      "icon": "station",
+      "id": "indianopolis",
+      "label": "Indianópolis",
+      "position": [
+        -46.648452,
+        -23.617085
+      ]
+    },
+    {
+      "color": "#3b82f6",
+      "icon": "station",
+      "id": "integracao",
+      "label": "Integração",
+      "position": [
+        -46.823228,
+        -23.533024
+      ]
+    },
+    {
+      "color": "#000000",
+      "icon": "interchange",
+      "id": "ipiranga",
+      "label": "Ipiranga",
+      "position": [
+        -46.596651,
+        -23.582495
+      ]
+    },
+    {
+      "color": "#f96815",
+      "icon": "station",
+      "id": "itaberaba-hospital-vila-penteado",
+      "label": "Itaberaba - Hospital Vila Penteado",
+      "position": [
+        -46.69359,
+        -23.485427
+      ]
+    },
+    {
+      "color": "#1c146b",
+      "icon": "station",
+      "id": "itaim-paulista",
+      "label": "Itaim Paulista",
+      "position": [
+        -46.401997,
+        -23.493854
+      ]
+    },
+    {
+      "color": "#4ea8de",
+      "icon": "station",
+      "id": "itapegica",
+      "label": "Itapegica",
+      "position": [
+        -46.554902,
+        -23.490125
+      ]
+    },
+    {
+      "color": "#808080",
+      "icon": "station",
+      "id": "itapevi",
+      "label": "Itapevi",
+      "position": [
+        -46.935689,
+        -23.546136
+      ]
+    },
+    {
+      "color": "#1c146b",
+      "icon": "station",
+      "id": "itaquaquecetuba",
+      "label": "Itaquaquecetuba",
+      "position": [
+        -46.347883,
+        -23.486136
+      ]
+    },
+    {
+      "color": "#000000",
+      "icon": "interchange",
+      "id": "jabaquara-comite-paralimpico-brasileiro",
+      "label": "Jabaquara",
+      "position": [
+        -46.640991,
+        -23.646483
+      ]
+    },
+    {
+      "color": "#7b9192",
+      "icon": "station",
+      "id": "jacu-pessego",
+      "label": "Jacu-Pêssego",
+      "position": [
+        -46.443966,
+        -23.594673
+      ]
+    },
+    {
+      "color": "#808080",
+      "icon": "station",
+      "id": "jandira",
+      "label": "Jandira",
+      "position": [
+        -46.902379,
+        -23.527706
+      ]
+    },
+    {
+      "color": "#1266af",
+      "icon": "station",
+      "id": "japao-liberdade",
+      "label": "Liberdade",
+      "position": [
+        -46.635734,
+        -23.554976
+      ]
+    },
+    {
+      "color": "#a8034f",
+      "icon": "station",
+      "id": "jaragua",
+      "label": "Jaraguá",
+      "position": [
+        -46.738417,
+        -23.45545
+      ]
+    },
+    {
+      "color": "#808080",
+      "icon": "station",
+      "id": "jardim-belval",
+      "label": "Jardim Belval",
+      "position": [
+        -46.889281,
+        -23.513993
+      ]
+    },
+    {
+      "color": "#4ea8de",
+      "icon": "station",
+      "id": "jardim-brasil",
+      "label": "Jardim Brasil",
+      "position": [
+        -46.573926,
+        -23.490146
+      ]
+    },
+    {
+      "color": "#7b9192",
+      "icon": "station",
+      "id": "jardim-colonial",
+      "label": "Jardim Colonial",
+      "position": [
+        -46.468991,
+        -23.598997
+      ]
+    },
+    {
+      "color": "#3b82f6",
+      "icon": "station",
+      "id": "jardim-d-abril",
+      "label": "Jardim D'Abril",
+      "position": [
+        -46.774983,
+        -23.575182
+      ]
+    },
+    {
+      "color": "#2ca05a",
+      "icon": "station",
+      "id": "jardim-dos-eucaliptos",
+      "label": "Jardim dos Eucaliptos",
+      "position": [
+        -46.492666,
+        -23.41791
+      ]
+    },
+    {
+      "color": "#1c146b",
+      "icon": "station",
+      "id": "jardim-helena-vila-mara",
+      "label": "Jardim Helena - Vila Mara",
+      "position": [
+        -46.420932,
+        -23.492704
+      ]
+    },
+    {
+      "color": "#2b2b2b",
+      "icon": "station",
+      "id": "jardim-irene",
+      "label": "Jardim Irene",
+      "position": [
+        -46.511174,
+        -23.712214
+      ]
+    },
+    {
+      "color": "#2b2b2b",
+      "icon": "station",
+      "id": "jardim-itapolis",
+      "label": "Jardim Itápolis",
+      "position": [
+        -46.498444,
+        -23.597588
+      ]
+    },
+    {
+      "color": "#4ea8de",
+      "icon": "station",
+      "id": "jardim-japao",
+      "label": "Jardim Japão",
+      "position": [
+        -46.575551,
+        -23.502321
+      ]
+    },
+    {
+      "color": "#4ea8de",
+      "icon": "station",
+      "id": "jardim-julieta",
+      "label": "Jardim Julieta",
+      "position": [
+        -46.564252,
+        -23.486196
+      ]
+    },
+    {
+      "color": "#7b9192",
+      "icon": "station",
+      "id": "jardim-marilu",
+      "label": "Jardim Marilu",
+      "position": [
+        -46.424077,
+        -23.594251
+      ]
+    },
+    {
+      "color": "#7b2ff7",
+      "icon": "station",
+      "id": "jardim-paulista",
+      "label": "Jardim Paulista",
+      "position": [
+        -46.65726,
+        -23.576292
+      ]
+    },
+    {
+      "color": "#7b9192",
+      "icon": "station",
+      "id": "jardim-pedra-branca",
+      "label": "Jardim Pedra Branca",
+      "position": [
+        -46.415235,
+        -23.58253
+      ]
+    },
+    {
+      "color": "#7b9192",
+      "icon": "station",
+      "id": "jardim-planalto",
+      "label": "Jardim Planalto",
+      "position": [
+        -46.507052,
+        -23.607391
+      ]
+    },
+    {
+      "color": "#2ca05a",
+      "icon": "station",
+      "id": "jardim-presidente-dutra",
+      "label": "Jardim Presidente Dutra",
+      "position": [
+        -46.424893,
+        -23.417124
+      ]
+    },
+    {
+      "color": "#3b82f6",
+      "icon": "station",
+      "id": "jardim-roberto",
+      "label": "Jardim Roberto",
+      "position": [
+        -46.807125,
+        -23.544309
+      ]
+    },
+    {
+      "color": "#1c146b",
+      "icon": "station",
+      "id": "jardim-romano",
+      "label": "Jardim Romano",
+      "position": [
+        -46.385391,
+        -23.484823
+      ]
+    },
+    {
+      "color": "#1266af",
+      "icon": "station",
+      "id": "jardim-sao-paulo-ayrton-senna",
+      "label": "Jardim São Paulo",
+      "position": [
+        -46.61711,
+        -23.492417
+      ]
+    },
+    {
+      "color": "#808080",
+      "icon": "station",
+      "id": "jardim-silveira-leo-madeiras",
+      "label": "Jardim Silveira",
+      "position": [
+        -46.893597,
+        -23.523849
+      ]
+    },
+    {
+      "color": "#2b2b2b",
+      "icon": "station",
+      "id": "jardim-sorocaba",
+      "label": "Jardim Sorocaba",
+      "position": [
+        -46.50237,
+        -23.647851
+      ]
+    },
+    {
+      "color": "#e75480",
+      "icon": "station",
+      "id": "jesuino-cardoso",
+      "label": "Jesuíno Cardoso",
+      "position": [
+        -46.680711,
+        -23.593017
+      ]
+    },
+    {
+      "color": "#00a88e",
+      "icon": "station",
+      "id": "joao-dias",
+      "label": "João Dias",
+      "position": [
+        -46.723843,
+        -23.640213
+      ]
+    },
+    {
+      "color": "#f96815",
+      "icon": "station",
+      "id": "joao-paulo-i",
+      "label": "João Paulo I",
+      "position": [
+        -46.691407,
+        -23.493102
+      ]
+    },
+    {
+      "color": "#ff7f50",
+      "icon": "station",
+      "id": "jose-bonifacio",
+      "label": "José Bonifácio",
+      "position": [
+        -46.431507,
+        -23.539061
+      ]
+    },
+    {
+      "color": "#808080",
+      "icon": "station",
+      "id": "julio-prestes",
+      "label": "Júlio Prestes",
+      "position": [
+        -46.640984,
+        -23.532597
+      ]
+    },
+    {
+      "color": "#a8034f",
+      "icon": "station",
+      "id": "jundiai",
+      "label": "Jundiaí",
+      "position": [
+        -46.872284,
+        -23.195175
+      ]
+    },
+    {
+      "color": "#ff7f50",
+      "icon": "station",
+      "id": "jundiapeba",
+      "label": "Jundiapeba",
+      "position": [
+        -46.25813,
+        -23.542799
+      ]
+    },
+    {
+      "color": "#00a88e",
+      "icon": "station",
+      "id": "jurubatuba-senac",
+      "label": "Jurubatuba",
+      "position": [
+        -46.702128,
+        -23.677436
+      ]
+    },
+    {
+      "color": "#00ced1",
+      "icon": "station",
+      "id": "juventus-mooca",
+      "label": "Mooca",
+      "position": [
+        -46.608352,
+        -23.558066
+      ]
+    },
+    {
+      "color": "#ff7f50",
+      "icon": "station",
+      "id": "lajeado",
+      "label": "Lajeado",
+      "position": [
+        -46.400177,
+        -23.547024
+      ]
+    },
+    {
+      "color": "#000000",
+      "icon": "interchange",
+      "id": "lapa",
+      "label": "Lapa",
+      "position": [
+        -46.701332,
+        -23.518949
+      ]
+    },
+    {
+      "color": "#9200c3",
+      "icon": "station",
+      "id": "largo-treze",
+      "label": "Largo Treze",
+      "position": [
+        -46.709535,
+        -23.654463
+      ]
+    },
+    {
+      "color": "#e75480",
+      "icon": "station",
+      "id": "liviero",
+      "label": "Liviero",
+      "position": [
+        -46.597278,
+        -23.64724
+      ]
+    },
+    {
+      "color": "#000000",
+      "icon": "interchange",
+      "id": "luz",
+      "label": "Luz",
+      "position": [
+        -46.63367,
+        -23.536902
+      ]
+    },
+    {
+      "color": "#2b2b2b",
+      "icon": "station",
+      "id": "macedo-soares",
+      "label": "Macedo Soares",
+      "position": [
+        -46.507341,
+        -23.690784
+      ]
+    },
+    {
+      "color": "#ef3f32",
+      "icon": "station",
+      "id": "marechal-deodoro",
+      "label": "Marechal Deodoro",
+      "position": [
+        -46.656027,
+        -23.533518
+      ]
+    },
+    {
+      "color": "#f96815",
+      "icon": "station",
+      "id": "maristela",
+      "label": "Maristela",
+      "position": [
+        -46.699273,
+        -23.476242
+      ]
+    },
+    {
+      "color": "#00ced1",
+      "icon": "station",
+      "id": "maua",
+      "label": "Mauá",
+      "position": [
+        -46.46154,
+        -23.668266
+      ]
+    },
+    {
+      "color": "#00a88e",
+      "icon": "station",
+      "id": "mendes-vila-natal",
+      "label": "Mendes - Vila Natal",
+      "position": [
+        -46.709279,
+        -23.754291
+      ]
+    },
+    {
+      "color": "#2b2b2b",
+      "icon": "station",
+      "id": "miguel-couto",
+      "label": "Miguel Couto",
+      "position": [
+        -46.50636,
+        -23.676941
+      ]
+    },
+    {
+      "color": "#000000",
+      "icon": "interchange",
+      "id": "moema",
+      "label": "Moema",
+      "position": [
+        -46.661987,
+        -23.603329
+      ]
+    },
+    {
+      "color": "#ff7f50",
+      "icon": "station",
+      "id": "mogi-das-cruzes",
+      "label": "Mogi das Cruzes",
+      "position": [
+        -46.197979,
+        -23.521773
+      ]
+    },
+    {
+      "color": "#000000",
+      "icon": "interchange",
+      "id": "monte-belo",
+      "label": "Monte Belo",
+      "position": [
+        -46.769727,
+        -23.581121
+      ]
+    },
+    {
+      "color": "#f96815",
+      "icon": "station",
+      "id": "morro-grande",
+      "label": "Morro Grande",
+      "position": [
+        -46.714042,
+        -23.46183
+      ]
+    },
+    {
+      "color": "#000000",
+      "icon": "interchange",
+      "id": "morumbi-claro",
+      "label": "Morumbi",
+      "position": [
+        -46.701822,
+        -23.621845
+      ]
+    },
+    {
+      "color": "#3b82f6",
+      "icon": "station",
+      "id": "nova-granada",
+      "label": "Nova Granada",
+      "position": [
+        -46.79349,
+        -23.553596
+      ]
+    },
+    {
+      "color": "#7b2ff7",
+      "icon": "station",
+      "id": "nove-de-julho",
+      "label": "Nove de Julho",
+      "position": [
+        -46.660032,
+        -23.5693
+      ]
+    },
+    {
+      "color": "#7b9192",
+      "icon": "station",
+      "id": "oratorio",
+      "label": "Oratório",
+      "position": [
+        -46.5619,
+        -23.582178
+      ]
+    },
+    {
+      "color": "#008162",
+      "icon": "station",
+      "id": "orfanato",
+      "label": "Orfanato",
+      "position": [
+        -46.57568,
+        -23.578264
+      ]
+    },
+    {
+      "color": "#000000",
+      "icon": "interchange",
+      "id": "osasco",
+      "label": "Osasco",
+      "position": [
+        -46.775884,
+        -23.527747
+      ]
+    },
+    {
+      "color": "#000000",
+      "icon": "interchange",
+      "id": "oscar-freire",
+      "label": "Oscar Freire",
+      "position": [
+        -46.672084,
+        -23.560518
+      ]
+    },
+    {
+      "color": "#7b2ff7",
+      "icon": "station",
+      "id": "paes-de-barros",
+      "label": "Paes de Barros",
+      "position": [
+        -46.595448,
+        -23.564078
+      ]
+    },
+    {
+      "color": "#000000",
+      "icon": "interchange",
+      "id": "palmeiras-barra-funda",
+      "label": "Barra Funda",
+      "position": [
+        -46.667373,
+        -23.525948
+      ]
+    },
+    {
+      "color": "#de7c00",
+      "icon": "station",
+      "id": "panambi",
+      "label": "Panambi",
+      "position": [
+        -46.714455,
+        -23.626907
+      ]
+    },
+    {
+      "color": "#1266af",
+      "icon": "station",
+      "id": "parada-inglesa",
+      "label": "Parada Inglesa",
+      "position": [
+        -46.608821,
+        -23.487033
+      ]
+    },
+    {
+      "color": "#000000",
+      "icon": "interchange",
+      "id": "paraiso",
+      "label": "Paraíso",
+      "position": [
+        -46.641056,
+        -23.575768
+      ]
+    },
+    {
+      "color": "#de7c00",
+      "icon": "station",
+      "id": "paraisopolis",
+      "label": "Paraisópolis",
+      "position": [
+        -46.723061,
+        -23.61959
+      ]
+    },
+    {
+      "color": "#000000",
+      "icon": "interchange",
+      "id": "pari",
+      "label": "Pari",
+      "position": [
+        -46.624721,
+        -23.53963
+      ]
+    },
+    {
+      "color": "#7b2ff7",
+      "icon": "station",
+      "id": "parque-aclimacao",
+      "label": "Parque Aclimação",
+      "position": [
+        -46.626277,
+        -23.578216
+      ]
+    },
+    {
+      "color": "#6f4e37",
+      "icon": "station",
+      "id": "parque-alexandra",
+      "label": "Parque Alexandra",
+      "position": [
+        -46.875746,
+        -23.600103
+      ]
+    },
+    {
+      "color": "#7b2ff7",
+      "icon": "station",
+      "id": "parque-da-independencia",
+      "label": "Parque da Independência",
+      "position": [
+        -46.611479,
+        -23.576701
+      ]
+    },
+    {
+      "color": "#3b82f6",
+      "icon": "station",
+      "id": "parque-da-lagoa",
+      "label": "Parque da Lagoa",
+      "position": [
+        -46.83445,
+        -23.513216
+      ]
+    },
+    {
+      "color": "#2b2b2b",
+      "icon": "station",
+      "id": "parque-do-carmo",
+      "label": "Parque do Carmo",
+      "position": [
+        -46.469325,
+        -23.570513
+      ]
+    },
+    {
+      "color": "#7b2ff7",
+      "icon": "station",
+      "id": "parque-ibirapuera",
+      "label": "Parque Ibirapuera",
+      "position": [
+        -46.65493,
+        -23.582358
+      ]
+    },
+    {
+      "color": "#2b2b2b",
+      "icon": "station",
+      "id": "parque-oratorio-nevada",
+      "label": "Parque Oratório - Nevada",
+      "position": [
+        -46.503596,
+        -23.626616
+      ]
+    },
+    {
+      "color": "#ef3f32",
+      "icon": "station",
+      "id": "patriarca-vila-re",
+      "label": "Patriarca - Vila Ré",
+      "position": [
+        -46.501382,
+        -23.531183
+      ]
+    },
+    {
+      "color": "#ffd700",
+      "icon": "station",
+      "id": "paulista",
+      "label": "Paulista",
+      "position": [
+        -46.662187,
+        -23.555076
+      ]
+    },
+    {
+      "color": "#008162",
+      "icon": "station",
+      "id": "paulo-freire",
+      "label": "Paulo Freire",
+      "position": [
+        -46.557098,
+        -23.510343
+      ]
+    },
+    {
+      "color": "#ef3f32",
+      "icon": "station",
+      "id": "pedro-ii",
+      "label": "Pedro II",
+      "position": [
+        -46.625909,
+        -23.549716
+      ]
+    },
+    {
+      "color": "#008162",
+      "icon": "station",
+      "id": "penha-de-franca",
+      "label": "Penha de França",
+      "position": [
+        -46.545097,
+        -23.523188
+      ]
+    },
+    {
+      "color": "#000000",
+      "icon": "interchange",
+      "id": "penha-lojas-besni",
+      "label": "Penha",
+      "position": [
+        -46.542349,
+        -23.533481
+      ]
+    },
+    {
+      "color": "#f96815",
+      "icon": "station",
+      "id": "perdizes",
+      "label": "Perdizes",
+      "position": [
+        -46.675896,
+        -23.532405
+      ]
+    },
+    {
+      "color": "#a8034f",
+      "icon": "station",
+      "id": "perus",
+      "label": "Perus",
+      "position": [
+        -46.753753,
+        -23.404774
+      ]
+    },
+    {
+      "color": "#2b2b2b",
+      "icon": "station",
+      "id": "pimentas",
+      "label": "Pimentas",
+      "position": [
+        -46.40735,
+        -23.439437
+      ]
+    },
+    {
+      "color": "#000000",
+      "icon": "interchange",
+      "id": "pinheiros",
+      "label": "Pinheiros",
+      "position": [
+        -46.701696,
+        -23.567183
+      ]
+    },
+    {
+      "color": "#a8034f",
+      "icon": "station",
+      "id": "piqueri",
+      "label": "Piqueri",
+      "position": [
+        -46.714866,
+        -23.502893
+      ]
+    },
+    {
+      "color": "#a8034f",
+      "icon": "station",
+      "id": "pirituba",
+      "label": "Pirituba",
+      "position": [
+        -46.726029,
+        -23.48852
+      ]
+    },
+    {
+      "color": "#ff7f50",
+      "icon": "station",
+      "id": "poa",
+      "label": "Poá",
+      "position": [
+        -46.34363,
+        -23.525415
+      ]
+    },
+    {
+      "color": "#008162",
+      "icon": "station",
+      "id": "ponte-grande",
+      "label": "Ponte Grande",
+      "position": [
+        -46.550948,
+        -23.498458
+      ]
+    },
+    {
+      "color": "#6f4e37",
+      "icon": "station",
+      "id": "portao",
+      "label": "Portão",
+      "position": [
+        -46.912709,
+        -23.601937
+      ]
+    },
+    {
+      "color": "#e75480",
+      "icon": "station",
+      "id": "portugal",
+      "label": "Portugal",
+      "position": [
+        -46.53314,
+        -23.660074
+      ]
+    },
+    {
+      "color": "#1266af",
+      "icon": "station",
+      "id": "portuguesa-tiete",
+      "label": "Tietê",
+      "position": [
+        -46.625161,
+        -23.516131
+      ]
+    },
+    {
+      "color": "#1266af",
+      "icon": "station",
+      "id": "praca-da-arvore",
+      "label": "Praça da Árvore",
+      "position": [
+        -46.637884,
+        -23.610642
+      ]
+    },
+    {
+      "color": "#000000",
+      "icon": "interchange",
+      "id": "prefeito-celso-daniel-santo-andre",
+      "label": "Santo André",
+      "position": [
+        -46.528295,
+        -23.65208
+      ]
+    },
+    {
+      "color": "#00ced1",
+      "icon": "station",
+      "id": "prefeito-saladino",
+      "label": "Prefeito Saladino",
+      "position": [
+        -46.536939,
+        -23.637812
+      ]
+    },
+    {
+      "color": "#000000",
+      "icon": "interchange",
+      "id": "presidente-altino",
+      "label": "Presidente Altino",
+      "position": [
+        -46.761773,
+        -23.531224
+      ]
+    },
+    {
+      "color": "#00a88e",
+      "icon": "station",
+      "id": "primavera-interlagos",
+      "label": "Primavera - Interlagos",
+      "position": [
+        -46.691759,
+        -23.722712
+      ]
+    },
+    {
+      "color": "#e75480",
+      "icon": "station",
+      "id": "principe-de-gales",
+      "label": "Príncipe de Gales",
+      "position": [
+        -46.549426,
+        -23.661158
+      ]
+    },
+    {
+      "color": "#f96815",
+      "icon": "station",
+      "id": "puc-cardoso-de-almeida",
+      "label": "Cardoso de Almeida",
+      "position": [
+        -46.668905,
+        -23.538587
+      ]
+    },
+    {
+      "color": "#808080",
+      "icon": "station",
+      "id": "quitauna",
+      "label": "Quitaúna",
+      "position": [
+        -46.806766,
+        -23.522823
+      ]
+    },
+    {
+      "color": "#7b2ff7",
+      "icon": "station",
+      "id": "regente-feijo",
+      "label": "Regente Feijó",
+      "position": [
+        -46.569024,
+        -23.558587
+      ]
+    },
+    {
+      "color": "#000000",
+      "icon": "interchange",
+      "id": "republica",
+      "label": "República",
+      "position": [
+        -46.643149,
+        -23.543894
+      ]
+    },
+    {
+      "color": "#6f4e37",
+      "icon": "station",
+      "id": "reserva-raposo",
+      "label": "Reserva Raposo",
+      "position": [
+        -46.791943,
+        -23.586473
+      ]
+    },
+    {
+      "color": "#00ced1",
+      "icon": "station",
+      "id": "ribeirao-pires-antonio-bespalec",
+      "label": "Ribeirão Pires",
+      "position": [
+        -46.414541,
+        -23.713827
+      ]
+    },
+    {
+      "color": "#9200c3",
+      "icon": "station",
+      "id": "ricardo-jafet",
+      "label": "Ricardo Jafet",
+      "position": [
+        -46.619965,
+        -23.587437
+      ]
+    },
+    {
+      "color": "#2b2b2b",
+      "icon": "station",
+      "id": "rio-das-pedras-aricanduva",
+      "label": "Rio das Pedras - Aricanduva",
+      "position": [
+        -46.491754,
+        -23.582979
+      ]
+    },
+    {
+      "color": "#00ced1",
+      "icon": "station",
+      "id": "rio-grande-da-serra",
+      "label": "Rio Grande da Serra",
+      "position": [
+        -46.391597,
+        -23.743504
+      ]
+    },
+    {
+      "color": "#3b82f6",
+      "icon": "station",
+      "id": "rio-negro",
+      "label": "Rio Negro",
+      "position": [
+        -46.848337,
+        -23.498595
+      ]
+    },
+    {
+      "color": "#6f4e37",
+      "icon": "station",
+      "id": "rio-pequeno",
+      "label": "Rio Pequeno",
+      "position": [
+        -46.757281,
+        -23.569285
+      ]
+    },
+    {
+      "color": "#e75480",
+      "icon": "station",
+      "id": "rubem-berta",
+      "label": "Rubem Berta",
+      "position": [
+        -46.654969,
+        -23.610201
+      ]
+    },
+    {
+      "color": "#e75480",
+      "icon": "station",
+      "id": "rudge-ramos",
+      "label": "Rudge Ramos",
+      "position": [
+        -46.571314,
+        -23.654097
+      ]
+    },
+    {
+      "color": "#6f4e37",
+      "icon": "station",
+      "id": "sabia",
+      "label": "Sabiá",
+      "position": [
+        -46.897402,
+        -23.600177
+      ]
+    },
+    {
+      "color": "#008162",
+      "icon": "station",
+      "id": "sacoma",
+      "label": "Sacomã",
+      "position": [
+        -46.603172,
+        -23.601415
+      ]
+    },
+    {
+      "color": "#2b2b2b",
+      "icon": "station",
+      "id": "sacramento",
+      "label": "Sacramento",
+      "position": [
+        -46.410036,
+        -23.457638
+      ]
+    },
+    {
+      "color": "#808080",
+      "icon": "station",
+      "id": "sagrado-coracao",
+      "label": "Sagrado Coração",
+      "position": [
+        -46.917131,
+        -23.529143
+      ]
+    },
+    {
+      "color": "#3b82f6",
+      "icon": "station",
+      "id": "sanazar",
+      "label": "Sanazar",
+      "position": [
+        -46.783243,
+        -23.562211
+      ]
+    },
+    {
+      "color": "#ef3f32",
+      "icon": "station",
+      "id": "santa-cecilia",
+      "label": "Santa Cecília",
+      "position": [
+        -46.64888,
+        -23.539638
+      ]
+    },
+    {
+      "color": "#008162",
+      "icon": "station",
+      "id": "santa-clara",
+      "label": "Santa Clara",
+      "position": [
+        -46.56615,
+        -23.57346
+      ]
+    },
+    {
+      "color": "#000000",
+      "icon": "interchange",
+      "id": "santa-cruz",
+      "label": "Santa Cruz",
+      "position": [
+        -46.636688,
+        -23.598829
+      ]
+    },
+    {
+      "color": "#008162",
+      "icon": "station",
+      "id": "santa-isabel",
+      "label": "Santa Isabel",
+      "position": [
+        -46.545421,
+        -23.554681
+      ]
+    },
+    {
+      "color": "#6f4e37",
+      "icon": "station",
+      "id": "santa-maria",
+      "label": "Santa Maria",
+      "position": [
+        -46.812718,
+        -23.581899
+      ]
+    },
+    {
+      "color": "#000000",
+      "icon": "interchange",
+      "id": "santa-marina",
+      "label": "Santa Marina",
+      "position": [
+        -46.691517,
+        -23.514507
+      ]
+    },
+    {
+      "color": "#808080",
+      "icon": "station",
+      "id": "santa-rita",
+      "label": "Santa Rita",
+      "position": [
+        -46.947517,
+        -23.544975
+      ]
+    },
+    {
+      "color": "#808080",
+      "icon": "station",
+      "id": "santa-terezinha",
+      "label": "Santa Terezinha",
+      "position": [
+        -46.84795,
+        -23.516579
+      ]
+    },
+    {
+      "color": "#1266af",
+      "icon": "station",
+      "id": "santana",
+      "label": "Santana",
+      "position": [
+        -46.624773,
+        -23.502569
+      ]
+    },
+    {
+      "color": "#000000",
+      "icon": "interchange",
+      "id": "santo-amaro",
+      "label": "Santo Amaro",
+      "position": [
+        -46.720934,
+        -23.65575
+      ]
+    },
+    {
+      "color": "#3b82f6",
+      "icon": "station",
+      "id": "santo-antonio",
+      "label": "Santo Antônio",
+      "position": [
+        -46.80002,
+        -23.551236
+      ]
+    },
+    {
+      "color": "#008162",
+      "icon": "station",
+      "id": "santos-imigrantes",
+      "label": "Santos - Imigrantes",
+      "position": [
+        -46.6207,
+        -23.595938
+      ]
+    },
+    {
+      "color": "#000000",
+      "icon": "interchange",
+      "id": "santuario-nossa-senhora-de-fatima-sumare",
+      "label": "Sumaré",
+      "position": [
+        -46.677538,
+        -23.551016
+      ]
+    },
+    {
+      "color": "#000000",
+      "icon": "interchange",
+      "id": "sao-bento",
+      "label": "São Bento",
+      "position": [
+        -46.634167,
+        -23.544084
+      ]
+    },
+    {
+      "color": "#00ced1",
+      "icon": "station",
+      "id": "sao-caetano-do-sul-prefeito-walter-braido",
+      "label": "São Caetano do Sul",
+      "position": [
+        -46.570058,
+        -23.609845
+      ]
+    },
+    {
+      "color": "#000000",
+      "icon": "interchange",
+      "id": "sao-carlos",
+      "label": "São Carlos",
+      "position": [
+        -46.60535,
+        -23.56879
+      ]
+    },
+    {
+      "color": "#6f4e37",
+      "icon": "station",
+      "id": "sao-george",
+      "label": "São George",
+      "position": [
+        -46.845388,
+        -23.598874
+      ]
+    },
+    {
+      "color": "#2ca05a",
+      "icon": "station",
+      "id": "sao-joao",
+      "label": "São João",
+      "position": [
+        -46.456906,
+        -23.416458
+      ]
+    },
+    {
+      "color": "#000000",
+      "icon": "interchange",
+      "id": "sao-joaquim",
+      "label": "São Joaquim",
+      "position": [
+        -46.638697,
+        -23.561911
+      ]
+    },
+    {
+      "color": "#1266af",
+      "icon": "station",
+      "id": "sao-judas",
+      "label": "São Judas",
+      "position": [
+        -46.640812,
+        -23.625752
+      ]
+    },
+    {
+      "color": "#7b9192",
+      "icon": "station",
+      "id": "sao-lucas",
+      "label": "São Lucas",
+      "position": [
+        -46.544369,
+        -23.589295
+      ]
+    },
+    {
+      "color": "#7b9192",
+      "icon": "station",
+      "id": "sao-mateus",
+      "label": "São Mateus",
+      "position": [
+        -46.476682,
+        -23.612088
+      ]
+    },
+    {
+      "color": "#000000",
+      "icon": "interchange",
+      "id": "sao-miguel-paulista",
+      "label": "São Miguel Paulista",
+      "position": [
+        -46.443723,
+        -23.49053
+      ]
+    },
+    {
+      "color": "#000000",
+      "icon": "interchange",
+      "id": "sao-paulo-morumbi",
+      "label": "Morumbi",
+      "position": [
+        -46.72383,
+        -23.586389
+      ]
+    },
+    {
+      "color": "#3b82f6",
+      "icon": "station",
+      "id": "sao-pedro",
+      "label": "São Pedro",
+      "position": [
+        -46.813556,
+        -23.538311
+      ]
+    },
+    {
+      "color": "#000000",
+      "icon": "interchange",
+      "id": "sapopemba",
+      "label": "Sapopemba",
+      "position": [
+        -46.501427,
+        -23.614753
+      ]
+    },
+    {
+      "color": "#000000",
+      "icon": "interchange",
+      "id": "saude-ultrafarma",
+      "label": "Saúde",
+      "position": [
+        -46.639237,
+        -23.618609
+      ]
+    },
+    {
+      "color": "#000000",
+      "icon": "interchange",
+      "id": "se",
+      "label": "Sé",
+      "position": [
+        -46.633135,
+        -23.550921
+      ]
+    },
+    {
+      "color": "#f96815",
+      "icon": "station",
+      "id": "sesc-pompeia",
+      "label": "Pompeia",
+      "position": [
+        -46.683555,
+        -23.527258
+      ]
+    },
+    {
+      "color": "#4ea8de",
+      "icon": "station",
+      "id": "silva-teles",
+      "label": "Silva Teles",
+      "position": [
+        -46.612273,
+        -23.533483
+      ]
+    },
+    {
+      "color": "#00a88e",
+      "icon": "station",
+      "id": "socorro",
+      "label": "Socorro",
+      "position": [
+        -46.710909,
+        -23.663473
+      ]
+    },
+    {
+      "color": "#ff7f50",
+      "icon": "station",
+      "id": "suzano",
+      "label": "Suzano",
+      "position": [
+        -46.308034,
+        -23.533975
+      ]
+    },
+    {
+      "color": "#e75480",
+      "icon": "station",
+      "id": "tabapua",
+      "label": "Tabapuã",
+      "position": [
+        -46.683227,
+        -23.584457
+      ]
+    },
+    {
+      "color": "#000000",
+      "icon": "interchange",
+      "id": "taboao-da-serra",
+      "label": "Taboão da Serra",
+      "position": [
+        -46.757308,
+        -23.608992
+      ]
+    },
+    {
+      "color": "#e75480",
+      "icon": "station",
+      "id": "taboao-pauliceia",
+      "label": "Taboão - Pauliceia",
+      "position": [
+        -46.595859,
+        -23.656384
+      ]
+    },
+    {
+      "color": "#000000",
+      "icon": "interchange",
+      "id": "tamanduatei",
+      "label": "Tamanduateí",
+      "position": [
+        -46.589575,
+        -23.592938
+      ]
+    },
+    {
+      "color": "#3b82f6",
+      "icon": "station",
+      "id": "tambore",
+      "label": "Tamboré",
+      "position": [
+        -46.832509,
+        -23.503857
+      ]
+    },
+    {
+      "color": "#000000",
+      "icon": "interchange",
+      "id": "tatuape",
+      "label": "Tatuapé",
+      "position": [
+        -46.576284,
+        -23.54044
+      ]
+    },
+    {
+      "color": "#000000",
+      "icon": "interchange",
+      "id": "teodoro-sampaio",
+      "label": "Teodoro Sampaio",
+      "position": [
+        -46.685318,
+        -23.560974
+      ]
+    },
+    {
+      "color": "#6f4e37",
+      "icon": "station",
+      "id": "terminal-cotia",
+      "label": "Terminal Cotia",
+      "position": [
+        -46.922977,
+        -23.605302
+      ]
+    },
+    {
+      "color": "#9200c3",
+      "icon": "station",
+      "id": "terminal-jardim-angela",
+      "label": "Terminal Jardim Ângela",
+      "position": [
+        -46.77503,
+        -23.690711
+      ]
+    },
+    {
+      "color": "#000000",
+      "icon": "interchange",
+      "id": "tiquatira",
+      "label": "Tiquatira",
+      "position": [
+        -46.550982,
+        -23.517812
+      ]
+    },
+    {
+      "color": "#1266af",
+      "icon": "station",
+      "id": "tiradentes",
+      "label": "Tiradentes",
+      "position": [
+        -46.632172,
+        -23.530658
+      ]
+    },
+    {
+      "color": "#008162",
+      "icon": "station",
+      "id": "trianon-masp",
+      "label": "Trianon",
+      "position": [
+        -46.654416,
+        -23.563161
+      ]
+    },
+    {
+      "color": "#1266af",
+      "icon": "station",
+      "id": "tucuruvi",
+      "label": "Tucuruvi",
+      "position": [
+        -46.603151,
+        -23.47998
+      ]
+    },
+    {
+      "color": "#1c146b",
+      "icon": "station",
+      "id": "uniao-de-vila-nova",
+      "label": "União de Vila Nova",
+      "position": [
+        -46.464536,
+        -23.486349
+      ]
+    },
+    {
+      "color": "#1c146b",
+      "icon": "station",
+      "id": "usp-leste",
+      "label": "USP Leste",
+      "position": [
+        -46.500711,
+        -23.48548
+      ]
+    },
+    {
+      "color": "#6f4e37",
+      "icon": "station",
+      "id": "usp-praca-do-relogio",
+      "label": "Praça do Relógio",
+      "position": [
+        -46.727224,
+        -23.560148
+      ]
+    },
+    {
+      "color": "#00ced1",
+      "icon": "station",
+      "id": "utinga",
+      "label": "Utinga",
+      "position": [
+        -46.544172,
+        -23.626255
+      ]
+    },
+    {
+      "color": "#00a88e",
+      "icon": "station",
+      "id": "varginha",
+      "label": "Varginha",
+      "position": [
+        -46.711901,
+        -23.770001
+      ]
+    },
+    {
+      "color": "#a8034f",
+      "icon": "station",
+      "id": "varzea-paulista",
+      "label": "Várzea Paulista",
+      "position": [
+        -46.829091,
+        -23.208987
+      ]
+    },
+    {
+      "color": "#f96815",
+      "icon": "station",
+      "id": "velha-campinas",
+      "label": "Velha Campinas",
+      "position": [
+        -46.718271,
+        -23.459384
+      ]
+    },
+    {
+      "color": "#de7c00",
+      "icon": "station",
+      "id": "vereador-jose-diniz",
+      "label": "Vereador José Diniz",
+      "position": [
+        -46.678954,
+        -23.621926
+      ]
+    },
+    {
+      "color": "#1266af",
+      "icon": "station",
+      "id": "vergueiro-sebrae",
+      "label": "Vergueiro",
+      "position": [
+        -46.639937,
+        -23.568915
+      ]
+    },
+    {
+      "color": "#4ea8de",
+      "icon": "station",
+      "id": "vila-augusta",
+      "label": "Vila Augusta",
+      "position": [
+        -46.535362,
+        -23.477384
+      ]
+    },
+    {
+      "color": "#a8034f",
+      "icon": "station",
+      "id": "vila-aurora",
+      "label": "Vila Aurora",
+      "position": [
+        -46.747371,
+        -23.437453
+      ]
+    },
+    {
+      "color": "#de7c00",
+      "icon": "station",
+      "id": "vila-babilonia",
+      "label": "Vila Babilônia",
+      "position": [
+        -46.657437,
+        -23.643802
+      ]
+    },
+    {
+      "color": "#7b2ff7",
+      "icon": "station",
+      "id": "vila-bertioga",
+      "label": "Vila Bertioga",
+      "position": [
+        -46.59106,
+        -23.558479
+      ]
+    },
+    {
+      "color": "#a8034f",
+      "icon": "station",
+      "id": "vila-clarice",
+      "label": "Vila Clarice",
+      "position": [
+        -46.744164,
+        -23.469903
+      ]
+    },
+    {
+      "color": "#de7c00",
+      "icon": "station",
+      "id": "vila-cordeiro",
+      "label": "Vila Cordeiro",
+      "position": [
+        -46.688978,
+        -23.615424
+      ]
+    },
+    {
+      "color": "#9200c3",
+      "icon": "station",
+      "id": "vila-das-belezas",
+      "label": "Vila das Belezas",
+      "position": [
+        -46.745736,
+        -23.640406
+      ]
+    },
+    {
+      "color": "#008162",
+      "icon": "station",
+      "id": "vila-formosa",
+      "label": "Vila Formosa",
+      "position": [
+        -46.551159,
+        -23.562302
+      ]
+    },
+    {
+      "color": "#2b2b2b",
+      "icon": "station",
+      "id": "vila-jacui",
+      "label": "Vila Jacuí",
+      "position": [
+        -46.457169,
+        -23.498115
+      ]
+    },
+    {
+      "color": "#2b2b2b",
+      "icon": "station",
+      "id": "vila-luzita",
+      "label": "Vila Luzita",
+      "position": [
+        -46.50585,
+        -23.699914
+      ]
+    },
+    {
+      "color": "#008162",
+      "icon": "station",
+      "id": "vila-madalena",
+      "label": "Vila Madalena",
+      "position": [
+        -46.690855,
+        -23.546391
+      ]
+    },
+    {
+      "color": "#4ea8de",
+      "icon": "station",
+      "id": "vila-maria",
+      "label": "Vila Maria",
+      "position": [
+        -46.593487,
+        -23.522956
+      ]
+    },
+    {
+      "color": "#1266af",
+      "icon": "station",
+      "id": "vila-mariana",
+      "label": "Vila Mariana",
+      "position": [
+        -46.634651,
+        -23.589108
+      ]
+    },
+    {
+      "color": "#ef3f32",
+      "icon": "station",
+      "id": "vila-matilde",
+      "label": "Vila Matilde",
+      "position": [
+        -46.531005,
+        -23.531877
+      ]
+    },
+    {
+      "color": "#f96815",
+      "icon": "station",
+      "id": "vila-monumento",
+      "label": "Vila Monumento",
+      "position": [
+        -46.612831,
+        -23.567373
+      ]
+    },
+    {
+      "color": "#00a88e",
+      "icon": "station",
+      "id": "vila-olimpia",
+      "label": "Vila Olímpia",
+      "position": [
+        -46.692855,
+        -23.593454
+      ]
+    },
+    {
+      "color": "#de7c00",
+      "icon": "station",
+      "id": "vila-paulista",
+      "label": "Vila Paulista",
+      "position": [
+        -46.662233,
+        -23.638299
+      ]
+    },
+    {
+      "color": "#000000",
+      "icon": "interchange",
+      "id": "vila-prudente",
+      "label": "Vila Prudente",
+      "position": [
+        -46.581906,
+        -23.584326
+      ]
+    },
+    {
+      "color": "#e75480",
+      "icon": "station",
+      "id": "vila-romana",
+      "label": "Vila Romana",
+      "position": [
+        -46.70269,
+        -23.527578
+      ]
+    },
+    {
+      "color": "#ffd700",
+      "icon": "station",
+      "id": "vila-sonia-professora-elizabeth-tenreiro",
+      "label": "Vila Sônia",
+      "position": [
+        -46.734758,
+        -23.593418
+      ]
+    },
+    {
+      "color": "#7b9192",
+      "icon": "station",
+      "id": "vila-tolstoi",
+      "label": "Vila Tolstói",
+      "position": [
+        -46.527095,
+        -23.600921
+      ]
+    },
+    {
+      "color": "#7b9192",
+      "icon": "station",
+      "id": "vila-uniao",
+      "label": "Vila União",
+      "position": [
+        -46.516113,
+        -23.60287
+      ]
+    },
+    {
+      "color": "#00a88e",
+      "icon": "station",
+      "id": "villa-lobos-jaguare",
+      "label": "Villa Lobos - Jaguaré",
+      "position": [
+        -46.732817,
+        -23.54602
+      ]
+    },
+    {
+      "color": "#6f4e37",
+      "icon": "station",
+      "id": "vital-brasil",
+      "label": "Vital Brasil",
+      "position": [
+        -46.715442,
+        -23.569051
+      ]
+    },
+    {
+      "color": "#000000",
+      "icon": "interchange",
+      "id": "washington-luis",
+      "label": "Washington Luís",
+      "position": [
+        -46.668626,
+        -23.634266
+      ]
+    }
+  ],
+  "version": 1
+}

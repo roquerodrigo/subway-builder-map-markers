@@ -115,6 +115,13 @@ At the bottom of **Settings**:
   exported file, so a sketch can be carried to another game or restored. With markers
   already on the board, the button first asks to confirm (`Replace N markers?`).
 
+[`examples/sao-paulo-rail-network.json`](examples/sao-paulo-rail-network.json) is a
+ready-made board for the São Paulo map: the 328 current and planned metro, monorail and
+commuter rail stations of the metropolitan network, one folder per line in station order
+(the Congonhas branch of Line 17 in a folder of its own), named without sponsors and
+honorifics (Faria Lima, not Faria Lima - PagBank). Import it into a São Paulo game to
+start from the real network.
+
 ## Where your markers live
 
 Markers belong to the **game you are playing**, so two games in the same city keep
