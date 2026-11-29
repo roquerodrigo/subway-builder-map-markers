@@ -7,7 +7,7 @@ import { MarkerStore } from '@/application/MarkerStore'
 import { MarkerRepository } from '@/infrastructure/persistence/MarkerRepository'
 import { createModStorage } from '@/infrastructure/persistence/ModStorage'
 
-type Session = { cityCode(): null | string, saveId(): null | string }
+type Session = { cityCode(): null | string, saveId(): null | string, sessionId(): null | string }
 
 const PERSIST_DEBOUNCE_MS = 250
 
@@ -21,7 +21,7 @@ function labels(store: MarkerStore): string[] {
 }
 
 function makeStore(state: SessionState): MarkerStore {
-  const session: Session = { cityCode: () => state.city, saveId: () => state.save }
+  const session: Session = { cityCode: () => state.city, saveId: () => state.save, sessionId: () => null }
 
   return new MarkerStore(new MarkerRepository(createModStorage()), session as never)
 }
@@ -52,7 +52,7 @@ describe('MarkerStore data loss', () => {
   it('recovers the board when the city cache is gone and the reopened save has none', async () => {
     const repository = new MarkerRepository(createModStorage())
     const state: SessionState = { city: 'RMSP', save: null }
-    const session: Session = { cityCode: () => state.city, saveId: () => state.save }
+    const session: Session = { cityCode: () => state.city, saveId: () => state.save, sessionId: () => null }
 
     await repository.saveForSave('/saves/_auto__OLD.metro', [storedMarker('Sé')], 'RMSP')
     await repository.saveGroupsForSave('/saves/_auto__OLD.metro', [storedGroup('Line 1')], 'RMSP')
@@ -70,7 +70,7 @@ describe('MarkerStore data loss', () => {
   it('recovers the newest board when several saves hold one', async () => {
     const repository = new MarkerRepository(createModStorage())
     const state: SessionState = { city: 'RMSP', save: null }
-    const session: Session = { cityCode: () => state.city, saveId: () => state.save }
+    const session: Session = { cityCode: () => state.city, saveId: () => state.save, sessionId: () => null }
 
     await repository.saveForSave('/saves/_auto__OLDEST.metro', [storedMarker('drawn first')], 'RMSP')
     vi.advanceTimersByTime(60_000)
@@ -88,7 +88,7 @@ describe('MarkerStore data loss', () => {
   it('does not recover a board that belongs to another city', async () => {
     const repository = new MarkerRepository(createModStorage())
     const state: SessionState = { city: 'RMSP', save: '/saves/_auto__REOPENED.metro' }
-    const session: Session = { cityCode: () => state.city, saveId: () => state.save }
+    const session: Session = { cityCode: () => state.city, saveId: () => state.save, sessionId: () => null }
 
     await repository.saveForSave('/saves/london.metro', [storedMarker('Waterloo')], 'LON')
 
@@ -105,7 +105,7 @@ describe('MarkerStore data loss', () => {
     const storage = createModStorage()
     const repository = new MarkerRepository(storage)
     const state: SessionState = { city: 'RMSP', save: '/saves/_auto__REOPENED.metro' }
-    const session: Session = { cityCode: () => state.city, saveId: () => state.save }
+    const session: Session = { cityCode: () => state.city, saveId: () => state.save, sessionId: () => null }
 
     await storage.set('save:/saves/legacy.metro', { markers: [storedMarker('drawn long ago')], version: 1 })
 
@@ -120,7 +120,7 @@ describe('MarkerStore data loss', () => {
     const storage = createModStorage()
     const repository = new MarkerRepository(storage)
     const state: SessionState = { city: 'RMSP', save: '/saves/_auto__REOPENED.metro' }
-    const session: Session = { cityCode: () => state.city, saveId: () => state.save }
+    const session: Session = { cityCode: () => state.city, saveId: () => state.save, sessionId: () => null }
 
     await storage.set('save:/saves/legacy.metro', { markers: [storedMarker('unlabelled')], version: 1 })
     await repository.saveForSave('/saves/known.metro', [storedMarker('this city')], 'RMSP')
@@ -136,7 +136,7 @@ describe('MarkerStore data loss', () => {
   it('does not recover a board into a brand-new game', async () => {
     const repository = new MarkerRepository(createModStorage())
     const state: SessionState = { city: 'RMSP', save: null }
-    const session: Session = { cityCode: () => state.city, saveId: () => state.save }
+    const session: Session = { cityCode: () => state.city, saveId: () => state.save, sessionId: () => null }
 
     await repository.saveForSave('/saves/previous.metro', [storedMarker('previous game')], 'RMSP')
 
@@ -191,7 +191,7 @@ describe('MarkerStore data loss', () => {
   it('does not persist a reverted state over the saved markers', async () => {
     const repository = new MarkerRepository(createModStorage())
     const state: SessionState = { city: 'RMSP', save: '/saves/game.metro' }
-    const session: Session = { cityCode: () => state.city, saveId: () => state.save }
+    const session: Session = { cityCode: () => state.city, saveId: () => state.save, sessionId: () => null }
     const store = new MarkerStore(repository, session as never)
 
     await store.sync()

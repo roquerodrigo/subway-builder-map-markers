@@ -16,6 +16,7 @@ export interface FloatingPanelConfig {
 // GlMap at the call sites), the panel through ui.addFloatingPanel, and the
 // save/load hooks (which pass a save name) drive per-save marker scoping.
 export interface SubwayBuilderApi {
+  gameState?: { getGameSessionId?(): null | string }
   hooks?: Record<string, ((callback: (arg?: string) => void) => void) | undefined>
   ui?: {
     addFloatingPanel?(config: FloatingPanelConfig): void

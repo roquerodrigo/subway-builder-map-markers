@@ -106,10 +106,12 @@ Global display settings, applied to every marker:
 
 ## Where your markers live
 
-Markers belong to the **save you have loaded**, so two games in the same city keep
-separate sketches and a new game starts clean. Because the game reopens the newest
-autosave — a different file each session — a per-city cache carries a game's markers
-across sessions. Settings are global. Everything persists in `localStorage`.
+Markers belong to the **game you are playing**, so two games in the same city keep
+separate sketches and a new game starts clean. The game reopens the newest autosave — a
+different file each session — so markers are also filed under the game's session id,
+which every autosave of the same game keeps; saves older than that id fall back to a
+per-city cache. Settings are global. Markers live in the game's own per-mod data file
+(`mod-data/map-markers.json`); nothing is ever deleted from it.
 
 ## Under the hood
 
