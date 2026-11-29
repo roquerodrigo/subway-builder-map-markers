@@ -1,11 +1,11 @@
 # Subway Builder — internals this mod relies on
 
 Everything Map Markers depends on beyond what's obvious from the public modding
-API. Discovered by inspecting the running renderer over CDP (see
-[`inspecting-the-game.md`](inspecting-the-game.md)) and by mirroring the sibling
-mod `subway-builder-auto-lines`. Treat it as version-specific (built against the
-same install that mod targets, game 1.4.x); verify with live probes before
-trusting it in a new version.
+API, as of **game 1.8.0**. Read from the shipped renderer bundle and confirmed in the
+running game (see [`inspecting-the-game.md`](inspecting-the-game.md)), mirroring the
+sibling mod `subway-builder-auto-lines`. Treat it as version-specific and verify with
+live probes before trusting it in a new version; "What changed since 1.4" at the end
+lists what invalidates older notes.
 
 This mod is deliberately light on internals: it draws its own overlay on the map
 and owns its own state. It never edits routes, tracks or trains, so none of the
@@ -89,14 +89,19 @@ wheel/drag events.
 
 - The button renders in the **`top-bar`** uiComponents location as a
   `<div title="Map Markers">` (not a `<button>` — query the DOM by `[title]`).
-- `icon` is a key into the game's curated icon set; this mod uses **`MapPin`**. An
-  unknown key makes the component render `null` (no button), so if the button ever
-  goes missing after a game update, the icon key is the first thing to check.
-- The game **rebuilds the top bar during city load**, wiping a mod-load-time
-  registration, so the panel is **re-registered on the lifecycle hooks**
-  (`onGameInit`/`onCityLoad`/`onMapReady`), unregister-first so it stays one
-  button. The same hooks re-sync the map layers (`controller.syncToMap()`), since
-  the map instance and the city may both have changed.
+- `icon` is a key into the game's lucide icon set; this mod uses **`MapPin`**. An
+  unknown key logs and renders nothing (no button), so if the button ever goes missing
+  after a game update, the icon key is the first thing to check.
+- **Registration is an upsert by id, and every call remounts the panel** — closing it
+  if it is open. The game clears every mod's UI on **`onGameEnd`** only (exit to menu,
+  quit, an escape-menu load); city load clears nothing. So the panel is registered
+  **once per game**: at mod load, and again on the first `onGameInit`/`onGameLoaded`/
+  `onCityLoad`/`onMapReady` after an `onGameEnd`. The same hooks still re-sync the map
+  layers (`controller.syncToMap()`), since the map instance and the city may both have
+  changed.
+- The window renders the panel as `render({ width, height: height − 50 })` inside a
+  `flex-1 overflow-hidden p-2` box, so **the panel scrolls its own content** (its lists
+  are `min-h-0 flex-1 overflow-auto`; those classes exist in 1.8's prebuilt Tailwind).
 - **The window geometry persists to `localStorage` under `floating-panel-<id>`**
   (`floating-panel-map-markers` for this mod), shaped `{"x","y","width","height"}`;
   the fixed wrapper is positioned by **inline `left`/`top` px**. A stale saved
@@ -123,22 +128,34 @@ is. Two reads, both optional — a missing handle only degrades the scoping:
   = `{id, name}`, where `id` is the save file's **full path**. The public API doesn't
   expose it, so this is the one internal read the mod needs.
 
-> **There is no stable id for "this game".** Autosaves write a **new file** every
+- **Playthrough** — `api.gameState.getGameSessionId()` (public since 1.8). The game makes
+  a fresh id for every new game and every load (in `loadInitialData`, before the save is
+  applied), then `loadSave` restores `save.gameSessionId`, and every save writes it. So
+  a new game gets a new id, a load gets the saved id, and **"save as" and autosaves keep
+  it**: one id per playthrough lineage. A save written before 1.8 has no id and gets a
+  new one on each load until it is saved again.
+
+> **The save file alone does not identify a game.** Autosaves write a **new file** every
 > ~5 min (`~/Documents/SubwayBuilder/saves/_auto__<ts>_<uuid>.metro`) and the game
 > reopens the **newest** one on restart, so the loaded path differs between sessions
-> for the same campaign. There's no shared id inside the `.metro` either (two
-> consecutive autosaves share zero 32-hex UUIDs), and `gameSessionId` on the store is
-> regenerated every session. `currentSaveInfo` reflects the **loaded** file and does
-> **not** update on autosave. Section 6 is how the mod works around this.
+> for the same campaign. `currentSaveInfo` reflects the **loaded** file and does
+> **not** update on autosave. Section 6 is how the mod works around this; the session
+> id is what finally ties the files of one game together.
 
 **Lifecycle hooks** (`api.hooks.<name>(callback)`), as they actually behave:
 
 | Hook | Behavior |
 | --- | --- |
 | `onGameInit()` | Only on a **brand-new** game. May fire **before the city is known** — don't assume ordering. |
-| `onGameLoaded(saveName)` | **Late-fire**: registering it re-runs it with the current save, so a mod that starts mid-game still gets it. |
+| `onGameLoaded(saveName)` | Inside `loadSave`, after the session id is restored. **Late-fire**: registering it re-runs it with the current save, so a mod that starts mid-game still gets it. |
 | `onGameSaved(saveName)` | Fires on autosave too, but `saveName` is then the literal string `"Autosave"` — useless as a key. |
-| `onCityLoad(cityCode)`, `onMapReady(map)` | As named. |
+| `onCityLoad(cityCode)` | End of `loadInitialData` — on a load, **before** `loadSave` restores the session id, so the id read there is a throwaway. No replay. |
+| `onMapReady(map)` | No replay. |
+| `onGameEnd()` | Exit to menu, quit, escape-menu load (before its page reload). Clears every mod's UI. |
+
+Every hook returns an unsubscribe function. `reloadMods()` clears all hooks and UI and
+re-runs the mods, but module state of the previous run (stores, the `setStations`
+wrapper) is orphaned rather than torn down.
 
 ---
 
@@ -149,17 +166,17 @@ one file per mod, written by the main process. Nothing in the renderer can clear
 which is the point, since the mod's `localStorage` keys were deleted twice by something
 outside the mod (§6).
 
-> **`api.storage` is *not* a no-op — but this mod can't use it.** An earlier note here
-> said it was, because a `set` then `get` from the console returns the fallback. The
-> reason is in the wrapper: every method starts with `if (!currentModId) return fallback`,
-> and `currentModId` is a module-global the game sets **only while mod code is on the
-> stack** — during the mod's load, and around each hook callback it invokes (it saves,
-> sets and restores it). A call from the console has no mod id; neither does a debounced
-> write from a timer or a map event, which is where **every** write this mod makes comes
-> from. Those writes would be dropped with nothing but a `console.warn`.
+> **`api.storage` works in 1.8 — through `scoped()`.** Every plain method still starts
+> with `if (!(currentModId || explicitId)) return fallback`, and `currentModId` is set
+> only while mod code is on the stack (the mod's load, each hook callback), so a call
+> from a timer or a map event — where every write this mod makes comes from — is dropped
+> with a `console.warn`. `api.storage.scoped()`, called during the load, captures the mod
+> id and passes it on every call, and 1.8 unwraps the envelope (`get` returns the value).
+> Writes are queued per mod; colliding ids get distinct files and long ids are hashed.
 
-So `GameFileStorage` calls the same IPC channels the wrapper calls, passing the mod id
-explicitly:
+The mod still calls the IPC channels directly, passing its id explicitly, because the
+board already lives under `map-markers` and an explicit id keeps it in that file however
+the loader resolves the mod's id:
 
 ```js
 window.electron.invoke('mod-storage-get' | 'mod-storage-set' | 'mod-storage-delete' | 'mod-storage-keys', modId, key?, value?)
@@ -167,8 +184,6 @@ window.electron.invoke('mod-storage-get' | 'mod-storage-set' | 'mod-storage-dele
 
 Each answers with an **envelope**, not the value: `{success, value}` for `get` (no
 `value` key at all when absent), `{success, keys}` for `keys`, `{success}` for the rest.
-The game's own wrapper returns that envelope verbatim, so `api.storage.get()` would hand
-back `{success: true, value: …}` rather than the value — a second reason not to use it.
 Writing a 337-marker board measured **3 ms**.
 
 `localStorage` (namespaced `subwaybuilder.map-markers.kv.`) is still read, never written:
@@ -185,11 +200,25 @@ rather than throwing.
 
 ## 6. Scoping markers to a save
 
-Markers are keyed by the loaded save (`save:<currentSaveInfo.id>`), with a per-city
-cache (`recent:<cityCode>`) that gives a game continuity across sessions — needed
-because the newest autosave is a different file every time, so a save's own bucket is
-usually empty on load. Load order: **own bucket → city cache → newest bucket of this
-city → empty**.
+Markers are keyed by the loaded save (`save:<currentSaveInfo.id>`) and mirrored to the
+playthrough (`session:<gameSessionId>`) and a per-city cache (`recent:<cityCode>`), each
+with its `groups:` twin. The newest autosave is a different file every time, so a save's
+own bucket is usually empty on load; the session bucket gives the game continuity, and
+the city cache does the same for saves older than the session id. Load order: **own
+bucket → session bucket → city cache → newest bucket of this city → empty**.
+
+The session bucket sits **after** the save's own, so loading an older manual save of the
+same playthrough still opens the board filed under that file. It is read even for a
+brand-new game (`onGameInit`): a session id names one playthrough, so it can't hand over
+another game's board. Before 1.8 the city cache was the only continuity, which is why a
+second game in the same city used to leak its board into the first game's next
+autosave; verified live on 1.8: the old build opened game B's marker in game A's
+reopened autosave, the session bucket opens game A's.
+
+The `onCityLoad` sync of a load reads the throwaway id the game makes before restoring
+the saved one, and a board seeded there is written under it — an orphan bucket that
+nothing reads first. The `onGameLoaded` sync then reloads under the restored id. Orphans
+are harmless and cheap (see the quota note below).
 
 A brand-new game (`onGameInit`) starts empty and **stops reading the city cache**, so
 it can't inherit the previous game's markers through it. The cache itself is left on
@@ -223,7 +252,8 @@ board was lost anyway, because both lookups came back empty while **19 buckets h
 same 337 markers**.
 
 So an empty result is no longer taken at face value: `loadLatestForCity` reads every
-`save:`/`recent:` bucket and adopts the newest one belonging to the current city. Two
+`save:`/`session:`/`recent:` bucket and adopts the newest one belonging to the current
+city. Two
 fields make that decidable — `city` and `savedAt`, written into every payload. They are
 optional, and the schema version deliberately **stays at 1**: bumping it would discard
 every board already on disk. A bucket without a `city` (written before this existed) is
@@ -242,19 +272,27 @@ looming failure.
 
 The opt-in "name stations from markers" setting renames a station the player builds
 inside a marker's influence area. Discovered live over CDP against the running RMSP
-game (game 1.4.x); verify before trusting in a new version.
+game on 1.4.x and re-verified on 1.8.0 (a station placed over a marker renamed
+"Marcador Teste" came out named "Marcador Teste").
 
 **Station shape** (`store.getState().stations[i]`): `{ id, name, coords, buildType,
 stNodeIds, trackIds, … }`. `coords` is **`[lng, lat]`** — the same order a marker
 position uses. `buildType` is `"blueprint"` while planned and `"constructed"` once
 built.
 
-**`updateStationName(id, name)` cannot set an arbitrary name.** Called with a custom
-string it **re-derives** the name from nearby streets and ignores the argument (live:
-`updateStationName(id, "Santa Clara")` produced `"Rua Itiúba"`). The only way to set a
-custom name is to commit the whole stations array with that station's `name` field
-changed via **`setStations(next)`** — the same chokepoint auto-lines wraps for name
-cleaning. `setStations(next)` **does** hold a custom name (verified live).
+**Renaming after the fact is a player rename.** 1.8's `updateStationName(id, change)`
+takes `{ type: "newName", newName }` (anything else re-derives the name from the
+streets), and `api.actions.renameStation(id, name)` calls it. It bails without the
+licence check, writes the stations straight to the store (not through `setStations`),
+and counts as a rename: achievements, and a $1M benefactor if the name contains
+"rockefeller". Committing the stations array with the `name` changed through
+**`setStations(next)`** sets the name in the same commit that adds the station, before
+any hook could rename it.
+
+**Station groups follow.** `setStations` rebuilds `stationGroups`
+(`getStationGroups`): a group of one takes its station's name, a larger group the most
+common (or most served) member name, unless the player gave it a `customName`. So a
+name set through `setStations` reaches the map label without touching groups.
 
 **When a station enters state.** Placing a blueprint fires, in order:
 1. `onBlueprintPlaced(blueprints)` — passes **track** blueprints (`id` like
@@ -272,3 +310,59 @@ blueprint, so it is left alone — that `buildType` gate is what keeps a city lo
 renaming every covered station. The wrap is idempotent (a `WeakSet` of already-wrapped
 functions) and re-applied on `onCityLoad`/`onGameLoaded` in case the store hands back a
 fresh action.
+
+---
+
+## 8. How the game names a station (the marker's default name)
+
+A new marker gets the name the game would give a station there
+(`domain/naming/RoadStationName`), reproducing `getStationName` (main bundle) over
+`state.roadsIndex` (an RBush of `{ type, feature }`; only `type: "road"` LineStrings
+with a name count):
+
+- **Search radii** `[0.001, 0.002, 0.005, 0.01]` degrees, widening only while nothing
+  usable turns up.
+- **`formatRoadName`**: ordinals lose their suffix; each word is replaced
+  case-insensitively from `ROAD_NAME_REPLACEMENTS` (`Street`/`Saint` → `St`, `Avenue` →
+  `Av`, …, compass words and `Extension`/`Tunnel` dropped — `St` itself is kept); a
+  leading direction survives only in a two-word name and only as written (`West`, not
+  `west`). Banned results: `St, Rd, Av, Dr, Blvd, Pkwy, Pl, Hwy, Sq, Ln`.
+- **Scheme** — the player's **Station names** setting (`stationNamingScheme`, read with
+  `window.electron.getSetting`, an async `{ success, value }`; unset means
+  `"cross-street"`):
+  - `"cross-street"`: score = `(angle ≥ 45° ? 1000 : 0) + angle × 10 − metres`, angle
+    between the platform's bearing and the road's first-to-last bearing.
+  - `"intersection"` (`getIntersectionName`): the 40 nearest usable roads, every pair with
+    different formatted names, every crossing turf's `lineIntersect` reports, the crossing
+    nearest the station by great-circle distance wins as `"A/B"`; no crossing falls back
+    to the cross street.
+- Within 50 m of the developer's office the name gets `" - Subway Builder"` appended.
+- Nothing found: the game says `"Station"`; the mod returns no name and numbers the
+  marker instead.
+
+**turf's `lineIntersect` is a sweep line, and its quirks name stations.** It pushes
+every segment end into a binary heap ordered by x then y, with ties broken by heap
+order, and pops the active segment with the earliest right end on each right event.
+Where one road ends exactly on a vertex where another begins, whether that point counts
+depends on which of the two events the heap releases first. A plain segment test reports
+it every time and named one São Paulo station differently from the game (`Rua Plínio
+Figueiredo/…` instead of `Rua Carlos Comenale/…`), so `domain/naming/SweepLineCrossings`
+ports the sweep line and its heap step by step. With it, 12 of 12 markers matched the
+game's own station names under the intersection scheme (live, RMSP, 2026-11-28).
+
+---
+
+## What changed since 1.4 (invalidates older notes)
+
+| Area | Before (1.4.x notes) | 1.8.0 |
+|---|---|---|
+| Panel registration | wiped on city load; re-register unregister-first on every lifecycle hook | upsert, remounts (closes an open panel); wiped on `onGameEnd` only |
+| Floating panel | render gets `{ width, height }` | `height − 50`, inside an `overflow-hidden` box |
+| Toolbar icon | curated set | full lucide set |
+| `api.storage` | unusable outside mod context; returns the raw envelope | `scoped()` captures the id; values unwrapped; writes queued per mod |
+| Game identity | no stable id; `gameSessionId` changed every session | `getGameSessionId()` kept across autosaves and "save as" |
+| Hooks | no unsubscribe | every hook returns an unsubscribe; `onGameEnd` clears all mod UI |
+| `updateStationName` | ignored a custom string | `{ type: "newName", newName }` sets it (licence-gated, counts as a rename); `actions.renameStation` |
+| Station names | cross street only | `stationNamingScheme`: cross street or nearest intersection |
+| Station groups | — | `stationGroups` named after their stations unless custom-named; rebuilt by `setStations` |
+

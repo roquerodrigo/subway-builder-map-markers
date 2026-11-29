@@ -17,9 +17,10 @@ const wrappedActions = new WeakSet<(stations: GameStation[]) => void>()
 // It wraps the store's `setStations`, which is where a station enters state: the instant
 // a blueprint is placed it arrives here with buildType "blueprint" (before construction,
 // which is what the player wants), and again as it flips to "constructed". The name is
-// set by rewriting that station in the committed array — the game's `updateStationName`
-// re-derives the name from nearby streets and ignores an arbitrary string, so it can't
-// be used. A station is (re)named only while it's a fresh blueprint or crossing from
+// set by rewriting that station in the committed array, so it lands in the same commit
+// that adds the station. The public `actions.renameStation` would only follow it, and
+// it counts as a player rename (achievements, the benefactor easter egg) and is gated on
+// the licence check. A station is (re)named only while it's a fresh blueprint or crossing from
 // blueprint to constructed, so loaded/constructed stations are left alone and, once
 // built, the player can rename freely. Only visible markers count, matching the
 // influence circles on the map.
