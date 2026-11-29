@@ -23,7 +23,6 @@ export interface SubwayBuilderApi {
     // already resolved. The route outline follows it, since it contrasts with the map.
     getResolvedTheme?(): string
     showNotification?(message: string, kind?: string): void
-    unregisterComponent?(location: string, id: string): void
   }
   utils?: { getCityCode?(): string, getMap?(): unknown, React?: typeof import('react') }
 }
