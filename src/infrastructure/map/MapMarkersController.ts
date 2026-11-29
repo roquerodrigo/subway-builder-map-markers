@@ -180,6 +180,7 @@ export class MapMarkersController {
       return
     }
     this.placementActive = true
+    this.namer.prepare()
     const handler = (event: MapMouseEvent): void => {
       this.pendingPlacement = null
       this.placementActive = false

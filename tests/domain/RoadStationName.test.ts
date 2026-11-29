@@ -58,6 +58,36 @@ describe('stationNameFromRoads', () => {
     const road: RoadSegment = { ...EAST_WEST, name: '42nd Street Extension' }
     expect(stationNameFromRoads(AT, null, found([road]))).toBe('42 St')
   })
+
+  it('names a station on the game office doorstep after the office as well', () => {
+    const office: Coordinate = [-73.99634494754109, 40.71334326185537]
+    const road: RoadSegment = { coordinates: [[-73.9965, 40.7132], [-73.9962, 40.7135]], name: 'Canal Street' }
+    expect(stationNameFromRoads(office, null, () => [road])).toBe('Canal St - Subway Builder')
+  })
+})
+
+describe('stationNameFromRoads under the intersection scheme', () => {
+  const OTHER_CROSS: RoadSegment = { coordinates: [[0.0009, -0.0005], [0.0009, 0.0005]], name: 'Far Street' }
+
+  it('names the station after the nearest crossing of two roads', () => {
+    expect(stationNameFromRoads(AT, 90, found([EAST_WEST, NORTH_SOUTH, OTHER_CROSS]), 'intersection'))
+      .toBe('Along Av/Cross St')
+  })
+
+  it('ignores two pieces of the same road meeting', () => {
+    const otherPiece: RoadSegment = { ...NORTH_SOUTH, coordinates: [[-0.0005, 0.0001], [0.0005, 0.0001]] }
+    expect(stationNameFromRoads(AT, 0, found([NORTH_SOUTH, otherPiece]), 'intersection')).toBe('Cross St')
+  })
+
+  it('falls back to the cross street where no two roads cross', () => {
+    const parallel: RoadSegment = { coordinates: [[-0.0005, 0.0003], [0.0005, 0.0003]], name: 'Parallel Road' }
+    expect(stationNameFromRoads(AT, 0, found([EAST_WEST, parallel]), 'intersection')).toBe('Along Av')
+  })
+
+  it('widens the search until two roads cross', () => {
+    expect(stationNameFromRoads(AT, 0, found([EAST_WEST], [EAST_WEST, NORTH_SOUTH]), 'intersection'))
+      .toBe('Along Av/Cross St')
+  })
 })
 
 describe('formatRoadName', () => {
@@ -86,6 +116,15 @@ describe('formatRoadName', () => {
   // Two words and the direction is the name, not a modifier.
   it('keeps a direction that opens a two-word name', () => {
     expect(formatRoadName('West Broadway')).toBe('West Broadway')
+  })
+
+  it('abbreviates a saint and keeps a street that already is abbreviated', () => {
+    expect(formatRoadName('Saint Marks Place')).toBe('St Marks Pl')
+    expect(formatRoadName('St Johns Road')).toBe('St Johns Rd')
+  })
+
+  it('keeps a direction only as the game writes it', () => {
+    expect(formatRoadName('west Broadway')).toBe('Broadway')
   })
 
   it('drops what an extension adds', () => {

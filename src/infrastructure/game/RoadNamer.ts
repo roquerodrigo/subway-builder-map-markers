@@ -3,6 +3,7 @@ import type { Coordinate } from '@/shared/game/Coordinate'
 import type { StoreCallbacks } from '@/shared/game/StoreCallbacks'
 
 import { stationNameFromRoads } from '@/domain/naming/RoadStationName'
+import { StationNamingSchemeSetting } from '@/infrastructure/game/StationNamingSchemeSetting'
 
 // An entry of the game's road index (an RBush of bounding boxes). Only the parts this
 // reads are typed; `type` distinguishes a plain road from a bridge or a tunnel, and the
@@ -20,11 +21,14 @@ interface RoadIndex {
 }
 
 // Names a new marker the way the game names a station it builds there: off the roads
-// around it, out of the game's own `roadsIndex`. Everything is optional — a game with
-// no road index (or a state we can't read) simply yields no name, and the caller falls
-// back to its own numbering.
+// around it, out of the game's own `roadsIndex`, under the player's naming scheme.
+// Everything is optional — a game with no road index (or a state we can't read) simply
+// yields no name, and the caller falls back to its own numbering.
 export class RoadNamer {
-  constructor(private readonly storeCallbacks: null | StoreCallbacks) {}
+  constructor(
+    private readonly storeCallbacks: null | StoreCallbacks,
+    private readonly scheme: StationNamingSchemeSetting = new StationNamingSchemeSetting(),
+  ) {}
 
   // `alongBearing` is the direction the line runs at that point, which is what makes
   // the cross street win; null where the marker is on no line.
@@ -34,7 +38,17 @@ export class RoadNamer {
       return null
     }
 
-    return stationNameFromRoads(position, alongBearing, (radius) => this.roadsWithin(index, position, radius))
+    return stationNameFromRoads(
+      position,
+      alongBearing,
+      (radius) => this.roadsWithin(index, position, radius),
+      this.scheme.current(),
+    )
+  }
+
+  // The scheme is read asynchronously, so it is refreshed ahead of the click that names.
+  prepare(): void {
+    void this.scheme.refresh()
   }
 
   private index(): null | RoadIndex {
