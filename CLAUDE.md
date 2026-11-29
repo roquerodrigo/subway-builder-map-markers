@@ -176,8 +176,9 @@ coverage floor in `vitest.config.ts` that CI enforces. Non-obvious:
 - **Exporting opens the native "Save as" dialog.** The game handles no `will-download`,
   so Electron asks where to save the link download, and that dialog can't be answered
   over CDP. A live check wraps `URL.createObjectURL` to read the blob instead; an import
-  is driven by setting the file input's `files` from a `DataTransfer`. **Import adds a
-  copy** of the file's board (fresh ids) and never replaces what is there.
+  is driven by setting the file input's `files` from a `DataTransfer`. **Import replaces
+  the board** with the file's (the player asked for it: adding made re-importing an
+  export double the board), behind the same two-click confirm as "Remove all".
 - **`reloadMods` stacks the mod** (a fresh bootstrap per call, orphaning old
   stores/wrappers), and an orphan can persist **stale state** on the next autosave (this
   wrote hidden-folder flags and a shrunken marker count to a save). For any live check of

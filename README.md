@@ -111,9 +111,9 @@ At the bottom of **Settings**:
 
 - **Export markers** — saves this game's markers and folders to a JSON file
   (`map-markers-<city>-<date>.json`); the game asks where to save it.
-- **Import markers** — adds the markers and folders of an exported file to this game,
-  next to the ones already there. Nothing on the board is replaced, so importing into
-  another game, or into a new one, copies a sketch across.
+- **Import markers** — replaces this game's markers and folders with the ones of an
+  exported file, so a sketch can be carried to another game or restored. With markers
+  already on the board, the button first asks to confirm (`Replace N markers?`).
 
 ## Where your markers live
 

@@ -50,28 +50,36 @@ describe('BoardTransfer', () => {
     expect(saved.groups).toEqual([expect.objectContaining({ markerIds: [marker.id], name: 'Line 1' })])
   })
 
-  it('adds an exported board to another game as copies', () => {
+  it('replaces another game s board with the exported one', () => {
     const marker = store.add([-46.63, -23.55], { label: 'Luz' })
     store.addToGroup(marker.id, store.addGroup('Line 1', '#3b82f6').id)
     transfer.exportBoard()
     const other = newStore()
     other.add([-46.6, -23.6], { label: 'already here' })
+    other.addGroup('Old folder')
 
     const outcome = new BoardTransfer(other, () => 'RMSP', saveFile).importBoard(saveFile.mock.calls[0][1])
 
     expect(outcome).toEqual({ folders: 1, markers: 1, ok: true })
-    expect(other.all().map((imported) => imported.label)).toEqual(['already here', 'Luz'])
-    const [copied] = other.all().slice(1)
-    expect(copied.id).not.toBe(marker.id)
-    expect(other.groups()[0].markerIds).toEqual([copied.id])
+    expect(other.all().map((imported) => imported.label)).toEqual(['Luz'])
+    expect(other.groups().map((group) => group.name)).toEqual(['Line 1'])
+    expect(other.groups()[0].markerIds).toEqual([other.all()[0].id])
   })
 
-  it('keeps both boards when a file is imported into the board it came from', () => {
+  it('leaves the board as it was when a file is imported into the board it came from', () => {
     store.add([-46.63, -23.55], { label: 'Luz' })
+    store.addGroup('Line 1')
     transfer.exportBoard()
     transfer.importBoard(saveFile.mock.calls[0][1])
-    expect(store.all().map((marker) => marker.label)).toEqual(['Luz', 'Luz'])
-    expect(new Set(store.all().map((marker) => marker.id)).size).toBe(2)
+    transfer.importBoard(saveFile.mock.calls[0][1])
+    expect(store.all().map((marker) => marker.label)).toEqual(['Luz'])
+    expect(store.groups().map((group) => group.name)).toEqual(['Line 1'])
+  })
+
+  it('counts the markers an import would replace', () => {
+    expect(transfer.boardSize()).toBe(0)
+    store.add([-46.63, -23.55], { label: 'Luz' })
+    expect(transfer.boardSize()).toBe(1)
   })
 
   it('refuses a file that is not JSON and leaves the board alone', () => {

@@ -108,7 +108,7 @@ function renderPanel(markers: Marker[] = [], groups: MarkerGroup[] = []) {
     controller: controller as unknown as MapMarkersController,
     settings: settings as unknown as SettingsStore,
     store: store as unknown as MarkerStore,
-    transfer: { exportBoard: vi.fn(), importBoard: vi.fn() } as unknown as BoardTransfer,
+    transfer: { boardSize: vi.fn(() => 0), exportBoard: vi.fn(), importBoard: vi.fn() } as unknown as BoardTransfer,
   } satisfies PanelDependencies
   const MarkersPanel = createMarkersPanel(dependencies)
   const view = render(<MarkersPanel />)

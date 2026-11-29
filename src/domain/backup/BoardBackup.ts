@@ -53,21 +53,6 @@ export function boardBackupOf(board: Board, city: null | string, exportedAt: Dat
   }
 }
 
-// Imported markers join the board as copies: fresh ids keep them from colliding with
-// markers already there, and folders follow their markers to the new ids.
-export function copyOfBoard(board: Board, nextId: () => string): Board {
-  const newIds = new Map(board.markers.map((marker) => [marker.id, nextId()]))
-
-  return {
-    groups: board.groups.map((group) => ({
-      ...group,
-      id: nextId(),
-      markerIds: group.markerIds.map((id) => newIds.get(id)).filter((id) => id !== undefined),
-    })),
-    markers: board.markers.map((marker) => ({ ...marker, id: newIds.get(marker.id) as string })),
-  }
-}
-
 // Also reads a board copied straight out of the mod's storage (`{ version, markers }`),
 // and a board whose folders predate their own marker sequences.
 export function readBoardBackup(raw: unknown): BoardBackupReading {
