@@ -73,6 +73,12 @@ export function SettingsTab({ settings, transfer }: SettingsTabProps): JSX.Eleme
 
       <div className="space-y-4 border-t border-border pt-4">
         <Toggle
+          checked={current.showMarkers}
+          description="Everything the mod draws: markers, influence areas and line paths"
+          label="Show markers"
+          onChange={(value) => settings.update({ showMarkers: value })}
+        />
+        <Toggle
           checked={current.showInfluence}
           description="The radius circle around each marker"
           label="Show influence area"

@@ -115,6 +115,7 @@ describe('SettingsTab idle opacity', () => {
 
 describe('SettingsTab toggles', () => {
   const toggles: [string, keyof MarkerSettings][] = [
+    ['Show markers', 'showMarkers'],
     ['Show influence area', 'showInfluence'],
     ['Show line paths', 'showRouteLines'],
     ['Show spacing guides', 'showSpacingGuide'],

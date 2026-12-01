@@ -10,6 +10,9 @@ export interface MarkerSettings {
   radiusMeters: number
   showInfluence: boolean
   showLabels: boolean
+  // The master switch for the whole overlay: off, nothing the mod draws is on the map,
+  // even with the panel open, so the game's own map can be read unobstructed.
+  showMarkers: boolean
   // When on, the markers of each folder are joined by a smooth line, in panel order —
   // a guide for where the track should run.
   showRouteLines: boolean
@@ -40,6 +43,7 @@ export const DEFAULT_SETTINGS: MarkerSettings = {
   radiusMeters: DEFAULT_RADIUS_METERS,
   showInfluence: true,
   showLabels: true,
+  showMarkers: true,
   showRouteLines: true,
   showSpacingGuide: true,
   snapToSpacing: true,
@@ -54,6 +58,7 @@ export function normalizeSettings(value: null | Partial<MarkerSettings> | undefi
     radiusMeters: coerce(value?.radiusMeters, DEFAULT_RADIUS_METERS, MIN_RADIUS_METERS, MAX_RADIUS_METERS),
     showInfluence: coerceToggle(value?.showInfluence, true),
     showLabels: coerceToggle(value?.showLabels, true),
+    showMarkers: coerceToggle(value?.showMarkers, true),
     showRouteLines: coerceToggle(value?.showRouteLines, true),
     showSpacingGuide: coerceToggle(value?.showSpacingGuide, true),
     snapToSpacing: coerceToggle(value?.snapToSpacing, true),

@@ -45,6 +45,11 @@ home, work). The badge highlights the marker, the crosshair flies to it, and **�
 removes it. The selected marker is outlined in its own color, on the card and on the
 map alike.
 
+**Hide them all** — the eye button next to **Add marker** takes every marker, influence
+circle and line off the map, even with the panel open, so the game's own map reads
+unobstructed; click it again to bring them back. The board stays in the panel, the
+choice is remembered, and placing a marker or flying to one shows them again.
+
 **Move one** — drag its badge on the map. The map won't pan while you drag, and the
 influence circle follows in real time.
 
@@ -92,6 +97,8 @@ Global display settings, applied to every marker:
   real geography, so it stays that size on the ground at any zoom.
 - **Opacity while the panel is closed** — fades the whole overlay while you play, so
   the markers read as a background sketch. 100% disables the fade.
+- **Show markers** — the same switch as the eye button on the Markers tab: off, nothing
+  the mod draws is on the map.
 - **Show influence area** — the radius circle around each marker.
 - **Show line paths** — joins the markers of each folder, in the order the panel lists
   them: a straight platform at every station and a smooth dashed curve between them —

@@ -6,6 +6,7 @@ import type { MarkerStore } from '@/application/MarkerStore'
 import type { SettingsStore } from '@/application/SettingsStore'
 import type { MarkerGroup } from '@/domain/group/MarkerGroup'
 import type { Marker } from '@/domain/marker/Marker'
+import type { MarkerSettings } from '@/domain/settings/MarkerSettings'
 import type { MapMarkersController } from '@/infrastructure/map/MapMarkersController'
 import type { PanelDependencies } from '@/presentation/PanelDependencies'
 import type { SubwayBuilderApi } from '@/shared/game/SubwayBuilderApi'
@@ -42,10 +43,20 @@ function createMarker(id: string, label: string): Marker {
 }
 
 function createSettingsDouble() {
+  const listeners = new Set<() => void>()
+  let settings: MarkerSettings = DEFAULT_SETTINGS
+
   return {
-    get: () => DEFAULT_SETTINGS,
-    subscribe: () => () => undefined,
-    update: vi.fn(),
+    get: () => settings,
+    subscribe: (listener: () => void) => {
+      listeners.add(listener)
+
+      return () => listeners.delete(listener)
+    },
+    update: vi.fn((patch: Partial<MarkerSettings>) => {
+      settings = { ...settings, ...patch }
+      listeners.forEach((listener) => listener())
+    }),
   }
 }
 
@@ -187,6 +198,32 @@ describe('MarkersPanel placement', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Markers' }))
     expect(controller.isPlacing()).toBe(false)
     expect(screen.getByRole('button', { name: addButtonName })).toBeDefined()
+  })
+})
+
+describe('MarkersPanel visibility', () => {
+  it('hides every marker on the map from the markers tab', () => {
+    const { settings } = renderPanel()
+    fireEvent.click(screen.getByRole('button', { name: 'Hide markers' }))
+    expect(settings.update).toHaveBeenCalledWith({ showMarkers: false })
+  })
+
+  it('turns into the way back once the markers are hidden', () => {
+    const { settings } = renderPanel()
+    fireEvent.click(screen.getByRole('button', { name: 'Hide markers' }))
+    const show = screen.getByRole('button', { name: 'Show markers' })
+    expect(show.getAttribute('aria-pressed')).toBe('true')
+    expect(screen.getByText('Markers are hidden on the map.')).toBeDefined()
+    fireEvent.click(show)
+    expect(settings.update).toHaveBeenLastCalledWith({ showMarkers: true })
+    expect(screen.getByText('Drag a marker on the map to move it.')).toBeDefined()
+  })
+
+  it('still explains placement while the markers are hidden', () => {
+    renderPanel()
+    fireEvent.click(screen.getByRole('button', { name: 'Hide markers' }))
+    fireEvent.click(screen.getByRole('button', { name: addButtonName }))
+    expect(screen.getByText('Click anywhere on the map to drop the marker.')).toBeDefined()
   })
 })
 

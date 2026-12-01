@@ -1,5 +1,6 @@
 import type { MarkerStore } from '@/application/MarkerStore'
 import type { SettingsStore } from '@/application/SettingsStore'
+import type { Marker } from '@/domain/marker/Marker'
 import type { MarkerRoute } from '@/domain/route/MarkerRoute'
 import type { Coordinate } from '@/shared/game/Coordinate'
 import type { GlMap, MapMouseEvent } from '@/shared/game/GlMap'
@@ -62,7 +63,7 @@ export class MapMarkersController {
     this.radiusLayer = new InfluenceRadiusLayer(getMap)
     // Dragging a line onto a marker puts that marker on the line.
     this.routeDrag = new RouteDragInteraction(getMap, {
-      markers: () => this.store.visibleMarkers(),
+      markers: () => this.drawnMarkers(),
       onAttach: (markerId, groupId) => {
         this.store.addToGroup(markerId, groupId)
         this.store.select(markerId)
@@ -91,8 +92,10 @@ export class MapMarkersController {
     this.notifyPlacement()
   }
 
-  // Fly to a marker and select it (from the panel's "focus" action).
+  // Fly to a marker and select it (from the panel's "focus" action). Flying to a marker
+  // the map isn't showing would land on nothing, so it brings the overlay back.
   focus(id: string): void {
+    this.revealMarkers()
     const marker = this.store.all().find((candidate) => candidate.id === id)
     const map = this.map()
     if (marker && map) {
@@ -179,6 +182,8 @@ export class MapMarkersController {
     if (!map) {
       return
     }
+    // A marker dropped onto a hidden overlay would vanish the instant it lands.
+    this.revealMarkers()
     this.placementActive = true
     this.namer.prepare()
     const handler = (event: MapMouseEvent): void => {
@@ -203,6 +208,12 @@ export class MapMarkersController {
     this.pendingPlacement = { handler, map }
     map.once('click', handler)
     this.notifyPlacement()
+  }
+
+  // The markers on the map: none while the overlay is switched off, otherwise every
+  // marker not filed only under hidden folders.
+  private drawnMarkers(): Marker[] {
+    return this.settings.get().showMarkers ? this.store.visibleMarkers() : []
   }
 
   // Defaults to dark, which is the game's own default and the safer guess: a light
@@ -252,7 +263,7 @@ export class MapMarkersController {
     // The map draws only visible markers — a hidden folder's markers drop off here
     // while staying in the panel — so the badges and their influence circles share the
     // same set.
-    const markers = this.store.visibleMarkers()
+    const markers = this.drawnMarkers()
     this.markerLayer.render(markers, this.store.selected(), { opacity, showLabels: settings.showLabels })
     this.radiusLayer.render(markers, settings, opacity)
     // Drawn after the circles so the route reads on top of them. Only the folders that
@@ -261,9 +272,17 @@ export class MapMarkersController {
     this.routeLayer.render(settings.showRouteLines ? this.shownRoutes() : [], opacity)
   }
 
+  private revealMarkers(): void {
+    this.settings.update({ showMarkers: true })
+  }
+
   // The lines currently on the map: one per folder that is shown, resolved against the
   // whole board (a marker it shares with a hidden folder is still on it).
   private shownRoutes(): MarkerRoute[] {
+    if (!this.settings.get().showMarkers) {
+      return []
+    }
+
     return markerRoutes(this.store.all(), this.store.groups().filter((group) => !group.hidden))
   }
 
