@@ -487,6 +487,62 @@ describe('MapMarkersController', () => {
     })
   })
 
+  // The master switch: off, the game's own map reads with nothing of the mod on it,
+  // even while the panel is open.
+  describe('switching the overlay off', () => {
+    function radiusFeatureCount(): number {
+      const data = map.sourceData('sbmm-radius') as undefined | { features: unknown[] }
+
+      return data?.features.length ?? 0
+    }
+
+    it('takes every badge, circle and line off the map, even with the panel open', () => {
+      fillFolder('Line 1', [[1, 2], [3, 4]])
+      controller.start()
+      controller.setPanelOpen(true)
+      settings.update({ showMarkers: false })
+      expect(badgeRootsOf(map)).toHaveLength(0)
+      expect(radiusFeatureCount()).toBe(0)
+      expect(routeFeatures()).toHaveLength(0)
+    })
+
+    it('puts everything back when switched on again', () => {
+      build({ settings: { showMarkers: false } })
+      fillFolder('Line 1', [[1, 2], [3, 4]])
+      controller.start()
+      expect(badgeRootsOf(map)).toHaveLength(0)
+      settings.update({ showMarkers: true })
+      expect(badgeRootsOf(map)).toHaveLength(2)
+      expect(radiusFeatureCount()).toBeGreaterThan(0)
+      expect(routeFeatures()).toHaveLength(1)
+    })
+
+    it('keeps the markers in the store while they are off the map', () => {
+      store.add([1, 2])
+      controller.start()
+      settings.update({ showMarkers: false })
+      expect(store.all()).toHaveLength(1)
+    })
+
+    it('switches back on when a marker is about to be placed', () => {
+      build({ settings: { showMarkers: false } })
+      controller.start()
+      controller.togglePlacement()
+      expect(settings.get().showMarkers).toBe(true)
+      map.emit('click', { lngLat: { lat: 6, lng: 5 } })
+      expect(badgeRootsOf(map)).toHaveLength(1)
+    })
+
+    it('switches back on when the panel flies to a marker', () => {
+      build({ settings: { showMarkers: false } })
+      const marker = store.add([1, 2])
+      controller.start()
+      controller.focus(marker.id)
+      expect(settings.get().showMarkers).toBe(true)
+      expect(badgeRootsOf(map)).toHaveLength(1)
+    })
+  })
+
   // Zoomed out, a fixed-size badge per station piles into an unreadable clump; the
   // folder lines are what an overview needs, and they stay.
   // Dropping a marker on a line the player can see is how they say "this is a stop on

@@ -13,8 +13,10 @@ import { FolderView } from '@/presentation/components/FolderView'
 import { GroupRow } from '@/presentation/components/GroupRow'
 import { MarkerCard } from '@/presentation/components/MarkerCard'
 import { TabBar } from '@/presentation/components/TabBar'
+import { VisibilityIcon } from '@/presentation/components/VisibilityIcon'
 import { dropSideOf, useBoardOrdering } from '@/presentation/hooks/useBoardOrdering'
 import { useMarkers, usePlacement } from '@/presentation/hooks/useMarkers'
+import { useSettings } from '@/presentation/hooks/useSettings'
 import { SettingsTab } from '@/presentation/view/SettingsTab'
 
 // The ungrouped list is a drop target without being an item, so it needs an id of its
@@ -33,6 +35,7 @@ export function createMarkersPanel(dependencies: PanelDependencies): () => JSX.E
   return function MarkersPanel(): JSX.Element {
     const { groups, markers, selectedId } = useMarkers(store)
     const placing = usePlacement(controller)
+    const { showMarkers } = useSettings(settings)
     const drag = useBoardOrdering()
     const [tab, setTab] = React.useState<PanelTab>('markers')
     // Which folder the panel is showing, if any. A folder is a line with dozens of
@@ -304,23 +307,36 @@ export function createMarkersPanel(dependencies: PanelDependencies): () => JSX.E
             ) :
             (
               <div className="mt-3 flex min-h-0 flex-1 flex-col">
-                <button
-                  className={
-                    'w-full rounded-md py-2 text-sm font-semibold transition ' +
-                    (placing ?
-                      'bg-amber-500/20 text-amber-300 cursor-pointer hover:bg-amber-500/30' :
-                      'bg-primary text-primary-foreground cursor-pointer hover:opacity-90')
-                  }
-                  onClick={() => controller.togglePlacement()}
-                  type="button"
-                >
-                  {placing ? 'Click the map to place it (cancel)' : 'Add marker'}
-                </button>
+                <div className="flex gap-2">
+                  <button
+                    className={
+                      'min-w-0 flex-1 rounded-md py-2 text-sm font-semibold transition ' +
+                      (placing ?
+                        'bg-amber-500/20 text-amber-300 cursor-pointer hover:bg-amber-500/30' :
+                        'bg-primary text-primary-foreground cursor-pointer hover:opacity-90')
+                    }
+                    onClick={() => controller.togglePlacement()}
+                    type="button"
+                  >
+                    {placing ? 'Click the map to place it (cancel)' : 'Add marker'}
+                  </button>
+                  <button
+                    aria-label={showMarkers ? 'Hide markers' : 'Show markers'}
+                    aria-pressed={!showMarkers}
+                    className={
+                      'flex w-10 shrink-0 cursor-pointer items-center justify-center rounded-md transition ' +
+                      (showMarkers ? 'bg-primary/10 text-muted-foreground hover:bg-primary/20' : 'bg-amber-500/20 text-amber-300 hover:bg-amber-500/30')
+                    }
+                    onClick={() => settings.update({ showMarkers: !showMarkers })}
+                    title={showMarkers ? 'Hide every marker on the map' : 'Show the markers on the map'}
+                    type="button"
+                  >
+                    <VisibilityIcon hidden={!showMarkers} />
+                  </button>
+                </div>
 
                 <p className="mt-2 text-xs text-muted-foreground">
-                  {placing ?
-                    'Click anywhere on the map to drop the marker.' :
-                    'Drag a marker on the map to move it.'}
+                  {hintFor(placing, showMarkers)}
                 </p>
 
                 {markers.length > 0 || groups.length > 0 ?
@@ -366,4 +382,12 @@ export function createMarkersPanel(dependencies: PanelDependencies): () => JSX.E
       </div>
     )
   }
+}
+
+function hintFor(placing: boolean, showMarkers: boolean): string {
+  if (placing) {
+    return 'Click anywhere on the map to drop the marker.'
+  }
+
+  return showMarkers ? 'Drag a marker on the map to move it.' : 'Markers are hidden on the map.'
 }
