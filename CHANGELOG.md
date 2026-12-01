@@ -1,5 +1,14 @@
 # Changelog
 
+## [1.5.0](https://github.com/roquerodrigo/subway-builder-map-markers/compare/v1.4.0...v1.5.0) (2026-12-01)
+
+Markers can now be hidden from the map with a single eye button or a Settings switch.
+
+### New features
+
+- An eye button next to "Add marker", mirrored by a "Show markers" switch in Settings, hides every marker, influence circle and line path on the map, even with the panel open. ([#50](https://github.com/roquerodrigo/subway-builder-map-markers/pull/50))
+- The hidden state is remembered, and placing a marker or flying to one from the panel shows the markers again. ([#50](https://github.com/roquerodrigo/subway-builder-map-markers/pull/50))
+
 ## [1.4.0](https://github.com/roquerodrigo/subway-builder-map-markers/compare/v1.3.0...v1.4.0) (2026-11-29)
 
 Markers can now be exported and imported as JSON files, new markers follow the game's Station names setting, and markers stay with their own game across autosaves.
