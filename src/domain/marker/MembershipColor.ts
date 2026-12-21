@@ -14,7 +14,7 @@ export function colorForMembership(
   holders: (null | string)[],
   derivedColors: Set<string>,
 ): string {
-  const next = holders.length >= 2 ? INTERCHANGE_COLOR : holders.length === 1 ? holders[0] : null;
+  const next = holders.length >= 2 ? INTERCHANGE_COLOR : (holders[0] ?? null);
   if (next === null || next === current) {
     return current;
   }

@@ -16,11 +16,13 @@ export function createLocalStorage(): ModStorage {
 
       return Promise.resolve();
     },
-    get: <T>(key: string, fallback: T): Promise<T> => {
+    get: (key, fallback) => {
       try {
         const raw = window.localStorage.getItem(PREFIX + key);
 
-        return Promise.resolve(raw === null ? fallback : (JSON.parse(raw) as T));
+        const value: unknown = raw === null ? fallback : JSON.parse(raw);
+
+        return Promise.resolve(value);
       } catch {
         return Promise.resolve(fallback);
       }

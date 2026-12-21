@@ -4,6 +4,7 @@ import type { MarkerGroup } from '@/domain/group/MarkerGroup';
 import type { DropSide } from '@/domain/ordering/ItemOrder';
 
 import { h } from '@/infrastructure/ui/react';
+import { CrossIcon } from '@/presentation/components/CrossIcon';
 import { DragHandle } from '@/presentation/components/DragHandle';
 import { VisibilityIcon } from '@/presentation/components/VisibilityIcon';
 import { dropIndicatorShadow } from '@/presentation/theme';
@@ -97,27 +98,7 @@ export function GroupRow({
         title="Remove folder (its markers are kept)"
         type="button"
       >
-        <svg
-          fill="none"
-          height="15"
-          stroke="currentColor"
-          strokeWidth="2"
-          viewBox="0 0 24 24"
-          width="15"
-        >
-          <line
-            x1="6"
-            x2="18"
-            y1="6"
-            y2="18"
-          />
-          <line
-            x1="18"
-            x2="6"
-            y1="6"
-            y2="18"
-          />
-        </svg>
+        <CrossIcon size={15} />
       </button>
       <button
         aria-label="Open folder"

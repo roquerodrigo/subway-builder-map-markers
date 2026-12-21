@@ -3,6 +3,7 @@ import type { Marker } from '@/domain/marker/Marker';
 import type { ModStorage } from '@/infrastructure/persistence/ModStorage';
 
 import { sanitizeGroup, sanitizeMarker } from '@/domain/backup/BoardSanitizer';
+import { isRecord } from '@/shared/isRecord';
 import { logger } from '@/shared/Logger';
 
 const SCHEMA_VERSION = 1;
@@ -86,12 +87,9 @@ export class MarkerRepository {
       if (!BOARD_PREFIXES.some((prefix) => key.startsWith(prefix))) {
         continue;
       }
-      const payload = await this.storage.get<null | StoredPayload>(key, null);
-      if (!payload) {
-        continue;
-      }
+      const payload = await this.storage.get(key, null);
       const markers = this.parse(payload, key);
-      if (markers.length === 0) {
+      if (!isRecord(payload) || markers.length === 0) {
         continue;
       }
       const candidate: Candidate = {
@@ -159,9 +157,14 @@ export class MarkerRepository {
     await this.write(RECENT_PREFIX + cityCode, markers, cityCode);
   }
 
-  private parse(payload: null | StoredPayload, key: string): Marker[] {
-    if (!payload || payload.version !== SCHEMA_VERSION || !Array.isArray(payload.markers)) {
-      if (payload) {
+  private parse(payload: unknown, key: string): Marker[] {
+    const isStored = Boolean(payload);
+    if (
+      !isRecord(payload) ||
+      payload.version !== SCHEMA_VERSION ||
+      !Array.isArray(payload.markers)
+    ) {
+      if (isStored) {
         logger.warn('discarding unreadable saved markers for', key);
       }
 
@@ -174,13 +177,18 @@ export class MarkerRepository {
   }
 
   private async read(key: string): Promise<Marker[]> {
-    return this.parse(await this.storage.get<null | StoredPayload>(key, null), key);
+    return this.parse(await this.storage.get(key, null), key);
   }
 
   private async readGroups(key: string): Promise<MarkerGroup[]> {
-    const payload = await this.storage.get<null | StoredGroupPayload>(key, null);
-    if (!payload || payload.version !== SCHEMA_VERSION || !Array.isArray(payload.groups)) {
-      if (payload) {
+    const payload = await this.storage.get(key, null);
+    const isStored = Boolean(payload);
+    if (
+      !isRecord(payload) ||
+      payload.version !== SCHEMA_VERSION ||
+      !Array.isArray(payload.groups)
+    ) {
+      if (isStored) {
         logger.warn('discarding unreadable saved folders for', key);
       }
 

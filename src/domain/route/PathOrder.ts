@@ -10,6 +10,8 @@ const MAX_STARTS = 64;
 // pathological board, not a tuning knob.
 const MAX_IMPROVEMENT_PASSES = 24;
 
+type DistanceBetween = (from: number, to: number) => number;
+
 interface Positioned {
   position: Coordinate;
 }
@@ -32,12 +34,7 @@ export function insertionIndexFor(line: Coordinate[], point: Coordinate): number
   let best = 0;
   let bestCost = Infinity;
   for (let index = 0; index <= stops.length; index++) {
-    const before = index > 0 ? stops[index - 1] : null;
-    const after = index < stops.length ? stops[index] : null;
-    const cost =
-      before && after
-        ? planarDistance(before, stop) + planarDistance(stop, after) - planarDistance(before, after)
-        : planarDistance(stop, (before ?? after) as Coordinate);
+    const cost = insertionCost(stops[index - 1], stop, stops[index]);
     if (cost < bestCost) {
       best = index;
       bestCost = cost;
@@ -68,7 +65,7 @@ export function orderAlongPath<Item extends Positioned>(items: Item[]): Item[] {
 
   const plane = localPlaneFor(items.map((item) => item.position));
   const points = items.map((item) => plane.project(item.position));
-  const distance = distanceTable(points);
+  const distance = distancesBetween(points);
 
   let best: null | number[] = null;
   let bestLength = Number.POSITIVE_INFINITY;
@@ -81,7 +78,9 @@ export function orderAlongPath<Item extends Positioned>(items: Item[]): Item[] {
     }
   }
 
-  return facingTheOriginalWay(best ?? items.map((_, index) => index)).map((index) => items[index]);
+  return facingTheOriginalWay(best ?? items.map((_, index) => index)).flatMap((index) =>
+    items.slice(index, index + 1),
+  );
 }
 
 // Every start while a folder is small enough, and an even sample of them beyond that.
@@ -94,41 +93,37 @@ function candidateStarts(count: number): number[] {
   return Array.from({ length: MAX_STARTS }, (_, index) => Math.floor(index * stride));
 }
 
-function distanceTable(points: Coordinate[]): number[][] {
-  return points.map((from) => points.map((to) => planarDistance(from, to)));
+function distancesBetween(points: Coordinate[]): DistanceBetween {
+  const table = points.map((from) => points.map((to) => planarDistance(from, to)));
+
+  return (from, to) => {
+    const distance = table[from]?.[to];
+    if (distance === undefined) {
+      throw new RangeError(`no distance between the points ${from} and ${to}`);
+    }
+
+    return distance;
+  };
 }
 
 // A path is as short run either way, so which end comes first is a free choice: take
 // the one that starts nearer the top of the list the player already has. Sorting a
 // folder twice, or sorting one that was nearly right, then can't flip the line around
 // for no visible reason.
-function facingTheOriginalWay(path: number[]): number[] {
-  return path[0] > path.at(-1) ? [...path].reverse() : path;
+function facingTheOriginalWay(walk: number[]): number[] {
+  const first = walk[0];
+  const last = walk.at(-1);
+
+  return first !== undefined && last !== undefined && first > last ? walk.toReversed() : walk;
 }
 
 // 2-opt for an open path: reverse the stretch between two positions whenever that
 // shortens the whole path. Unlike the closed-tour version, reversing a stretch that
 // runs to the end re-links only its start — there is no edge back to the beginning.
-function improve(path: number[], distance: number[][]): number[] {
-  const order = [...path];
-  const last = order.length - 1;
+function improve(walk: number[], distance: DistanceBetween): number[] {
+  const order = [...walk];
   for (let pass = 0; pass < MAX_IMPROVEMENT_PASSES; pass++) {
-    let improved = false;
-    for (let from = 1; from <= last; from++) {
-      for (let to = from + 1; to <= last; to++) {
-        const before =
-          distance[order[from - 1]][order[from]] +
-          (to < last ? distance[order[to]][order[to + 1]] : 0);
-        const after =
-          distance[order[from - 1]][order[to]] +
-          (to < last ? distance[order[from]][order[to + 1]] : 0);
-        if (after < before) {
-          reverse(order, from, to);
-          improved = true;
-        }
-      }
-    }
-    if (!improved) {
+    if (!improveOnce(order, distance)) {
       return order;
     }
   }
@@ -136,7 +131,56 @@ function improve(path: number[], distance: number[][]): number[] {
   return order;
 }
 
-function nearestNeighborWalk(start: number, count: number, distance: number[][]): number[] {
+// One pass over every stretch, reversing in place; whether anything got shorter.
+function improveOnce(order: number[], distance: DistanceBetween): boolean {
+  let improved = false;
+  for (let from = 1; from < order.length; from++) {
+    for (let to = from + 1; to < order.length; to++) {
+      const beforeStretch = order[from - 1];
+      const afterStretch = order[to + 1];
+      const before =
+        legLength(beforeStretch, order[from], distance) +
+        legLength(order[to], afterStretch, distance);
+      const after =
+        legLength(beforeStretch, order[to], distance) +
+        legLength(order[from], afterStretch, distance);
+      if (after < before) {
+        reverse(order, from, to);
+        improved = true;
+      }
+    }
+  }
+
+  return improved;
+}
+
+// What a stop costs between its two neighbors: the detour through it, or the leg out
+// to it past either end of the line.
+function insertionCost(
+  before: Coordinate | undefined,
+  stop: Coordinate,
+  after: Coordinate | undefined,
+): number {
+  if (before && after) {
+    return (
+      planarDistance(before, stop) + planarDistance(stop, after) - planarDistance(before, after)
+    );
+  }
+  const neighbor = before ?? after;
+
+  return neighbor ? planarDistance(stop, neighbor) : 0;
+}
+
+// Nothing past the last stop: there is no leg to measure.
+function legLength(
+  from: number | undefined,
+  to: number | undefined,
+  distance: DistanceBetween,
+): number {
+  return from === undefined || to === undefined ? 0 : distance(from, to);
+}
+
+function nearestNeighborWalk(start: number, count: number, distance: DistanceBetween): number[] {
   const visited = new Set<number>([start]);
   const walk = [start];
   let current = start;
@@ -144,9 +188,9 @@ function nearestNeighborWalk(start: number, count: number, distance: number[][])
     let next = -1;
     let shortest = Number.POSITIVE_INFINITY;
     for (let candidate = 0; candidate < count; candidate++) {
-      if (!visited.has(candidate) && distance[current][candidate] < shortest) {
+      if (!visited.has(candidate) && distance(current, candidate) < shortest) {
         next = candidate;
-        shortest = distance[current][candidate];
+        shortest = distance(current, candidate);
       }
     }
     visited.add(next);
@@ -157,23 +201,10 @@ function nearestNeighborWalk(start: number, count: number, distance: number[][])
   return walk;
 }
 
-function pathLength(path: number[], distance: number[][]): number {
-  let total = 0;
-  for (let step = 1; step < path.length; step++) {
-    total += distance[path[step - 1]][path[step]];
-  }
-
-  return total;
+function pathLength(walk: number[], distance: DistanceBetween): number {
+  return walk.reduce((total, stop, step) => total + legLength(walk[step - 1], stop, distance), 0);
 }
 
 function reverse(order: number[], from: number, to: number): void {
-  let low = from;
-  let high = to;
-  while (low < high) {
-    const held = order[low];
-    order[low] = order[high];
-    order[high] = held;
-    low++;
-    high--;
-  }
+  order.splice(from, to - from + 1, ...order.slice(from, to + 1).toReversed());
 }

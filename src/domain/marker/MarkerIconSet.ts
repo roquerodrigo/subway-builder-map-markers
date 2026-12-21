@@ -18,7 +18,7 @@ export interface SvgElement {
 
 export type SvgTag = 'circle' | 'line' | 'path' | 'polyline' | 'rect';
 
-export const MARKER_ICONS: MarkerIcon[] = [
+export const MARKER_ICONS: [MarkerIcon, ...MarkerIcon[]] = [
   {
     elements: [
       {

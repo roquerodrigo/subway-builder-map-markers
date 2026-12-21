@@ -7,12 +7,12 @@ import { React } from '@/infrastructure/ui/react';
 // target needs to know the kind of thing coming at it before the drop event (which is
 // the only place `dataTransfer` can be read).
 export interface BoardDrag {
-  begin(item: DraggedItem, event: DragStart): void;
+  begin: (item: DraggedItem, event: DragStart) => void;
   dragged: DraggedItem | null;
-  end(): void;
+  end: () => void;
   hint: DropHint | null;
-  hover(id: string, side: DropSide): void;
-  leave(id: string): void;
+  hover: (id: string, side: DropSide) => void;
+  leave: (id: string) => void;
 }
 
 export interface DraggedItem {
@@ -33,14 +33,14 @@ export interface DropHint {
 
 // Firefox starts no drag unless dataTransfer carries something.
 interface DragStart {
-  dataTransfer: null | { effectAllowed: string; setData(format: string, data: string): void };
+  dataTransfer: null | { effectAllowed: string; setData: (format: string, data: string) => void };
 }
 
 // Which half of the hovered element the pointer is in — the difference between dropping
 // above and below a card.
 export function dropSideOf(event: {
   clientY: number;
-  currentTarget: { getBoundingClientRect(): { height: number; top: number } };
+  currentTarget: { getBoundingClientRect: () => { height: number; top: number } };
 }): DropSide {
   const box = event.currentTarget.getBoundingClientRect();
 

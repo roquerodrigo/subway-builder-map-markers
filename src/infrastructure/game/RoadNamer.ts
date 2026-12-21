@@ -1,24 +1,9 @@
 import type { RoadSegment } from '@/domain/naming/RoadStationName';
 import type { Coordinate } from '@/shared/game/Coordinate';
-import type { StoreCallbacks } from '@/shared/game/StoreCallbacks';
+import type { IndexedRoad, RoadIndex, StoreCallbacks } from '@/shared/game/StoreCallbacks';
 
 import { stationNameFromRoads } from '@/domain/naming/RoadStationName';
 import { StationNamingSchemeSetting } from '@/infrastructure/game/StationNamingSchemeSetting';
-
-// An entry of the game's road index (an RBush of bounding boxes). Only the parts this
-// reads are typed; `type` distinguishes a plain road from a bridge or a tunnel, and the
-// game names stations after roads only.
-interface IndexedRoad {
-  feature?: {
-    geometry?: { coordinates?: unknown; type?: string };
-    properties?: { name?: unknown };
-  };
-  type?: string;
-}
-
-interface RoadIndex {
-  search(box: { maxX: number; maxY: number; minX: number; minY: number }): IndexedRoad[];
-}
 
 // Names a new marker the way the game names a station it builds there: off the roads
 // around it, out of the game's own `roadsIndex`, under the player's naming scheme.
@@ -53,8 +38,7 @@ export class RoadNamer {
 
   private index(): null | RoadIndex {
     try {
-      const state = this.storeCallbacks?.getState?.() as undefined | { roadsIndex?: RoadIndex };
-      const index = state?.roadsIndex;
+      const index = this.storeCallbacks?.getState().roadsIndex;
 
       return typeof index?.search === 'function' ? index : null;
     } catch {
@@ -78,7 +62,7 @@ export class RoadNamer {
     return found
       .filter((road) => road.type === 'road' && road.feature?.geometry?.type === 'LineString')
       .map((road) => ({
-        coordinates: (road.feature?.geometry?.coordinates ?? []) as Coordinate[],
+        coordinates: road.feature?.geometry?.coordinates ?? [],
         name:
           typeof road.feature?.properties?.name === 'string' ? road.feature.properties.name : '',
       }))

@@ -13,10 +13,10 @@ export function withLegacyReads(primary: ModStorage, legacy: ModStorage): ModSto
 
   return {
     delete: (key) => primary.delete(key),
-    get: async <T>(key: string, fallback: T): Promise<T> => {
-      const found = await primary.get<symbol | T>(key, MISSING);
+    get: async (key, fallback) => {
+      const found = await primary.get(key, MISSING);
 
-      return found === MISSING ? legacy.get(key, fallback) : (found as T);
+      return found === MISSING ? legacy.get(key, fallback) : found;
     },
     keys: async () => [...new Set([...(await primary.keys()), ...(await legacy.keys())])],
     set: (key, value) => primary.set(key, value),

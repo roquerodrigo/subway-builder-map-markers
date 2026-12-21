@@ -52,10 +52,10 @@ export function createGameFileStorage(): ModStorage | null {
     delete: async (key) => {
       await call(DELETE, key);
     },
-    get: async <T>(key: string, fallback: T): Promise<T> => {
+    get: async (key, fallback) => {
       const response = await call(GET, key);
 
-      return response?.value !== undefined ? (response.value as T) : fallback;
+      return response?.value !== undefined ? response.value : fallback;
     },
     keys: async () => {
       const response = await call(KEYS);

@@ -267,19 +267,18 @@ export class MarkerStore {
   }
 
   renameGroup(id: string, name: string): void {
-    let changed = false;
-    this.groupList = this.groupList.map((group) => {
+    const next = this.groupList.map((group) => {
       if (group.id !== id || group.name === name) {
         return group;
       }
-      changed = true;
 
       return {
         ...group,
         name,
       };
     });
-    if (changed) {
+    if (differs(next, this.groupList)) {
+      this.groupList = next;
       this.commit();
     }
   }
@@ -316,19 +315,18 @@ export class MarkerStore {
   }
 
   setGroupHidden(id: string, hidden: boolean): void {
-    let changed = false;
-    this.groupList = this.groupList.map((group) => {
+    const next = this.groupList.map((group) => {
       if (group.id !== id || group.hidden === hidden) {
         return group;
       }
-      changed = true;
 
       return {
         ...group,
         hidden,
       };
     });
-    if (changed) {
+    if (differs(next, this.groupList)) {
+      this.groupList = next;
       this.commit();
     }
   }
@@ -459,19 +457,18 @@ export class MarkerStore {
   }
 
   update(id: string, patch: Partial<Omit<Marker, 'id'>>): void {
-    let changed = false;
-    this.markers = this.markers.map((marker) => {
+    const next = this.markers.map((marker) => {
       if (marker.id !== id) {
         return marker;
       }
-      changed = true;
 
       return {
         ...marker,
         ...patch,
       };
     });
-    if (changed) {
+    if (differs(next, this.markers)) {
+      this.markers = next;
       this.commit();
     }
   }
@@ -650,7 +647,6 @@ export class MarkerStore {
       ...this.retiredColors,
     ]);
     this.retiredColors.clear();
-    let changed = false;
     const next = this.markers.map((marker) => {
       const holders = folders.get(marker.id) ?? [];
       const icon = iconForMembership(marker.icon, holders.length);
@@ -658,7 +654,6 @@ export class MarkerStore {
       if (icon === marker.icon && color === marker.color) {
         return marker;
       }
-      changed = true;
 
       return {
         ...marker,
@@ -666,27 +661,23 @@ export class MarkerStore {
         icon,
       };
     });
-    if (changed) {
+    if (differs(next, this.markers)) {
       this.markers = next;
     }
   }
 
   private updateGroup(id: string, change: (group: MarkerGroup) => MarkerGroup): void {
-    let changed = false;
-    const next = this.groupList.map((group) => {
-      if (group.id !== id) {
-        return group;
-      }
-      const updated = change(group);
-      changed ||= updated !== group;
-
-      return updated;
-    });
-    if (changed) {
+    const next = this.groupList.map((group) => (group.id === id ? change(group) : group));
+    if (differs(next, this.groupList)) {
       this.groupList = next;
       this.commit();
     }
   }
+}
+
+// Whether a map over a list replaced any of its items; untouched ones keep their identity.
+function differs<Item>(next: Item[], current: Item[]): boolean {
+  return next.some((item, index) => item !== current[index]);
 }
 
 // A board read off disk, with any folder written before folders held sequences given
@@ -717,8 +708,9 @@ function placeIn(markerIds: string[], markerId: string, beside?: MarkerDropTarge
   return [...without.slice(0, at), markerId, ...without.slice(at)];
 }
 
-function sameSequence(one: MarkerGroup, other: MarkerGroup): boolean {
+function sameSequence(one: MarkerGroup, other: MarkerGroup | undefined): boolean {
   return (
+    other !== undefined &&
     one.markerIds.length === other.markerIds.length &&
     one.markerIds.every((id, index) => id === other.markerIds[index])
   );

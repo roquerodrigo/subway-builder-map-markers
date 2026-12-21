@@ -2,7 +2,8 @@
 // a timestamp+random fallback when it doesn't (older/embedded runtimes). Shared by the
 // marker and group factories so both mint ids the same way.
 export function newId(): string {
-  const uuid = globalThis.crypto?.randomUUID?.();
+  const platform: { crypto?: Partial<Crypto> } = globalThis;
+  const uuid = platform.crypto?.randomUUID?.();
   if (uuid) {
     return uuid;
   }

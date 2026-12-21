@@ -20,7 +20,7 @@ export class SettingsRepository {
       return { ...DEFAULT_SETTINGS };
     }
     try {
-      return normalizeSettings(JSON.parse(raw) as Partial<MarkerSettings>);
+      return normalizeSettings(JSON.parse(raw));
     } catch {
       return { ...DEFAULT_SETTINGS };
     }
