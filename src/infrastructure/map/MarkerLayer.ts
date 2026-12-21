@@ -22,12 +22,12 @@ const MIN_LABEL_ZOOM = 12.5;
 const MIN_BADGE_ZOOM = 10.5;
 
 export interface MarkerLayerCallbacks {
-  onClick(id: string): void;
-  onDragEnd(id: string, position: Coordinate): void;
-  onDragMove(id: string, position: Coordinate): void;
+  onClick: (id: string) => void;
+  onDragEnd: (id: string, position: Coordinate) => void;
+  onDragMove: (id: string, position: Coordinate) => void;
   // Optional magnetic snap: given the raw dragged position, return where the marker
   // should actually sit (e.g. pulled onto the ideal spacing from its neighbors).
-  snapPosition?(id: string, candidate: Coordinate): Coordinate;
+  snapPosition?: (id: string, candidate: Coordinate) => Coordinate;
 }
 
 // How the overlay should look on this draw. The layer knows nothing about why —
@@ -214,9 +214,7 @@ export class MarkerLayer {
       const point = map.project(position);
       element.root.style.transform = `translate3d(${point.x}px, ${point.y}px, 0)`;
       latest = position;
-      if (frame === null) {
-        frame = requestAnimationFrame(commit);
-      }
+      frame ??= requestAnimationFrame(commit);
     };
 
     const onUp = (upEvent: PointerEvent): void => {

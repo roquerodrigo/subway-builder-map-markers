@@ -177,10 +177,8 @@ export class MapMarkersController {
     let closest = platforms[0];
     let closestDistance = Infinity;
     for (const platform of platforms) {
-      const middle: Coordinate = [
-        (platform[0][0] + platform[1][0]) / 2,
-        (platform[0][1] + platform[1][1]) / 2,
-      ];
+      const [start, end] = platform;
+      const middle: Coordinate = [(start[0] + end[0]) / 2, (start[1] + end[1]) / 2];
       const distance = Math.hypot(middle[0] - position[0], middle[1] - position[1]);
       if (distance < closestDistance) {
         closest = platform;
@@ -188,7 +186,7 @@ export class MapMarkersController {
       }
     }
 
-    return bearingBetween(closest[0], closest[1]);
+    return closest ? bearingBetween(...closest) : null;
   }
 
   private beginPlacement(): void {
@@ -259,7 +257,7 @@ export class MapMarkersController {
   }
 
   private map(): GlMap | null {
-    return (this.api.utils?.getMap?.() ?? null) as GlMap | null;
+    return this.api.utils?.getMap?.() ?? null;
   }
 
   private notifyPlacement(): void {

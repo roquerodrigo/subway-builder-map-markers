@@ -4,6 +4,7 @@ import type { MarkerCardDrag } from '@/presentation/components/MarkerCard';
 
 import { h } from '@/infrastructure/ui/react';
 import { ColorSwatches } from '@/presentation/components/ColorSwatches';
+import { CrossIcon } from '@/presentation/components/CrossIcon';
 import { MarkerCard } from '@/presentation/components/MarkerCard';
 import { VisibilityIcon } from '@/presentation/components/VisibilityIcon';
 
@@ -29,6 +30,14 @@ export interface FolderViewProps {
   onToggleHidden: () => void;
   onUpdate: (id: string, patch: Partial<Omit<Marker, 'id'>>) => void;
   selectedId: null | string;
+}
+
+interface FolderHeaderProps extends Pick<
+  FolderViewProps,
+  'group' | 'onBack' | 'onDelete' | 'onRename' | 'onSortAlongPath' | 'onToggleHidden'
+> {
+  markerCount: number;
+  swatch: string;
 }
 
 // One folder on its own: the way back to the list, the folder's name and color, the
@@ -61,94 +70,16 @@ export function FolderView(props: FolderViewProps): JSX.Element {
 
   return (
     <div className="space-y-2">
-      <div className="flex items-center gap-2">
-        <button
-          aria-label="Back to folders"
-          className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md bg-primary/10 text-muted-foreground hover:bg-primary/20"
-          onClick={onBack}
-          title="Back to the folder list"
-          type="button"
-        >
-          <svg
-            fill="none"
-            height="15"
-            stroke="currentColor"
-            strokeWidth="2.5"
-            viewBox="0 0 24 24"
-            width="15"
-          >
-            <polyline points="15 6 9 12 15 18" />
-          </svg>
-        </button>
-        <span
-          aria-hidden="true"
-          className="h-3 w-3 shrink-0 rounded-full"
-          style={{ background: swatch }}
-        />
-        <input
-          aria-label="Folder name"
-          className="min-w-0 flex-1 rounded-md border border-transparent bg-transparent px-1 py-0.5 text-sm font-semibold hover:border-border focus:border-border"
-          onChange={(event) => {
-            onRename(event.target.value);
-          }}
-          placeholder="Folder"
-          value={group.name}
-        />
-        <span className="shrink-0 text-xs text-muted-foreground">{markers.length}</span>
-        <button
-          aria-label="Sort markers along the path"
-          className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md bg-primary/10 text-muted-foreground hover:bg-primary/20 disabled:opacity-40"
-          disabled={markers.length < 3}
-          onClick={onSortAlongPath}
-          title="Reorder this folder's markers along the shortest path — the order the line is drawn in"
-          type="button"
-        >
-          {pathIcon()}
-        </button>
-        <button
-          aria-label={group.hidden ? 'Show folder' : 'Hide folder'}
-          aria-pressed={group.hidden}
-          className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-md ${
-            group.hidden
-              ? 'bg-amber-500/20 text-amber-300'
-              : 'bg-primary/10 text-muted-foreground hover:bg-primary/20'
-          }`}
-          onClick={onToggleHidden}
-          title={group.hidden ? 'Show this folder on the map' : 'Hide this folder on the map'}
-          type="button"
-        >
-          <VisibilityIcon hidden={group.hidden} />
-        </button>
-        <button
-          aria-label="Remove folder"
-          className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md bg-red-500/15 text-red-400 hover:bg-red-500/25"
-          onClick={onDelete}
-          title="Remove folder (its markers are kept)"
-          type="button"
-        >
-          <svg
-            fill="none"
-            height="15"
-            stroke="currentColor"
-            strokeWidth="2"
-            viewBox="0 0 24 24"
-            width="15"
-          >
-            <line
-              x1="6"
-              x2="18"
-              y1="6"
-              y2="18"
-            />
-            <line
-              x1="18"
-              x2="6"
-              y1="6"
-              y2="18"
-            />
-          </svg>
-        </button>
-      </div>
+      <FolderHeader
+        group={group}
+        markerCount={markers.length}
+        onBack={onBack}
+        onDelete={onDelete}
+        onRename={onRename}
+        onSortAlongPath={onSortAlongPath}
+        onToggleHidden={onToggleHidden}
+        swatch={swatch}
+      />
 
       {/* The folder's color is its line's color on the map, and what a marker created
           in the folder starts out as. */}
@@ -195,6 +126,88 @@ export function FolderView(props: FolderViewProps): JSX.Element {
           />
         ))
       )}
+    </div>
+  );
+}
+
+function FolderHeader({
+  group,
+  markerCount,
+  onBack,
+  onDelete,
+  onRename,
+  onSortAlongPath,
+  onToggleHidden,
+  swatch,
+}: FolderHeaderProps): JSX.Element {
+  return (
+    <div className="flex items-center gap-2">
+      <button
+        aria-label="Back to folders"
+        className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md bg-primary/10 text-muted-foreground hover:bg-primary/20"
+        onClick={onBack}
+        title="Back to the folder list"
+        type="button"
+      >
+        <svg
+          fill="none"
+          height="15"
+          stroke="currentColor"
+          strokeWidth="2.5"
+          viewBox="0 0 24 24"
+          width="15"
+        >
+          <polyline points="15 6 9 12 15 18" />
+        </svg>
+      </button>
+      <span
+        aria-hidden="true"
+        className="h-3 w-3 shrink-0 rounded-full"
+        style={{ background: swatch }}
+      />
+      <input
+        aria-label="Folder name"
+        className="min-w-0 flex-1 rounded-md border border-transparent bg-transparent px-1 py-0.5 text-sm font-semibold hover:border-border focus:border-border"
+        onChange={(event) => {
+          onRename(event.target.value);
+        }}
+        placeholder="Folder"
+        value={group.name}
+      />
+      <span className="shrink-0 text-xs text-muted-foreground">{markerCount}</span>
+      <button
+        aria-label="Sort markers along the path"
+        className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md bg-primary/10 text-muted-foreground hover:bg-primary/20 disabled:opacity-40"
+        disabled={markerCount < 3}
+        onClick={onSortAlongPath}
+        title="Reorder this folder's markers along the shortest path — the order the line is drawn in"
+        type="button"
+      >
+        {pathIcon()}
+      </button>
+      <button
+        aria-label={group.hidden ? 'Show folder' : 'Hide folder'}
+        aria-pressed={group.hidden}
+        className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-md ${
+          group.hidden
+            ? 'bg-amber-500/20 text-amber-300'
+            : 'bg-primary/10 text-muted-foreground hover:bg-primary/20'
+        }`}
+        onClick={onToggleHidden}
+        title={group.hidden ? 'Show this folder on the map' : 'Hide this folder on the map'}
+        type="button"
+      >
+        <VisibilityIcon hidden={group.hidden} />
+      </button>
+      <button
+        aria-label="Remove folder"
+        className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md bg-red-500/15 text-red-400 hover:bg-red-500/25"
+        onClick={onDelete}
+        title="Remove folder (its markers are kept)"
+        type="button"
+      >
+        <CrossIcon size={15} />
+      </button>
     </div>
   );
 }

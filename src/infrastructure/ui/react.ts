@@ -7,13 +7,11 @@
 // and tsc resolve the JSX factory to the host React. This module imports nothing
 // from the mod, so there are no cycles.
 
-type ReactModule = typeof import('react');
+import type * as ReactNamespace from 'react';
 
-const hostReact = (
-  globalThis as unknown as {
-    SubwayBuilderAPI?: { utils?: { React?: ReactModule } };
-  }
-).SubwayBuilderAPI?.utils?.React;
+type ReactModule = typeof ReactNamespace;
+
+const hostReact = window.SubwayBuilderAPI?.utils?.React;
 
 export const React = hostReact as ReactModule;
 

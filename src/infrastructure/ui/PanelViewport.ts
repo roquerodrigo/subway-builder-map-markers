@@ -8,6 +8,8 @@
 // element and the persisted geometry so the fix sticks. A window already on-screen
 // is left untouched.
 
+import { isRecord } from '@/shared/isRecord';
+
 const STORAGE_KEY = 'floating-panel-map-markers';
 const MARGIN = 8;
 
@@ -26,13 +28,13 @@ export function clampStoredPanelGeometry(): void {
   if (!raw) {
     return;
   }
-  let geometry: { height?: unknown; width?: unknown; x?: unknown; y?: unknown };
+  let geometry: unknown;
   try {
     geometry = JSON.parse(raw);
   } catch {
     return;
   }
-  if (typeof geometry.x !== 'number' || typeof geometry.y !== 'number') {
+  if (!isRecord(geometry) || typeof geometry.x !== 'number' || typeof geometry.y !== 'number') {
     return;
   }
   const width = typeof geometry.width === 'number' ? geometry.width : 380;

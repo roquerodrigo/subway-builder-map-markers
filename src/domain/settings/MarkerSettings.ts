@@ -1,3 +1,5 @@
+import { isRecord } from '@/shared/isRecord';
+
 // Global display settings for the markers overlay (not per-marker): the influence
 // radius, how visible the overlay is while the panel is closed, and the show/hide
 // toggles the config tab edits. Pure data.
@@ -51,39 +53,41 @@ export const DEFAULT_SETTINGS: MarkerSettings = {
 
 // Coerce a stored/partial settings object into a valid one, healing missing or
 // out-of-range fields against the defaults.
-export function normalizeSettings(
-  value: null | Partial<MarkerSettings> | undefined,
-): MarkerSettings {
+export function normalizeSettings(value: unknown): MarkerSettings {
+  const stored = isRecord(value) ? value : {};
+
   return {
     idleOpacity: coerce(
-      value?.idleOpacity,
+      stored.idleOpacity,
       DEFAULT_IDLE_OPACITY,
       MIN_IDLE_OPACITY,
       MAX_IDLE_OPACITY,
     ),
-    nameStationsFromMarkers: coerceToggle(value?.nameStationsFromMarkers, false),
+    nameStationsFromMarkers: coerceToggle(stored.nameStationsFromMarkers, false),
     radiusMeters: coerce(
-      value?.radiusMeters,
+      stored.radiusMeters,
       DEFAULT_RADIUS_METERS,
       MIN_RADIUS_METERS,
       MAX_RADIUS_METERS,
     ),
-    showInfluence: coerceToggle(value?.showInfluence, true),
-    showLabels: coerceToggle(value?.showLabels, true),
-    showMarkers: coerceToggle(value?.showMarkers, true),
-    showRouteLines: coerceToggle(value?.showRouteLines, true),
-    showSpacingGuide: coerceToggle(value?.showSpacingGuide, true),
-    snapToSpacing: coerceToggle(value?.snapToSpacing, true),
+    showInfluence: coerceToggle(stored.showInfluence, true),
+    showLabels: coerceToggle(stored.showLabels, true),
+    showMarkers: coerceToggle(stored.showMarkers, true),
+    showRouteLines: coerceToggle(stored.showRouteLines, true),
+    showSpacingGuide: coerceToggle(stored.showSpacingGuide, true),
+    snapToSpacing: coerceToggle(stored.snapToSpacing, true),
   };
 }
 
 // Compared across every field rather than one by one, so adding a setting can't
 // silently skip the check (both sides come from normalizeSettings, so both are whole).
 export function settingsEqual(one: MarkerSettings, other: MarkerSettings): boolean {
-  return (Object.keys(one) as (keyof MarkerSettings)[]).every((key) => one[key] === other[key]);
+  const otherValues = new Map<string, unknown>(Object.entries(other));
+
+  return Object.entries(one).every(([key, value]) => value === otherValues.get(key));
 }
 
-function coerce(value: number | undefined, fallback: number, min: number, max: number): number {
+function coerce(value: unknown, fallback: number, min: number, max: number): number {
   return typeof value === 'number' && Number.isFinite(value)
     ? Math.min(Math.max(value, min), max)
     : fallback;
@@ -92,6 +96,6 @@ function coerce(value: number | undefined, fallback: number, min: number, max: n
 // Anything that isn't a boolean is a malformed payload, so it takes the default —
 // the same bar the numbers are held to. Reading truthiness instead would turn a
 // stored `"false"` or `0` into "on", silently flipping a setting the player turned off.
-function coerceToggle(value: boolean | undefined, fallback: boolean): boolean {
+function coerceToggle(value: unknown, fallback: boolean): boolean {
   return typeof value === 'boolean' ? value : fallback;
 }

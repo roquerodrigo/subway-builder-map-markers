@@ -115,20 +115,23 @@ export function BackupSection({ transfer }: BackupSectionProps): JSX.Element {
         style={{ display: 'none' }}
         type="file"
       />
-      {feedback ? (
-        <p
-          className={
-            feedback.kind === 'error' ? 'text-xs text-red-300' : 'text-xs text-muted-foreground'
-          }
-          role="status"
-        >
-          {feedback.text}
-        </p>
-      ) : null}
+      {feedback ? <FeedbackMessage feedback={feedback} /> : null}
     </div>
   );
 }
 
 function count(amount: number, noun: string): string {
   return `${amount} ${noun}${amount === 1 ? '' : 's'}`;
+}
+
+function FeedbackMessage({ feedback }: { feedback: Feedback }): JSX.Element {
+  return (
+    <p
+      className={
+        feedback.kind === 'error' ? 'text-xs text-red-300' : 'text-xs text-muted-foreground'
+      }
+    >
+      <output>{feedback.text}</output>
+    </p>
+  );
 }

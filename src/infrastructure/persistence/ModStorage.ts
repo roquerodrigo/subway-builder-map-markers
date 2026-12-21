@@ -5,10 +5,11 @@ import { createLocalStorage } from '@/infrastructure/persistence/LocalStorageSto
 // One async key/value interface over persistence, so the repository doesn't care
 // where data lives.
 export interface ModStorage {
-  delete(key: string): Promise<void>;
-  get<T>(key: string, fallback: T): Promise<T>;
-  keys(): Promise<string[]>;
-  set(key: string, value: unknown): Promise<void>;
+  delete: (key: string) => Promise<void>;
+  // What is on disk is whatever some version of the mod (or a hand edit) left there.
+  get: (key: string, fallback: unknown) => Promise<unknown>;
+  keys: () => Promise<string[]>;
+  set: (key: string, value: unknown) => Promise<void>;
 }
 
 // The board is written to the game's own per-mod storage — a JSON file in the app data

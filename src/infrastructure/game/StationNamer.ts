@@ -55,7 +55,6 @@ export class StationNamer {
     const previous = new Map(
       (this.store?.getState().stations ?? []).map((station) => [station.id, station]),
     );
-    let changed = false;
     const next = stations.map((station) => {
       const label = stationNameFromMarkers(station.coords, visible, radius);
       if (label === null || station.name === label) {
@@ -65,8 +64,6 @@ export class StationNamer {
       const isFreshBlueprint = before === undefined && station.buildType === 'blueprint';
       const leftBlueprint = before?.buildType === 'blueprint';
       if (isFreshBlueprint || leftBlueprint) {
-        changed = true;
-
         return {
           ...station,
           name: label,
@@ -76,7 +73,7 @@ export class StationNamer {
       return station;
     });
 
-    return changed ? next : stations;
+    return next.some((station, index) => station !== stations[index]) ? next : stations;
   }
 
   private on(api: SubwayBuilderApi, name: string, handler: () => void): void {

@@ -15,10 +15,10 @@ const DROP_TOLERANCE_PX = 24;
 
 export interface RouteDragCallbacks {
   // What the map is showing, read at the moment the drag starts.
-  markers(): Marker[];
+  markers: () => Marker[];
   // The pointer let go over a marker that isn't on that line yet.
-  onAttach(markerId: string, groupId: string): void;
-  routes(): MarkerRoute[];
+  onAttach: (markerId: string, groupId: string) => void;
+  routes: () => MarkerRoute[];
 }
 
 // Lets a folder's line be dragged onto a marker to add that marker to the folder: press

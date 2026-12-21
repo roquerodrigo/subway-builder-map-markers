@@ -21,11 +21,18 @@ export interface MarkerRoute {
 // color when it has one, so a line reads as the line and not as its first marker; the
 // first marker's color is the fallback.
 export function markerRoutes(markers: Marker[], groups: MarkerGroup[]): MarkerRoute[] {
-  return partitionByGroup(markers, groups)
-    .sections.filter((section) => section.markers.length > 1)
-    .map((section) => ({
-      color: section.group.color ?? section.markers[0].color,
-      groupId: section.group.id,
-      points: section.markers.map((marker) => marker.position),
-    }));
+  return partitionByGroup(markers, groups).sections.flatMap(({ group, markers: stops }) => {
+    const [first, second] = stops;
+    if (!first || !second) {
+      return [];
+    }
+
+    return [
+      {
+        color: group.color ?? first.color,
+        groupId: group.id,
+        points: stops.map((marker) => marker.position),
+      },
+    ];
+  });
 }

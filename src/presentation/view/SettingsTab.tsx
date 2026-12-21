@@ -1,5 +1,6 @@
 import type { BoardTransfer } from '@/application/BoardTransfer';
 import type { SettingsStore } from '@/application/SettingsStore';
+import type { MarkerSettings } from '@/domain/settings/MarkerSettings';
 
 import {
   IDLE_OPACITY_STEP,
@@ -17,6 +18,11 @@ import { useSettings } from '@/presentation/hooks/useSettings';
 export interface SettingsTabProps {
   settings: SettingsStore;
   transfer: BoardTransfer;
+}
+
+interface DisplayTogglesProps {
+  current: MarkerSettings;
+  settings: SettingsStore;
 }
 
 // The global display settings (the influence radius and the show/hide toggles), and
@@ -89,68 +95,77 @@ export function SettingsTab({ settings, transfer }: SettingsTabProps): JSX.Eleme
         </p>
       </div>
 
-      <div className="space-y-4 border-t border-border pt-4">
-        <Toggle
-          checked={current.showMarkers}
-          description="Everything the mod draws: markers, influence areas and line paths"
-          label="Show markers"
-          onChange={(value) => {
-            settings.update({ showMarkers: value });
-          }}
-        />
-        <Toggle
-          checked={current.showInfluence}
-          description="The radius circle around each marker"
-          label="Show influence area"
-          onChange={(value) => {
-            settings.update({ showInfluence: value });
-          }}
-        />
-        <Toggle
-          checked={current.showRouteLines}
-          description="A smooth line through each folder's markers, in order"
-          label="Show line paths"
-          onChange={(value) => {
-            settings.update({ showRouteLines: value });
-          }}
-        />
-        <Toggle
-          checked={current.showSpacingGuide}
-          description="Guide rings at the ideal spacing between markers"
-          label="Show spacing guides"
-          onChange={(value) => {
-            settings.update({ showSpacingGuide: value });
-          }}
-        />
-        <Toggle
-          checked={current.snapToSpacing}
-          description="Snaps a dragged marker onto the ideal spacing"
-          label="Magnetic snap"
-          onChange={(value) => {
-            settings.update({ snapToSpacing: value });
-          }}
-        />
-        <Toggle
-          checked={current.showLabels}
-          description="Each marker's name on the map"
-          label="Show names"
-          onChange={(value) => {
-            settings.update({ showLabels: value });
-          }}
-        />
-        <Toggle
-          checked={current.nameStationsFromMarkers}
-          description="A station you build inside a marker's area takes that marker's name"
-          label="Name stations from markers"
-          onChange={(value) => {
-            settings.update({ nameStationsFromMarkers: value });
-          }}
-        />
-      </div>
+      <DisplayToggles
+        current={current}
+        settings={settings}
+      />
 
       <div className="border-t border-border pt-4">
         <BackupSection transfer={transfer} />
       </div>
+    </div>
+  );
+}
+
+function DisplayToggles({ current, settings }: DisplayTogglesProps): JSX.Element {
+  return (
+    <div className="space-y-4 border-t border-border pt-4">
+      <Toggle
+        checked={current.showMarkers}
+        description="Everything the mod draws: markers, influence areas and line paths"
+        label="Show markers"
+        onChange={(value) => {
+          settings.update({ showMarkers: value });
+        }}
+      />
+      <Toggle
+        checked={current.showInfluence}
+        description="The radius circle around each marker"
+        label="Show influence area"
+        onChange={(value) => {
+          settings.update({ showInfluence: value });
+        }}
+      />
+      <Toggle
+        checked={current.showRouteLines}
+        description="A smooth line through each folder's markers, in order"
+        label="Show line paths"
+        onChange={(value) => {
+          settings.update({ showRouteLines: value });
+        }}
+      />
+      <Toggle
+        checked={current.showSpacingGuide}
+        description="Guide rings at the ideal spacing between markers"
+        label="Show spacing guides"
+        onChange={(value) => {
+          settings.update({ showSpacingGuide: value });
+        }}
+      />
+      <Toggle
+        checked={current.snapToSpacing}
+        description="Snaps a dragged marker onto the ideal spacing"
+        label="Magnetic snap"
+        onChange={(value) => {
+          settings.update({ snapToSpacing: value });
+        }}
+      />
+      <Toggle
+        checked={current.showLabels}
+        description="Each marker's name on the map"
+        label="Show names"
+        onChange={(value) => {
+          settings.update({ showLabels: value });
+        }}
+      />
+      <Toggle
+        checked={current.nameStationsFromMarkers}
+        description="A station you build inside a marker's area takes that marker's name"
+        label="Name stations from markers"
+        onChange={(value) => {
+          settings.update({ nameStationsFromMarkers: value });
+        }}
+      />
     </div>
   );
 }

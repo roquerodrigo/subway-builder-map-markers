@@ -1,6 +1,7 @@
 import type { MarkerRoute } from '@/domain/route/MarkerRoute';
 import type { Coordinate } from '@/shared/game/Coordinate';
 
+import { consecutivePairs } from '@/domain/geo/ConsecutivePairs';
 import { localPlaneFor } from '@/domain/geo/LocalPlane';
 import { stationPath } from '@/domain/route/StationPath';
 
@@ -31,9 +32,8 @@ export function routeUnderPoint(
     const plane = localPlaneFor([...drawn, point]);
     const at = plane.project(point);
     let closest = Infinity;
-    const projected = drawn.map(plane.project);
-    for (let index = 1; index < projected.length; index++) {
-      closest = Math.min(closest, distanceToSegment(at, projected[index - 1], projected[index]));
+    for (const [from, to] of consecutivePairs(drawn.map(plane.project))) {
+      closest = Math.min(closest, distanceToSegment(at, from, to));
     }
     if (closest <= within && (!best || closest < best.distance)) {
       best = {

@@ -14,8 +14,8 @@ const MIN_LONGITUDE_SCALE = 1e-6;
 // Only ever used within one board's worth of markers, where a single scale for the
 // whole cluster is accurate enough and far cheaper than a per-pair geodesic.
 export interface LocalPlane {
-  project(point: Coordinate): Coordinate;
-  toGeographic(point: Coordinate): Coordinate;
+  project: (point: Coordinate) => Coordinate;
+  toGeographic: (point: Coordinate) => Coordinate;
 }
 
 export function localPlaneFor(points: Coordinate[]): LocalPlane {

@@ -14,6 +14,7 @@ import type { Coordinate } from '@/shared/game/Coordinate';
 export interface GameStateSnapshot {
   cityCode?: string;
   currentSaveInfo?: null | { id?: string; name?: string };
+  roadsIndex?: RoadIndex;
   setStations?: (stations: GameStation[]) => unknown;
   stations?: GameStation[];
 }
@@ -29,6 +30,21 @@ export interface GameStation {
   name: string;
 }
 
+// An entry of the game's road index (an RBush of bounding boxes). Only the parts the mod
+// reads are typed; `type` distinguishes a plain road from a bridge or a tunnel, and the
+// game names stations after roads only.
+export interface IndexedRoad {
+  feature?: {
+    geometry?: { coordinates?: Coordinate[]; type?: string };
+    properties?: { name?: unknown };
+  };
+  type?: string;
+}
+
+export interface RoadIndex {
+  search: (box: { maxX: number; maxY: number; minX: number; minY: number }) => IndexedRoad[];
+}
+
 export interface StoreCallbacks {
-  getState(): GameStateSnapshot;
+  getState: () => GameStateSnapshot;
 }

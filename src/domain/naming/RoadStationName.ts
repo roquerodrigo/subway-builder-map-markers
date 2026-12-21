@@ -1,5 +1,6 @@
 import type { Coordinate } from '@/shared/game/Coordinate';
 
+import { consecutivePairs } from '@/domain/geo/ConsecutivePairs';
 import { crossingsOf } from '@/domain/naming/SweepLineCrossings';
 
 // How the game names a station it builds, reproduced so a marker dropped on the map
@@ -86,6 +87,15 @@ export interface RoadSegment {
 // nearest intersection ("Main St/1 Av").
 export type StationNamingScheme = 'cross-street' | 'intersection';
 
+interface NamedCrossing {
+  meters: number;
+  name: string;
+}
+
+interface NamedRoad extends RoadSegment {
+  formattedName: string;
+}
+
 // "42nd Street Extension" → "42 St". Ordinals lose their suffix, each word is
 // abbreviated (or dropped), and a leading direction survives only in a two-word name.
 export function formatRoadName(name: string): string {
@@ -137,8 +147,13 @@ function angleBetween(one: number, other: number): number {
 
 // The compass bearing of a line, 0–360, as the game measures it: first point to last.
 function bearingOf(coordinates: Coordinate[]): number {
-  const [fromLng, fromLat] = coordinates[0];
-  const [toLng, toLat] = coordinates.at(-1);
+  const start = coordinates[0];
+  const end = coordinates.at(-1);
+  if (!start || !end) {
+    return 0;
+  }
+  const [fromLng, fromLat] = start;
+  const [toLng, toLat] = end;
   const from = fromLat * RADIANS;
   const to = toLat * RADIANS;
   const deltaLng = (toLng - fromLng) * RADIANS;
@@ -155,14 +170,14 @@ function crossStreetNameFromRoads(
   search: (radius: number) => RoadSegment[],
 ): null | string {
   for (const radius of ROAD_SEARCH_RADII) {
-    const scored = usableRoads(search(radius))
+    const [best] = usableRoads(search(radius))
       .map((road) => ({
         name: road.formattedName,
         score: scoreOf(at, alongBearing, road),
       }))
-      .sort((one, other) => other.score - one.score);
-    if (scored.length > 0) {
-      return scored[0].name;
+      .toSorted((one, other) => other.score - one.score);
+    if (best) {
+      return best.name;
     }
   }
 
@@ -196,28 +211,9 @@ function intersectionNameFromRoads(
         ...road,
         meters: metersToSegment(at, road.coordinates),
       }))
-      .sort((one, other) => one.meters - other.meters)
+      .toSorted((one, other) => one.meters - other.meters)
       .slice(0, INTERSECTION_ROAD_LIMIT);
-    let best: null | { meters: number; name: string } = null;
-    for (let first = 0; first < nearest.length; first++) {
-      for (let second = first + 1; second < nearest.length; second++) {
-        if (nearest[first].formattedName === nearest[second].formattedName) {
-          continue;
-        }
-        for (const crossing of crossingsOf(
-          nearest[first].coordinates,
-          nearest[second].coordinates,
-        )) {
-          const meters = metersBetween(at, crossing);
-          if (best === null || meters < best.meters) {
-            best = {
-              meters,
-              name: `${nearest[first].formattedName}/${nearest[second].formattedName}`,
-            };
-          }
-        }
-      }
-    }
+    const best = nearestCrossing(at, nearest);
     if (best !== null) {
       return best.name;
     }
@@ -241,13 +237,36 @@ function metersToSegment(at: Coordinate, coordinates: Coordinate[]): number {
   const scale = Math.cos(at[1] * RADIANS);
   const point: Coordinate = [at[0] * scale, at[1]];
   let closest = Infinity;
-  for (let index = 1; index < coordinates.length; index++) {
-    const from: Coordinate = [coordinates[index - 1][0] * scale, coordinates[index - 1][1]];
-    const to: Coordinate = [coordinates[index][0] * scale, coordinates[index][1]];
+  const scaled = coordinates.map(([lng, lat]): Coordinate => [lng * scale, lat]);
+  for (const [from, to] of consecutivePairs(scaled)) {
     closest = Math.min(closest, distanceToSegment(point, from, to));
   }
 
   return closest * METERS_PER_DEGREE_LATITUDE;
+}
+
+function namedCrossings(at: Coordinate, one: NamedRoad, other: NamedRoad): NamedCrossing[] {
+  if (one.formattedName === other.formattedName) {
+    return [];
+  }
+
+  return crossingsOf(one.coordinates, other.coordinates).map((crossing) => ({
+    meters: metersBetween(at, crossing),
+    name: `${one.formattedName}/${other.formattedName}`,
+  }));
+}
+
+// Of equally near crossings, the first one found.
+function nearerCrossing(best: NamedCrossing | null, candidate: NamedCrossing): NamedCrossing {
+  return best === null || candidate.meters < best.meters ? candidate : best;
+}
+
+function nearestCrossing(at: Coordinate, roads: NamedRoad[]): NamedCrossing | null {
+  return roads
+    .flatMap((road, index) =>
+      roads.slice(index + 1).flatMap((other) => namedCrossings(at, road, other)),
+    )
+    .reduce<NamedCrossing | null>(nearerCrossing, null);
 }
 
 // Nearest wins, but a cross street beats every road the line merely runs along —
@@ -264,9 +283,9 @@ function scoreOf(at: Coordinate, alongBearing: null | number, road: RoadSegment)
   );
 }
 
-function usableRoads(roads: RoadSegment[]): (RoadSegment & { formattedName: string })[] {
+function usableRoads(roads: RoadSegment[]): NamedRoad[] {
   return roads
-    .filter((road) => road.name && road.coordinates.length >= 2)
+    .filter((road) => road.name !== '' && road.coordinates.length >= 2)
     .map((road) => ({
       ...road,
       formattedName: formatRoadName(road.name),

@@ -1,5 +1,7 @@
 import type { Coordinate } from '@/shared/game/Coordinate';
 
+import { consecutivePairs } from '@/domain/geo/ConsecutivePairs';
+
 // Where two roads cross, found exactly the way the game finds it: turf's `lineIntersect`,
 // a sweep line over a binary heap. It is reproduced step by step, heap included, because
 // its quirks decide station names: where one road ends on a vertex of another, the
@@ -8,36 +10,31 @@ import type { Coordinate } from '@/shared/game/Coordinate';
 
 type Comparator<T> = (one: T, other: T) => number;
 
-interface Segment {
-  left: SweepEvent;
-  right: SweepEvent;
-}
-
-interface SweepEvent {
-  isLeftEndpoint: boolean;
-  other: SweepEvent;
+interface Endpoint {
   point: { x: number; y: number };
   roadIndex: number;
 }
 
-class BinaryHeap<T> {
-  readonly items: T[] = [];
+interface Segment {
+  left: Endpoint;
+  right: Endpoint;
+}
 
-  get size(): number {
-    return this.items.length;
-  }
+interface SweepEvent extends Endpoint {
+  isLeftEndpoint: boolean;
+  other: Endpoint;
+}
+
+class BinaryHeap<T extends object> {
+  readonly items: T[] = [];
 
   constructor(private readonly compare: Comparator<T>) {}
 
   pop(): T | undefined {
-    if (this.items.length === 0) {
-      return undefined;
-    }
     const top = this.items[0];
-    const bottom = this.items.pop() as T;
-    if (this.items.length > 0) {
-      this.items[0] = bottom;
-      this.down(0);
+    const bottom = this.items.pop();
+    if (bottom && this.items.length > 0) {
+      this.placeFromTop(bottom);
     }
 
     return top;
@@ -45,43 +42,41 @@ class BinaryHeap<T> {
 
   push(item: T): void {
     this.items.push(item);
-    this.up(this.items.length - 1);
+    this.raiseLast(item);
   }
 
-  private down(start: number): void {
+  private placeFromTop(item: T): void {
     const { compare, items } = this;
-    const half = items.length >> 1;
-    const item = items[start];
-    let position = start;
-    while (position < half) {
-      let child = (position << 1) + 1;
-      let best = items[child];
-      const right = child + 1;
-      if (right < items.length && compare(items[right], best) < 0) {
-        child = right;
-        best = items[right];
+    let position = 0;
+    let child = 1;
+    let best = items[child];
+    while (best) {
+      const right = items[child + 1];
+      if (right && compare(right, best) < 0) {
+        child += 1;
+        best = right;
       }
       if (compare(best, item) >= 0) {
         break;
       }
       items[position] = best;
       position = child;
+      child = (position << 1) + 1;
+      best = items[child];
     }
     items[position] = item;
   }
 
-  private up(start: number): void {
+  private raiseLast(item: T): void {
     const { compare, items } = this;
-    const item = items[start];
-    let position = start;
-    while (position > 0) {
-      const parent = (position - 1) >> 1;
-      const current = items[parent];
-      if (compare(item, current) >= 0) {
-        break;
-      }
+    let position = items.length - 1;
+    let parent = (position - 1) >> 1;
+    let current = items[parent];
+    while (current && compare(item, current) < 0) {
       items[position] = current;
       position = parent;
+      parent = (position - 1) >> 1;
+      current = items[parent];
     }
     items[position] = item;
   }
@@ -93,22 +88,13 @@ export function crossingsOf(one: Coordinate[], other: Coordinate[]): Coordinate[
   queueSegments(other, 1, events);
   const crossings: Coordinate[] = [];
   const active = new BinaryHeap<Segment>(earliestRightEndpointFirst);
-  while (events.size > 0) {
-    const event = events.pop() as SweepEvent;
+  for (let event = events.pop(); event; event = events.pop()) {
     if (event.isLeftEndpoint) {
       const segment: Segment = {
         left: event,
         right: event.other,
       };
-      for (const activeSegment of active.items) {
-        if (activeSegment.left.roadIndex === event.roadIndex) {
-          continue;
-        }
-        const crossing = segmentCrossing(segment, activeSegment);
-        if (crossing !== null) {
-          crossings.push(crossing);
-        }
-      }
+      crossings.push(...crossingsWith(segment, active.items));
       active.push(segment);
     } else {
       active.pop();
@@ -116,6 +102,13 @@ export function crossingsOf(one: Coordinate[], other: Coordinate[]): Coordinate[
   }
 
   return withoutDuplicates(crossings);
+}
+
+function crossingsWith(segment: Segment, activeSegments: Segment[]): Coordinate[] {
+  return activeSegments
+    .filter((activeSegment) => activeSegment.left.roadIndex !== segment.left.roadIndex)
+    .map((activeSegment) => segmentCrossing(segment, activeSegment))
+    .filter((crossing) => crossing !== null);
 }
 
 function earliestRightEndpointFirst(one: Segment, other: Segment): number {
@@ -129,7 +122,17 @@ function earliestRightEndpointFirst(one: Segment, other: Segment): number {
   return 1;
 }
 
-function leftmostEventFirst(one: SweepEvent, other: SweepEvent): number {
+function endpointAt([x, y]: Coordinate, roadIndex: number): Endpoint {
+  return {
+    point: {
+      x,
+      y,
+    },
+    roadIndex,
+  };
+}
+
+function leftmostEventFirst(one: Endpoint, other: Endpoint): number {
   if (one.point.x !== other.point.x) {
     return one.point.x > other.point.x ? 1 : -1;
   }
@@ -145,27 +148,20 @@ function queueSegments(
   roadIndex: number,
   events: BinaryHeap<SweepEvent>,
 ): void {
-  for (let index = 0; index < road.length - 1; index++) {
-    const start = {
-      point: {
-        x: road[index][0],
-        y: road[index][1],
-      },
-      roadIndex,
-    } as SweepEvent;
-    const end = {
-      point: {
-        x: road[index + 1][0],
-        y: road[index + 1][1],
-      },
-      roadIndex,
-    } as SweepEvent;
-    start.other = end;
-    end.other = start;
-    start.isLeftEndpoint = leftmostEventFirst(start, end) <= 0;
-    end.isLeftEndpoint = !start.isLeftEndpoint;
-    events.push(start);
-    events.push(end);
+  for (const [from, to] of consecutivePairs(road)) {
+    const start = endpointAt(from, roadIndex);
+    const end = endpointAt(to, roadIndex);
+    const startsLeft = leftmostEventFirst(start, end) <= 0;
+    events.push({
+      ...start,
+      isLeftEndpoint: startsLeft,
+      other: end,
+    });
+    events.push({
+      ...end,
+      isLeftEndpoint: !startsLeft,
+      other: start,
+    });
   }
 }
 

@@ -34,7 +34,7 @@ export function snapToSpacing(
   ];
 
   const tolerance = targetMeters * SNAP_TOLERANCE_FRACTION;
-  const withinReach = neighbors
+  const [nearest, secondNearest] = neighbors
     .map((neighbor): LocalPoint => ({
       x: (neighbor[0] - originLng) * metersPerLng,
       y: (neighbor[1] - originLat) * METERS_PER_DEGREE_LAT,
@@ -44,13 +44,13 @@ export function snapToSpacing(
       point,
     }))
     .filter((entry) => entry.delta <= tolerance)
-    .sort((a, b) => a.delta - b.delta);
+    .toSorted((a, b) => a.delta - b.delta);
 
-  if (withinReach.length === 0) {
+  if (!nearest) {
     return candidate;
   }
-  if (withinReach.length >= 2) {
-    const vertex = latticeVertex(withinReach[0].point, withinReach[1].point, targetMeters);
+  if (secondNearest) {
+    const vertex = latticeVertex(nearest.point, secondNearest.point, targetMeters);
     // Two rings meet at a point that can sit nowhere near where the marker was
     // dropped: when the neighbors nearly line up, their rings cross off to the side,
     // and the "snap" would fling the marker further than the spacing itself. A
@@ -61,7 +61,7 @@ export function snapToSpacing(
     }
   }
 
-  return toCoordinate(radialSnap(withinReach[0].point, targetMeters));
+  return toCoordinate(radialSnap(nearest.point, targetMeters));
 }
 
 // The point at distance `target` from both neighbors, nearest the origin — the

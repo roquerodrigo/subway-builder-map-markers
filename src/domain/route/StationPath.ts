@@ -1,5 +1,6 @@
 import type { Coordinate } from '@/shared/game/Coordinate';
 
+import { consecutivePairs } from '@/domain/geo/ConsecutivePairs';
 import { localPlaneFor, planarDistance } from '@/domain/geo/LocalPlane';
 
 // A station is not a point on the line: the game lays a 229 m × 8 m platform, and the
@@ -15,13 +16,16 @@ const TANGENT_REACH = 1 / 3;
 const METERS_PER_DEGREE_LATITUDE = 111320;
 const MIN_TANGENT = 1e-12;
 
+// The two ends of one station's straight segment.
+export type Platform = [Coordinate, Coordinate];
+
 // The line a folder draws: its platforms, and the path running through them.
 export interface StationPath {
   // The whole line end to end: platform, curve, platform, curve… so it can be drawn as
   // a single feature.
   path: Coordinate[];
   // One straight segment per station, in order — the platform the track runs through.
-  platforms: Coordinate[][];
+  platforms: Platform[];
 }
 
 export interface StationPathOptions {
@@ -49,42 +53,53 @@ export function stationPath(points: Coordinate[], options: StationPathOptions = 
   const local = localPlaneFor(path);
   const plane = path.map(local.project);
   const halfPlatform = platformMeters / 2 / METERS_PER_DEGREE_LATITUDE;
-  const directions = plane.map((_, index) => directionAt(plane, index));
-  const platforms = plane.map((center, index) =>
-    reach(center, directions[index], halfPlatform, plane, index),
-  );
+  const stations = plane.map((center, index) => {
+    const direction = directionAt(center, plane[index - 1], plane[index + 1]);
 
-  const drawn: Coordinate[] = [platforms[0][0], platforms[0][1]];
-  for (let index = 0; index + 1 < plane.length; index++) {
-    const from = platforms[index][1];
-    const to = platforms[index + 1][0];
+    return {
+      direction,
+      platform: platformAt(center, direction, halfPlatform, [plane[index - 1], plane[index + 1]]),
+    };
+  });
+
+  const drawn: Coordinate[] = stations.slice(0, 1).flatMap((station) => station.platform);
+  for (const [departed, reached] of consecutivePairs(stations)) {
+    const from = departed.platform[1];
+    const [to, farEnd] = reached.platform;
     const span = planarDistance(from, to) * TANGENT_REACH;
     for (let step = 1; step < samples; step++) {
       drawn.push(
         hermite(
           from,
           to,
-          scaled(directions[index], span),
-          scaled(directions[index + 1], span),
+          scaled(departed.direction, span),
+          scaled(reached.direction, span),
           step / samples,
         ),
       );
     }
-    drawn.push(to, platforms[index + 1][1]);
+    drawn.push(to, farEnd);
   }
 
   return {
     path: drawn.map(local.toGeographic),
-    platforms: platforms.map((platform) => platform.map(local.toGeographic)),
+    platforms: stations.map(({ platform: [start, end] }) => [
+      local.toGeographic(start),
+      local.toGeographic(end),
+    ]),
   };
 }
 
 // The unit direction the line travels at `index`: through its neighbors, so the
 // platform lines up with the way the track arrives and leaves. The ends take the
 // direction of their only neighbor.
-function directionAt(plane: Coordinate[], index: number): Coordinate {
-  const before = plane[index - 1] ?? plane[index];
-  const after = plane[index + 1] ?? plane[index];
+function directionAt(
+  center: Coordinate,
+  previous: Coordinate | undefined,
+  next: Coordinate | undefined,
+): Coordinate {
+  const before = previous ?? center;
+  const after = next ?? center;
 
   return normalized([after[0] - before[0], after[1] - before[1]]);
 }
@@ -118,18 +133,15 @@ function normalized(vector: Coordinate): Coordinate {
 
 // The platform's two ends. Shortened when a neighbor sits closer than the platform is
 // long, so two stations on top of each other can't overlap or turn the line inside out.
-function reach(
+function platformAt(
   center: Coordinate,
   direction: Coordinate,
   half: number,
-  plane: Coordinate[],
-  index: number,
-): Coordinate[] {
-  const neighbors = [plane[index - 1], plane[index + 1]].filter((point) => point !== undefined);
-  const nearest = neighbors.reduce(
-    (closest, point) => Math.min(closest, planarDistance(center, point)),
-    Infinity,
-  );
+  neighbors: (Coordinate | undefined)[],
+): Platform {
+  const nearest = neighbors
+    .filter((point) => point !== undefined)
+    .reduce((closest, point) => Math.min(closest, planarDistance(center, point)), Infinity);
   const length = Math.min(half, nearest / 3);
 
   return [
