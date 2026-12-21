@@ -12,7 +12,10 @@ describe('downloadTextFile', () => {
     vi.useFakeTimers()
     const createObjectURL = vi.fn<(blob: Blob) => string>(() => 'blob:markers')
     const revokeObjectURL = vi.fn()
-    Object.assign(URL, { createObjectURL, revokeObjectURL })
+    Object.assign(URL, {
+createObjectURL,
+revokeObjectURL
+})
     const click = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(function (this: HTMLAnchorElement) {
       expect(this.download).toBe('map-markers.json')
       expect(this.href).toBe('blob:markers')

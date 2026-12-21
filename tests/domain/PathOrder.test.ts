@@ -11,7 +11,10 @@ interface Stop {
 }
 
 function makeStops(positions: Coordinate[]): Stop[] {
-  return positions.map((position, index) => ({ name: `stop-${index}`, position }))
+  return positions.map((position, index) => ({
+name: `stop-${index}`,
+position
+}))
 }
 
 function pathLength(stops: Stop[]): number {

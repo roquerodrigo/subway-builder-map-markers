@@ -30,17 +30,17 @@ type PlacementListener = (active: boolean) => void
 // re-synced from the lifecycle hooks. The panel talks to the map only through this
 // controller, never to the GL instance directly.
 export class MapMarkersController {
-  private markerLayer: MarkerLayer
+  private readonly markerLayer: MarkerLayer
   private openFolder: null | string = null
   private panelOpen = false
   // Held with the map it was registered on: cancelling has to unregister from that
   // instance, which is not necessarily the one getMap() hands back later.
   private pendingPlacement: null | { handler: (event: MapMouseEvent) => void, map: GlMap } = null
   private placementActive = false
-  private placementListeners = new Set<PlacementListener>()
-  private radiusLayer: InfluenceRadiusLayer
-  private routeDrag: RouteDragInteraction
-  private routeLayer: RouteLineLayer
+  private readonly placementListeners = new Set<PlacementListener>()
+  private readonly radiusLayer: InfluenceRadiusLayer
+  private readonly routeDrag: RouteDragInteraction
+  private readonly routeLayer: RouteLineLayer
 
   constructor(
     private readonly api: SubwayBuilderApi,
@@ -52,12 +52,12 @@ export class MapMarkersController {
     this.markerLayer = new MarkerLayer(getMap, {
       // Clicking a badge selects that station; the panel follows the selection — it
       // opens the folder holding it and scrolls the card into view.
-      onClick: (id) => this.store.select(id),
+      onClick: (id) =>{  this.store.select(id); },
       onDragEnd: (id, position) => {
         this.store.update(id, { position })
         this.store.select(id)
       },
-      onDragMove: (id, position) => this.store.update(id, { position }),
+      onDragMove: (id, position) =>{  this.store.update(id, { position }); },
       snapPosition: (id, candidate) => this.snapToNeighbors(id, candidate),
     })
     this.radiusLayer = new InfluenceRadiusLayer(getMap)
@@ -99,7 +99,10 @@ export class MapMarkersController {
     const marker = this.store.all().find((candidate) => candidate.id === id)
     const map = this.map()
     if (marker && map) {
-      map.easeTo({ center: marker.position, duration: 400 })
+      map.easeTo({
+center: marker.position,
+duration: 400
+})
     }
     this.store.select(id)
   }
@@ -134,8 +137,8 @@ export class MapMarkersController {
   }
 
   start(): void {
-    this.store.subscribe(() => this.renderLayers())
-    this.settings.subscribe(() => this.renderLayers())
+    this.store.subscribe(() =>{  this.renderLayers(); })
+    this.settings.subscribe(() =>{  this.renderLayers(); })
     this.renderLayers()
   }
 
@@ -205,7 +208,10 @@ export class MapMarkersController {
         this.store.addToGroup(marker.id, folder.id)
       }
     }
-    this.pendingPlacement = { handler, map }
+    this.pendingPlacement = {
+handler,
+map
+}
     map.once('click', handler)
     this.notifyPlacement()
   }
@@ -264,7 +270,10 @@ export class MapMarkersController {
     // while staying in the panel — so the badges and their influence circles share the
     // same set.
     const markers = this.drawnMarkers()
-    this.markerLayer.render(markers, this.store.selected(), { opacity, showLabels: settings.showLabels })
+    this.markerLayer.render(markers, this.store.selected(), {
+opacity,
+showLabels: settings.showLabels
+})
     this.radiusLayer.render(markers, settings, opacity)
     // Drawn after the circles so the route reads on top of them. Only the folders that
     // are shown draw a line, but each of those lines is resolved against the whole

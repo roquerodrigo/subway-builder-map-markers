@@ -6,11 +6,25 @@ import type { Marker } from '@/domain/marker/Marker'
 import { markerRoutes } from '@/domain/route/MarkerRoute'
 
 function makeGroup(overrides: Partial<MarkerGroup> = {}): MarkerGroup {
-  return { color: null, hidden: false, id: 'line-1', markerIds: [], name: 'Line 1', ...overrides }
+  return {
+color: null,
+hidden: false,
+id: 'line-1',
+markerIds: [],
+name: 'Line 1',
+...overrides
+}
 }
 
 function makeMarker(id: string, overrides: Partial<Marker> = {}): Marker {
-  return { color: '#ef4444', icon: 'station', id, label: id, position: [0, 0], ...overrides }
+  return {
+color: '#ef4444',
+icon: 'station',
+id,
+label: id,
+position: [0, 0],
+...overrides
+}
 }
 
 describe('markerRoutes', () => {
@@ -26,14 +40,22 @@ describe('markerRoutes', () => {
       makeMarker('b', { position: [2, 2] }),
     ]
     expect(markerRoutes(markers, [group])).toEqual([
-      { color: '#ef4444', groupId: 'line-1', points: [[1, 1], [2, 2], [3, 3]] },
+      {
+color: '#ef4444',
+groupId: 'line-1',
+points: [[1, 1], [2, 2], [3, 3]]
+},
     ])
   })
 
   it('keeps each folder on its own route', () => {
     const groups = [
       makeGroup({ markerIds: ['a', 'c'] }),
-      makeGroup({ id: 'line-2', markerIds: ['b', 'd'], name: 'Line 2' }),
+      makeGroup({
+id: 'line-2',
+markerIds: ['b', 'd'],
+name: 'Line 2'
+}),
     ]
     const markers = [
       makeMarker('a', { position: [1, 1] }),
@@ -49,8 +71,14 @@ describe('markerRoutes', () => {
 
   it('follows the folder order the panel draws', () => {
     const groups = [
-      makeGroup({ id: 'line-2', markerIds: ['c', 'd'] }),
-      makeGroup({ id: 'line-1', markerIds: ['a', 'b'] }),
+      makeGroup({
+id: 'line-2',
+markerIds: ['c', 'd']
+}),
+      makeGroup({
+id: 'line-1',
+markerIds: ['a', 'b']
+}),
     ]
     const markers = [
       makeMarker('a'),
@@ -86,7 +114,11 @@ describe('markerRoutes', () => {
   it('runs every line of an interchange through it', () => {
     const groups = [
       makeGroup({ markerIds: ['shared', 'a'] }),
-      makeGroup({ id: 'line-2', markerIds: ['shared', 'b'], name: 'Line 2' }),
+      makeGroup({
+id: 'line-2',
+markerIds: ['shared', 'b'],
+name: 'Line 2'
+}),
     ]
     const markers = [
       makeMarker('shared', { position: [0, 0] }),
@@ -100,10 +132,16 @@ describe('markerRoutes', () => {
 
   describe('the color a route takes', () => {
     it('takes the folder color, so the line reads as the line', () => {
-      const group = makeGroup({ color: '#22c55e', markerIds: ['a', 'b'] })
+      const group = makeGroup({
+color: '#22c55e',
+markerIds: ['a', 'b']
+})
       const markers = [
         makeMarker('a', { color: '#ef4444' }),
-        makeMarker('b', { color: '#3b82f6', position: [1, 1] }),
+        makeMarker('b', {
+color: '#3b82f6',
+position: [1, 1]
+}),
       ]
       expect(markerRoutes(markers, [group])[0].color).toBe('#22c55e')
     })
@@ -111,7 +149,10 @@ describe('markerRoutes', () => {
     it('falls back to the first marker color when the folder has none', () => {
       const markers = [
         makeMarker('a', { color: '#3b82f6' }),
-        makeMarker('b', { color: '#ef4444', position: [1, 1] }),
+        makeMarker('b', {
+color: '#ef4444',
+position: [1, 1]
+}),
       ]
       expect(markerRoutes(markers, [makeGroup({ markerIds: ['a', 'b'] })])[0].color).toBe('#3b82f6')
     })

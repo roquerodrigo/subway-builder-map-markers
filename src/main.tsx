@@ -42,12 +42,18 @@ function bootstrap(): void {
   clampStoredPanelGeometry()
 
   const transfer = new BoardTransfer(store, () => session.cityCode(), downloadTextFile)
-  const panel = createMarkersPanel({ api, controller, settings, store, transfer })
+  const panel = createMarkersPanel({
+api,
+controller,
+settings,
+store,
+transfer
+})
   const registrar = new FloatingPanelRegistrar(api, panel, () => {
     clampStoredPanelGeometry()
     controller.syncToMap()
   })
-  const saveScope = new SaveScopeRegistrar(api, store, () => controller.syncToMap())
+  const saveScope = new SaveScopeRegistrar(api, store, () =>{  controller.syncToMap(); })
   registrar.register()
   registrar.installLifecycleHooks()
   controller.start()

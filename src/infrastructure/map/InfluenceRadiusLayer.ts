@@ -83,7 +83,10 @@ export class InfluenceRadiusLayer {
       return
     }
     try {
-      map.addSource(SOURCE_ID, { data, type: 'geojson' })
+      map.addSource(SOURCE_ID, {
+data,
+type: 'geojson'
+})
       this.ensureLayers(map)
     } catch {
       this.retryDraw()
@@ -171,7 +174,10 @@ export class InfluenceRadiusLayer {
       }
     }
 
-    return { features, type: 'FeatureCollection' }
+    return {
+features,
+type: 'FeatureCollection'
+}
   }
 
   private retryDraw(): void {
@@ -179,7 +185,7 @@ export class InfluenceRadiusLayer {
       return
     }
     this.retries++
-    setTimeout(() => this.draw(), RETRY_DELAY_MS)
+    setTimeout(() =>{  this.draw(); }, RETRY_DELAY_MS)
   }
 
   private ring(marker: Marker, radius: number, role: string): unknown {
@@ -188,7 +194,10 @@ export class InfluenceRadiusLayer {
         coordinates: [geodesicCircle(marker.position, radius)],
         type: 'Polygon',
       },
-      properties: { color: marker.color, role },
+      properties: {
+color: marker.color,
+role
+},
       type: 'Feature',
     }
   }

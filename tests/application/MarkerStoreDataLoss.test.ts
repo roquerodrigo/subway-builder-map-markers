@@ -7,7 +7,11 @@ import { MarkerStore } from '@/application/MarkerStore'
 import { MarkerRepository } from '@/infrastructure/persistence/MarkerRepository'
 import { createModStorage } from '@/infrastructure/persistence/ModStorage'
 
-type Session = { cityCode(): null | string, saveId(): null | string, sessionId(): null | string }
+interface Session {
+cityCode(): null | string,
+saveId(): null | string,
+sessionId(): null | string
+}
 
 const PERSIST_DEBOUNCE_MS = 250
 
@@ -21,17 +25,33 @@ function labels(store: MarkerStore): string[] {
 }
 
 function makeStore(state: SessionState): MarkerStore {
-  const session: Session = { cityCode: () => state.city, saveId: () => state.save, sessionId: () => null }
+  const session: Session = {
+cityCode: () => state.city,
+saveId: () => state.save,
+sessionId: () => null
+}
 
   return new MarkerStore(new MarkerRepository(createModStorage()), session as never)
 }
 
 function storedGroup(name: string): MarkerGroup {
-  return { color: null, hidden: false, id: `group-${name}`, markerIds: [], name }
+  return {
+color: null,
+hidden: false,
+id: `group-${name}`,
+markerIds: [],
+name
+}
 }
 
 function storedMarker(label: string): Marker {
-  return { color: '#ef4444', icon: 'station', id: `id-${label}`, label, position: [-46.6, -23.5] }
+  return {
+color: '#ef4444',
+icon: 'station',
+id: `id-${label}`,
+label,
+position: [-46.6, -23.5]
+}
 }
 
 // These pin the ways the store used to lose a player's markers. All of them are quiet
@@ -51,8 +71,15 @@ describe('MarkerStore data loss', () => {
   // while the board sits untouched in the bucket of the save it was drawn in.
   it('recovers the board when the city cache is gone and the reopened save has none', async () => {
     const repository = new MarkerRepository(createModStorage())
-    const state: SessionState = { city: 'RMSP', save: null }
-    const session: Session = { cityCode: () => state.city, saveId: () => state.save, sessionId: () => null }
+    const state: SessionState = {
+city: 'RMSP',
+save: null
+}
+    const session: Session = {
+cityCode: () => state.city,
+saveId: () => state.save,
+sessionId: () => null
+}
 
     await repository.saveForSave('/saves/_auto__OLD.metro', [storedMarker('Sé')], 'RMSP')
     await repository.saveGroupsForSave('/saves/_auto__OLD.metro', [storedGroup('Line 1')], 'RMSP')
@@ -69,8 +96,15 @@ describe('MarkerStore data loss', () => {
   // first — buckets outlive the saves that wrote them, so the storage holds a trail.
   it('recovers the newest board when several saves hold one', async () => {
     const repository = new MarkerRepository(createModStorage())
-    const state: SessionState = { city: 'RMSP', save: null }
-    const session: Session = { cityCode: () => state.city, saveId: () => state.save, sessionId: () => null }
+    const state: SessionState = {
+city: 'RMSP',
+save: null
+}
+    const session: Session = {
+cityCode: () => state.city,
+saveId: () => state.save,
+sessionId: () => null
+}
 
     await repository.saveForSave('/saves/_auto__OLDEST.metro', [storedMarker('drawn first')], 'RMSP')
     vi.advanceTimersByTime(60_000)
@@ -87,8 +121,15 @@ describe('MarkerStore data loss', () => {
   // city's board appearing on this map would be its own kind of loss.
   it('does not recover a board that belongs to another city', async () => {
     const repository = new MarkerRepository(createModStorage())
-    const state: SessionState = { city: 'RMSP', save: '/saves/_auto__REOPENED.metro' }
-    const session: Session = { cityCode: () => state.city, saveId: () => state.save, sessionId: () => null }
+    const state: SessionState = {
+city: 'RMSP',
+save: '/saves/_auto__REOPENED.metro'
+}
+    const session: Session = {
+cityCode: () => state.city,
+saveId: () => state.save,
+sessionId: () => null
+}
 
     await repository.saveForSave('/saves/london.metro', [storedMarker('Waterloo')], 'LON')
 
@@ -104,10 +145,20 @@ describe('MarkerStore data loss', () => {
   it('recovers a board saved before buckets recorded their city', async () => {
     const storage = createModStorage()
     const repository = new MarkerRepository(storage)
-    const state: SessionState = { city: 'RMSP', save: '/saves/_auto__REOPENED.metro' }
-    const session: Session = { cityCode: () => state.city, saveId: () => state.save, sessionId: () => null }
+    const state: SessionState = {
+city: 'RMSP',
+save: '/saves/_auto__REOPENED.metro'
+}
+    const session: Session = {
+cityCode: () => state.city,
+saveId: () => state.save,
+sessionId: () => null
+}
 
-    await storage.set('save:/saves/legacy.metro', { markers: [storedMarker('drawn long ago')], version: 1 })
+    await storage.set('save:/saves/legacy.metro', {
+markers: [storedMarker('drawn long ago')],
+version: 1
+})
 
     const store = new MarkerStore(repository, session as never)
     await store.sync()
@@ -119,10 +170,20 @@ describe('MarkerStore data loss', () => {
   it('prefers a board that claims the city over an unlabelled one', async () => {
     const storage = createModStorage()
     const repository = new MarkerRepository(storage)
-    const state: SessionState = { city: 'RMSP', save: '/saves/_auto__REOPENED.metro' }
-    const session: Session = { cityCode: () => state.city, saveId: () => state.save, sessionId: () => null }
+    const state: SessionState = {
+city: 'RMSP',
+save: '/saves/_auto__REOPENED.metro'
+}
+    const session: Session = {
+cityCode: () => state.city,
+saveId: () => state.save,
+sessionId: () => null
+}
 
-    await storage.set('save:/saves/legacy.metro', { markers: [storedMarker('unlabelled')], version: 1 })
+    await storage.set('save:/saves/legacy.metro', {
+markers: [storedMarker('unlabelled')],
+version: 1
+})
     await repository.saveForSave('/saves/known.metro', [storedMarker('this city')], 'RMSP')
 
     const store = new MarkerStore(repository, session as never)
@@ -135,8 +196,15 @@ describe('MarkerStore data loss', () => {
   // game's board; the recovery has to honour that same line.
   it('does not recover a board into a brand-new game', async () => {
     const repository = new MarkerRepository(createModStorage())
-    const state: SessionState = { city: 'RMSP', save: null }
-    const session: Session = { cityCode: () => state.city, saveId: () => state.save, sessionId: () => null }
+    const state: SessionState = {
+city: 'RMSP',
+save: null
+}
+    const session: Session = {
+cityCode: () => state.city,
+saveId: () => state.save,
+sessionId: () => null
+}
 
     await repository.saveForSave('/saves/previous.metro', [storedMarker('previous game')], 'RMSP')
 
@@ -152,7 +220,10 @@ describe('MarkerStore data loss', () => {
   // absent) used to keep the fresh-game flag set forever, so every later sync
   // re-emptied the store — and a sync runs on every autosave.
   it('keeps the markers of a new game whose city never resolves', async () => {
-    const state: SessionState = { city: null, save: null }
+    const state: SessionState = {
+city: null,
+save: null
+}
     const store = makeStore(state)
     store.startNewGame()
     await store.sync()
@@ -172,7 +243,10 @@ describe('MarkerStore data loss', () => {
   // The first autosave of a new game assigns a save id, which makes sync() reload —
   // and an edit still inside the 250ms debounce hadn't reached the buckets yet.
   it('keeps an edit made within the debounce window when a sync lands on top of it', async () => {
-    const state: SessionState = { city: 'RMSP', save: null }
+    const state: SessionState = {
+city: 'RMSP',
+save: null
+}
     const store = makeStore(state)
     store.startNewGame()
     await store.sync()
@@ -190,8 +264,15 @@ describe('MarkerStore data loss', () => {
   // the next edit, making the loss permanent rather than a redraw away from fixed.
   it('does not persist a reverted state over the saved markers', async () => {
     const repository = new MarkerRepository(createModStorage())
-    const state: SessionState = { city: 'RMSP', save: '/saves/game.metro' }
-    const session: Session = { cityCode: () => state.city, saveId: () => state.save, sessionId: () => null }
+    const state: SessionState = {
+city: 'RMSP',
+save: '/saves/game.metro'
+}
+    const session: Session = {
+cityCode: () => state.city,
+saveId: () => state.save,
+sessionId: () => null
+}
     const store = new MarkerStore(repository, session as never)
 
     await store.sync()

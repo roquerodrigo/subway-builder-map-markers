@@ -92,7 +92,11 @@ export class MarkerRepository {
       if (markers.length === 0) {
         continue
       }
-      const candidate: Candidate = { key, markers, savedAt: typeof payload.savedAt === 'number' ? payload.savedAt : 0 }
+      const candidate: Candidate = {
+key,
+markers,
+savedAt: typeof payload.savedAt === 'number' ? payload.savedAt : 0
+}
       if (payload.city === cityCode) {
         match = newer(candidate, match)
       } else if (payload.city === undefined) {
@@ -107,7 +111,10 @@ export class MarkerRepository {
     }
     logger.warn('recovered the board from', best.key)
 
-    return { groups: await this.readGroups('groups:' + best.key), markers: best.markers }
+    return {
+groups: await this.readGroups(`groups:${  best.key}`),
+markers: best.markers
+}
   }
 
   async loadRecent(cityCode: string): Promise<Marker[]> {
@@ -168,7 +175,11 @@ export class MarkerRepository {
   }
 
   private async write(key: string, markers: Marker[], cityCode: null | string): Promise<void> {
-    const payload: StoredPayload = { markers, savedAt: Date.now(), version: SCHEMA_VERSION }
+    const payload: StoredPayload = {
+markers,
+savedAt: Date.now(),
+version: SCHEMA_VERSION
+}
     if (cityCode) {
       payload.city = cityCode
     }
@@ -176,7 +187,11 @@ export class MarkerRepository {
   }
 
   private async writeGroups(key: string, groups: MarkerGroup[], cityCode: null | string): Promise<void> {
-    const payload: StoredGroupPayload = { groups, savedAt: Date.now(), version: SCHEMA_VERSION }
+    const payload: StoredGroupPayload = {
+groups,
+savedAt: Date.now(),
+version: SCHEMA_VERSION
+}
     if (cityCode) {
       payload.city = cityCode
     }

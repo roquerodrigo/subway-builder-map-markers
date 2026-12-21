@@ -89,7 +89,10 @@ describe('stationPath platforms', () => {
   })
 
   it('draws nothing for an empty folder', () => {
-    expect(stationPath([])).toEqual({ path: [], platforms: [] })
+    expect(stationPath([])).toEqual({
+path: [],
+platforms: []
+})
   })
 
   it('drops a repeated marker rather than dividing by the gap between them', () => {
@@ -113,7 +116,7 @@ describe('stationPath line', () => {
       }
     }
     expect(path[0]).toEqual(platforms[0][0])
-    expect(path[path.length - 1]).toEqual(platforms[2][1])
+    expect(path.at(-1)).toEqual(platforms[2][1])
   })
 
   // The whole point of the platform: the track is straight where the station is, and

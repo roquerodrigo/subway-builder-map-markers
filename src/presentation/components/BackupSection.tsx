@@ -25,8 +25,14 @@ export function BackupSection({ transfer }: BackupSectionProps): JSX.Element {
   const exportBoard = (): void => {
     const outcome = transfer.exportBoard()
     setFeedback(outcome.ok ?
-        { kind: 'success', text: `Exported ${count(outcome.markers, 'marker')} to ${outcome.fileName}.` } :
-        { kind: 'error', text: outcome.reason })
+        {
+kind: 'success',
+text: `Exported ${count(outcome.markers, 'marker')} to ${outcome.fileName}.`
+} :
+        {
+kind: 'error',
+text: outcome.reason
+})
   }
 
   const chooseFile = (): void => {
@@ -51,7 +57,10 @@ export function BackupSection({ transfer }: BackupSectionProps): JSX.Element {
     try {
       contents = await file.text()
     } catch {
-      setFeedback({ kind: 'error', text: 'The file could not be read.' })
+      setFeedback({
+kind: 'error',
+text: 'The file could not be read.'
+})
 
       return
     }
@@ -61,7 +70,10 @@ export function BackupSection({ transfer }: BackupSectionProps): JSX.Element {
           kind: 'success',
           text: `Imported ${count(outcome.markers, 'marker')} and ${count(outcome.folders, 'folder')}.`,
         } :
-        { kind: 'error', text: outcome.reason })
+        {
+kind: 'error',
+text: outcome.reason
+})
   }
 
   return (
@@ -76,7 +88,7 @@ export function BackupSection({ transfer }: BackupSectionProps): JSX.Element {
         <button className={IDLE_BUTTON_CLASS} onClick={exportBoard} type="button">Export markers</button>
         <button
           className={confirmReplace > 0 ? CONFIRM_BUTTON_CLASS : IDLE_BUTTON_CLASS}
-          onBlur={() => setConfirmReplace(0)}
+          onBlur={() =>{  setConfirmReplace(0); }}
           onClick={chooseFile}
           type="button"
         >

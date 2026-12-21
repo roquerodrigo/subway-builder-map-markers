@@ -20,9 +20,15 @@ function installBridge(overrides: Partial<Record<string, Invoke>> = {}): { file:
 
         return { success: true }
       case 'mod-storage-get':
-        return file.has(key as string) ? { success: true, value: file.get(key as string) } : { success: true }
+        return file.has(key as string) ? {
+success: true,
+value: file.get(key as string)
+} : { success: true }
       case 'mod-storage-keys':
-        return { keys: [...file.keys()], success: true }
+        return {
+keys: [...file.keys()],
+success: true
+}
       case 'mod-storage-set':
         file.set(key as string, value)
 
@@ -33,7 +39,10 @@ function installBridge(overrides: Partial<Record<string, Invoke>> = {}): { file:
   })
   window.electron = { invoke }
 
-  return { file, invoke }
+  return {
+file,
+invoke
+}
 }
 
 afterEach(() => {

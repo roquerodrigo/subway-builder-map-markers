@@ -53,7 +53,7 @@ export function GroupRow({ count, drag, group, onDelete, onOpen, onRename, onTog
       <input
         aria-label="Folder name"
         className="min-w-0 flex-1 rounded-md border border-transparent bg-transparent px-1 py-0.5 text-sm font-semibold hover:border-border focus:border-border"
-        onChange={(event) => onRename(event.target.value)}
+        onChange={(event) =>{  onRename(event.target.value); }}
         placeholder="Folder"
         value={group.name}
       />
@@ -62,8 +62,8 @@ export function GroupRow({ count, drag, group, onDelete, onOpen, onRename, onTog
         aria-label={group.hidden ? 'Show folder' : 'Hide folder'}
         aria-pressed={group.hidden}
         className={
-          'flex h-7 w-7 shrink-0 items-center justify-center rounded-md ' +
-          (group.hidden ? 'bg-amber-500/20 text-amber-300' : 'bg-primary/10 text-muted-foreground hover:bg-primary/20')
+          `flex h-7 w-7 shrink-0 items-center justify-center rounded-md ${ 
+          group.hidden ? 'bg-amber-500/20 text-amber-300' : 'bg-primary/10 text-muted-foreground hover:bg-primary/20'}`
         }
         onClick={onToggleHidden}
         title={group.hidden ? 'Show this folder on the map' : 'Hide this folder on the map'}

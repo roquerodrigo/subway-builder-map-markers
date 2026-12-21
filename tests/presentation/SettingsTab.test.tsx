@@ -11,7 +11,10 @@ import { SettingsTab } from '@/presentation/view/SettingsTab'
 
 function createSettingsDouble(initial: Partial<MarkerSettings> = {}) {
   const listeners = new Set<() => void>()
-  let settings: MarkerSettings = { ...DEFAULT_SETTINGS, ...initial }
+  let settings: MarkerSettings = {
+...DEFAULT_SETTINGS,
+...initial
+}
 
   return {
     get: () => settings,
@@ -21,15 +24,22 @@ function createSettingsDouble(initial: Partial<MarkerSettings> = {}) {
       return () => listeners.delete(listener)
     },
     update: vi.fn((patch: Partial<MarkerSettings>) => {
-      settings = { ...settings, ...patch }
-      listeners.forEach((listener) => listener())
+      settings = {
+...settings,
+...patch
+}
+      listeners.forEach((listener) =>{  listener(); })
     }),
   }
 }
 
 function renderTab(initial: Partial<MarkerSettings> = {}) {
   const settings = createSettingsDouble(initial)
-  const transfer = { boardSize: vi.fn(() => 0), exportBoard: vi.fn(), importBoard: vi.fn() } as unknown as BoardTransfer
+  const transfer = {
+boardSize: vi.fn(() => 0),
+exportBoard: vi.fn(),
+importBoard: vi.fn()
+} as unknown as BoardTransfer
   render(<SettingsTab settings={settings as unknown as SettingsStore} transfer={transfer} />)
 
   return settings

@@ -22,7 +22,11 @@ function labels(store: MarkerStore): string[] {
 
 // A drag that started and ended outside every folder.
 function loose(markerId: string): MarkerDrop {
-  return { from: null, markerId, to: null }
+  return {
+from: null,
+markerId,
+to: null
+}
 }
 
 // The labels of a folder's line, in the order it runs through them.
@@ -42,7 +46,10 @@ function withMarkers(...names: string[]): { ids: Record<string, string>, store: 
     ids[name] = marker.id
   }
 
-  return { ids, store }
+  return {
+ids,
+store
+}
 }
 
 beforeEach(() => {
@@ -59,13 +66,19 @@ describe('MarkerStore ordering the ungrouped list', () => {
   // folder claims, in board order, so a drop there reorders the board.
   it('moves a marker in front of another', () => {
     const { ids, store } = withMarkers('a', 'b', 'c')
-    store.moveMarker(loose(ids.c), { id: ids.a, side: 'before' })
+    store.moveMarker(loose(ids.c), {
+id: ids.a,
+side: 'before'
+})
     expect(labels(store)).toEqual(['c', 'a', 'b'])
   })
 
   it('moves a marker behind another', () => {
     const { ids, store } = withMarkers('a', 'b', 'c')
-    store.moveMarker(loose(ids.a), { id: ids.c, side: 'after' })
+    store.moveMarker(loose(ids.a), {
+id: ids.c,
+side: 'after'
+})
     expect(labels(store)).toEqual(['b', 'c', 'a'])
   })
 
@@ -73,7 +86,10 @@ describe('MarkerStore ordering the ungrouped list', () => {
     const { ids, store } = withMarkers('a', 'b')
     const listener = vi.fn()
     store.subscribe(listener)
-    store.moveMarker(loose(ids.b), { id: ids.a, side: 'before' })
+    store.moveMarker(loose(ids.b), {
+id: ids.a,
+side: 'before'
+})
     expect(listener).toHaveBeenCalled()
   })
 
@@ -83,14 +99,23 @@ describe('MarkerStore ordering the ungrouped list', () => {
     const { ids, store } = withMarkers('a', 'b')
     const listener = vi.fn()
     store.subscribe(listener)
-    store.moveMarker(loose(ids.a), { id: ids.a, side: 'before' })
+    store.moveMarker(loose(ids.a), {
+id: ids.a,
+side: 'before'
+})
     expect(listener).not.toHaveBeenCalled()
   })
 
   it('ignores a drop involving a marker that is gone', () => {
     const { ids, store } = withMarkers('a', 'b')
-    store.moveMarker(loose('ghost'), { id: ids.a, side: 'before' })
-    store.moveMarker(loose(ids.a), { id: 'ghost', side: 'after' })
+    store.moveMarker(loose('ghost'), {
+id: ids.a,
+side: 'before'
+})
+    store.moveMarker(loose(ids.a), {
+id: 'ghost',
+side: 'after'
+})
     expect(labels(store)).toEqual(['a', 'b'])
   })
 
@@ -109,7 +134,14 @@ describe('MarkerStore ordering a folder s line', () => {
       store.addToGroup(ids[name], line.id)
     }
 
-    store.moveMarker({ from: line.id, markerId: ids.c, to: line.id }, { id: ids.a, side: 'before' })
+    store.moveMarker({
+from: line.id,
+markerId: ids.c,
+to: line.id
+}, {
+id: ids.a,
+side: 'before'
+})
 
     expect(sequence(store, line.id)).toEqual(['c', 'a', 'b'])
     expect(labels(store)).toEqual(['a', 'b', 'c'])
@@ -121,7 +153,14 @@ describe('MarkerStore ordering a folder s line', () => {
     store.addToGroup(ids.a, line.id)
     store.addToGroup(ids.b, line.id)
 
-    store.moveMarker({ from: line.id, markerId: ids.a, to: line.id }, { id: ids.b, side: 'after' })
+    store.moveMarker({
+from: line.id,
+markerId: ids.a,
+to: line.id
+}, {
+id: ids.b,
+side: 'after'
+})
 
     expect(sequence(store, line.id)).toEqual(['b', 'a'])
   })
@@ -134,7 +173,14 @@ describe('MarkerStore ordering a folder s line', () => {
     const listener = vi.fn()
     store.subscribe(listener)
 
-    store.moveMarker({ from: line.id, markerId: ids.b, to: line.id }, { id: ids.a, side: 'after' })
+    store.moveMarker({
+from: line.id,
+markerId: ids.b,
+to: line.id
+}, {
+id: ids.a,
+side: 'after'
+})
 
     expect(listener).not.toHaveBeenCalled()
   })
@@ -151,7 +197,14 @@ describe('MarkerStore moving a marker between folders', () => {
     store.addToGroup(ids.a, one.id)
     store.addToGroup(ids.b, two.id)
 
-    store.moveMarker({ from: one.id, markerId: ids.a, to: two.id }, { id: ids.b, side: 'before' })
+    store.moveMarker({
+from: one.id,
+markerId: ids.a,
+to: two.id
+}, {
+id: ids.b,
+side: 'before'
+})
 
     expect(sequence(store, one.id)).toEqual([])
     expect(sequence(store, two.id)).toEqual(['a', 'b'])
@@ -162,7 +215,11 @@ describe('MarkerStore moving a marker between folders', () => {
     const line = store.addGroup('Line 1')
     store.addToGroup(ids.b, line.id)
 
-    store.moveMarker({ from: null, markerId: ids.a, to: line.id })
+    store.moveMarker({
+from: null,
+markerId: ids.a,
+to: line.id
+})
 
     expect(sequence(store, line.id)).toEqual(['b', 'a'])
   })
@@ -172,7 +229,11 @@ describe('MarkerStore moving a marker between folders', () => {
     const line = store.addGroup('Line 1')
     store.addToGroup(ids.a, line.id)
 
-    store.moveMarker({ from: line.id, markerId: ids.a, to: null })
+    store.moveMarker({
+from: line.id,
+markerId: ids.a,
+to: null
+})
 
     expect(sequence(store, line.id)).toEqual([])
   })
@@ -186,7 +247,11 @@ describe('MarkerStore moving a marker between folders', () => {
     store.addToGroup(ids.a, one.id)
     store.addToGroup(ids.a, two.id)
 
-    store.moveMarker({ from: one.id, markerId: ids.a, to: null })
+    store.moveMarker({
+from: one.id,
+markerId: ids.a,
+to: null
+})
 
     expect(sequence(store, one.id)).toEqual([])
     expect(sequence(store, two.id)).toEqual(['a'])
@@ -196,14 +261,22 @@ describe('MarkerStore moving a marker between folders', () => {
   it('ignores a folder it does not know', () => {
     const { ids, store } = withMarkers('a')
     const line = store.addGroup('Line 1')
-    store.moveMarker({ from: null, markerId: ids.a, to: 'ghost-folder' })
+    store.moveMarker({
+from: null,
+markerId: ids.a,
+to: 'ghost-folder'
+})
     expect(sequence(store, line.id)).toEqual([])
   })
 
   it('ignores a marker that is gone', () => {
     const { store } = withMarkers('a')
     const line = store.addGroup('Line 1')
-    store.moveMarker({ from: null, markerId: 'ghost', to: line.id })
+    store.moveMarker({
+from: null,
+markerId: 'ghost',
+to: line.id
+})
     expect(sequence(store, line.id)).toEqual([])
   })
 
@@ -214,7 +287,11 @@ describe('MarkerStore moving a marker between folders', () => {
     const listener = vi.fn()
     store.subscribe(listener)
 
-    store.moveMarker({ from: line.id, markerId: ids.a, to: line.id })
+    store.moveMarker({
+from: line.id,
+markerId: ids.a,
+to: line.id
+})
 
     expect(listener).not.toHaveBeenCalled()
   })

@@ -32,7 +32,10 @@ function renderCard(overrides: { selected?: boolean } = {}) {
     />,
   )
 
-  return { ...handlers, card: container.firstElementChild as HTMLElement }
+  return {
+...handlers,
+card: container.firstElementChild as HTMLElement
+}
 }
 
 // jsdom implements no layout, so Element.prototype.scrollIntoView does not exist.
@@ -228,8 +231,20 @@ describe('MarkerCard settings toggle', () => {
 
 describe('MarkerCard folders', () => {
   const groups = [
-    { color: null, hidden: false, id: 'g1', markerIds: [], name: 'Line 1' },
-    { color: null, hidden: false, id: 'g2', markerIds: [], name: 'Line 2' },
+    {
+color: null,
+hidden: false,
+id: 'g1',
+markerIds: [],
+name: 'Line 1'
+},
+    {
+color: null,
+hidden: false,
+id: 'g2',
+markerIds: [],
+name: 'Line 2'
+},
   ]
 
   function renderWithFolders(memberships: typeof groups = []) {
@@ -254,7 +269,11 @@ describe('MarkerCard folders', () => {
 
     openSettings()
 
-    return { onAddToGroup, onOpenGroup, onRemoveFromGroup }
+    return {
+onAddToGroup,
+onOpenGroup,
+onRemoveFromGroup
+}
   }
 
   it('offers no folder controls when there are no folders', () => {

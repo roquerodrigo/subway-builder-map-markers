@@ -35,7 +35,10 @@ export function snapToSpacing(candidate: Coordinate, neighbors: Coordinate[], ta
       x: (neighbor[0] - originLng) * metersPerLng,
       y: (neighbor[1] - originLat) * METERS_PER_DEGREE_LAT,
     }))
-    .map((point) => ({ delta: Math.abs(Math.hypot(point.x, point.y) - targetMeters), point }))
+    .map((point) => ({
+delta: Math.abs(Math.hypot(point.x, point.y) - targetMeters),
+point
+}))
     .filter((entry) => entry.delta <= tolerance)
     .sort((a, b) => a.delta - b.delta)
 
@@ -73,8 +76,14 @@ function latticeVertex(a: LocalPoint, b: LocalPoint, target: number): LocalPoint
   const midY = (a.y + b.y) / 2
   const perpX = -dy / separation
   const perpY = dx / separation
-  const option1: LocalPoint = { x: midX + perpX * height, y: midY + perpY * height }
-  const option2: LocalPoint = { x: midX - perpX * height, y: midY - perpY * height }
+  const option1: LocalPoint = {
+x: midX + perpX * height,
+y: midY + perpY * height
+}
+  const option2: LocalPoint = {
+x: midX - perpX * height,
+y: midY - perpY * height
+}
 
   return Math.hypot(option1.x, option1.y) <= Math.hypot(option2.x, option2.y) ? option1 : option2
 }
@@ -85,5 +94,8 @@ function latticeVertex(a: LocalPoint, b: LocalPoint, target: number): LocalPoint
 function radialSnap(neighbor: LocalPoint, target: number): LocalPoint {
   const scale = 1 - target / Math.hypot(neighbor.x, neighbor.y)
 
-  return { x: neighbor.x * scale, y: neighbor.y * scale }
+  return {
+x: neighbor.x * scale,
+y: neighbor.y * scale
+}
 }

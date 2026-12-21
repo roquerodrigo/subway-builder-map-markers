@@ -6,7 +6,13 @@ import type { Marker } from '@/domain/marker/Marker'
 import { groupsHolding, partitionByGroup } from '@/domain/group/GroupPartition'
 
 function group(id: string, markerIds: string[] = []): MarkerGroup {
-  return { color: null, hidden: false, id, markerIds, name: id }
+  return {
+color: null,
+hidden: false,
+id,
+markerIds,
+name: id
+}
 }
 
 function idsOf(markers: Marker[]): string[] {
@@ -14,7 +20,13 @@ function idsOf(markers: Marker[]): string[] {
 }
 
 function marker(id: string): Marker {
-  return { color: '#fff', icon: 'station', id, label: id, position: [0, 0] }
+  return {
+color: '#fff',
+icon: 'station',
+id,
+label: id,
+position: [0, 0]
+}
 }
 
 describe('partitionByGroup', () => {

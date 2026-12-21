@@ -27,7 +27,10 @@ export function withLegacyGroupIds(markers: Marker[], groups: MarkerGroup[]): Ma
       return marker
     }
 
-    return { ...marker, groupId }
+    return {
+...marker,
+groupId
+}
   })
 }
 
@@ -46,6 +49,9 @@ export function withSequencesFromLegacy(groups: MarkerGroup[], markers: Marker[]
     }
     const named = markers.filter((marker) => marker.groupId === group.id).map((marker) => marker.id)
 
-    return named.length > 0 ? { ...group, markerIds: named } : group
+    return named.length > 0 ? {
+...group,
+markerIds: named
+} : group
   })
 }

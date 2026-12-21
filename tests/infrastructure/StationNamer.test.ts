@@ -15,11 +15,21 @@ const SE: Coordinate = [-46.6334, -23.5505]
 const FAR: Coordinate = [-46.9, -23.9]
 
 function blueprint(id: string, name: string, coords: Coordinate): GameStation {
-  return { buildType: 'blueprint', coords, id, name }
+  return {
+buildType: 'blueprint',
+coords,
+id,
+name
+}
 }
 
 function constructed(id: string, name: string, coords: Coordinate): GameStation {
-  return { buildType: 'constructed', coords, id, name }
+  return {
+buildType: 'constructed',
+coords,
+id,
+name
+}
 }
 
 function createApi() {
@@ -35,7 +45,10 @@ function createApi() {
     },
   } as unknown as SubwayBuilderApi
 
-  return { api, handlers }
+  return {
+api,
+handlers
+}
 }
 
 function createStoreDouble(initial: GameStation[] = []) {
@@ -65,7 +78,13 @@ function install(store: null | ReturnType<typeof createStoreDouble>, markers: Ma
 }
 
 function marker(label: string, position: Coordinate): Marker {
-  return { color: '#ffffff', icon: 'station', id: `m-${label}`, label, position }
+  return {
+color: '#ffffff',
+icon: 'station',
+id: `m-${label}`,
+label,
+position
+}
 }
 
 function markersDouble(visible: Marker[]): MarkerStore {
@@ -73,7 +92,11 @@ function markersDouble(visible: Marker[]): MarkerStore {
 }
 
 function on(settings: Partial<MarkerSettings> = {}): MarkerSettings {
-  return { ...DEFAULT_SETTINGS, nameStationsFromMarkers: true, ...settings }
+  return {
+...DEFAULT_SETTINGS,
+nameStationsFromMarkers: true,
+...settings
+}
 }
 
 function settingsDouble(settings: MarkerSettings): SettingsStore {
@@ -98,7 +121,13 @@ describe('StationNamer', () => {
     const store = createStoreDouble()
     install(store, [marker('Sé', SE)], on())
 
-    store.build([{ buildType: 'blueprint', coords: SE, id: 'new', maxCars: 8, name: 'Auto' } as unknown as GameStation])
+    store.build([{
+buildType: 'blueprint',
+coords: SE,
+id: 'new',
+maxCars: 8,
+name: 'Auto'
+} as unknown as GameStation])
 
     const renamed = store.stationsOf().find((entry) => entry.id === 'new') as unknown as Record<string, unknown>
     expect(renamed.name).toBe('Sé')
@@ -177,7 +206,7 @@ describe('StationNamer', () => {
     )
     namer.install(createApi().api)
 
-    expect(() => store.build([blueprint('new', 'Rua Qualquer', SE)])).not.toThrow()
+    expect(() =>{  store.build([blueprint('new', 'Rua Qualquer', SE)]); }).not.toThrow()
     expect(store.nameOf('new')).toBe('Rua Qualquer')
     expect(warn).toHaveBeenCalled()
   })

@@ -15,7 +15,7 @@ function createControllerDouble(initiallyPlacing = false) {
   return {
     emit: (next: boolean) => {
       placing = next
-      listeners.forEach((listener) => listener(next))
+      listeners.forEach((listener) =>{  listener(next); })
     },
     isPlacing: () => placing,
     listenerCount: () => listeners.size,
@@ -28,7 +28,13 @@ function createControllerDouble(initiallyPlacing = false) {
 }
 
 function createMarker(id: string, label: string): Marker {
-  return { color: '#ef4444', icon: 'station', id, label, position: [-46.63, -23.55] }
+  return {
+color: '#ef4444',
+icon: 'station',
+id,
+label,
+position: [-46.63, -23.55]
+}
 }
 
 function createStoreDouble(initial: Marker[] = []) {
@@ -36,7 +42,7 @@ function createStoreDouble(initial: Marker[] = []) {
   let markers = initial
   let groups: MarkerGroup[] = []
   let selectedId: null | string = null
-  const notify = (): void => listeners.forEach((listener) => listener())
+  const notify = (): void =>{  listeners.forEach((listener) =>{  listener(); }); }
 
   return {
     all: () => markers,
@@ -74,14 +80,14 @@ describe('useMarkers', () => {
   it('re-renders with the new markers when the store notifies', () => {
     const store = createStoreDouble([createMarker('a', 'Central')])
     const { result } = renderHook(() => useMarkers(store as unknown as MarkerStore))
-    act(() => store.setMarkers([createMarker('a', 'Central'), createMarker('b', 'Sé')]))
+    act(() =>{  store.setMarkers([createMarker('a', 'Central'), createMarker('b', 'Sé')]); })
     expect(result.current.markers.map((marker) => marker.label)).toEqual(['Central', 'Sé'])
   })
 
   it('picks up a selection made on the map', () => {
     const store = createStoreDouble([createMarker('a', 'Central')])
     const { result } = renderHook(() => useMarkers(store as unknown as MarkerStore))
-    act(() => store.setSelected('a'))
+    act(() =>{  store.setSelected('a'); })
     expect(result.current.selectedId).toBe('a')
   })
 
@@ -89,7 +95,13 @@ describe('useMarkers', () => {
     const store = createStoreDouble([createMarker('a', 'Central')])
     const { result } = renderHook(() => useMarkers(store as unknown as MarkerStore))
     expect(result.current.groups).toEqual([])
-    act(() => store.setGroups([{ color: null, hidden: false, id: 'g1', markerIds: [], name: 'Line 1' }]))
+    act(() =>{  store.setGroups([{
+color: null,
+hidden: false,
+id: 'g1',
+markerIds: [],
+name: 'Line 1'
+}]); })
     expect(result.current.groups.map((group) => group.name)).toEqual(['Line 1'])
   })
 
@@ -125,7 +137,7 @@ describe('usePlacement', () => {
   it('follows the controller when the map finishes a placement', () => {
     const controller = createControllerDouble(true)
     const { result } = renderHook(() => usePlacement(controller as unknown as MapMarkersController))
-    act(() => controller.emit(false))
+    act(() =>{  controller.emit(false); })
     expect(result.current).toBe(false)
   })
 
@@ -154,7 +166,7 @@ describe('usePlacement', () => {
     const controller = createControllerDouble()
     const { unmount } = renderHook(() => usePlacement(controller as unknown as MapMarkersController))
     unmount()
-    expect(() => controller.emit(true)).not.toThrow()
+    expect(() =>{  controller.emit(true); }).not.toThrow()
   })
 })
 
@@ -163,7 +175,7 @@ describe('useMarkers snapshot identity', () => {
     const store = createStoreDouble([createMarker('a', 'Central')])
     const { result } = renderHook(() => useMarkers(store as unknown as MarkerStore))
     const first = result.current
-    act(() => store.setSelected('a'))
+    act(() =>{  store.setSelected('a'); })
     expect(result.current).not.toBe(first)
   })
 })

@@ -76,9 +76,15 @@ describe('MapMarkersController', () => {
     currentMap = map
     api = { utils: { getMap: (): unknown => currentMap } }
     store = new MarkerStore(new MarkerRepository(createModStorage()), new GameSession(api, null))
-    settings = new SettingsStore(createSettingsRepository({ ...DEFAULT_SETTINGS, ...options.settings }))
+    settings = new SettingsStore(createSettingsRepository({
+...DEFAULT_SETTINGS,
+...options.settings
+}))
     prepareNamer = vi.fn()
-    const namer = { nameFor: options.namer ?? ((): null => null), prepare: prepareNamer } as unknown as RoadNamer
+    const namer = {
+nameFor: options.namer ?? ((): null => null),
+prepare: prepareNamer
+} as unknown as RoadNamer
     controller = new MapMarkersController(api, store, settings, namer)
   }
 
@@ -166,7 +172,10 @@ describe('MapMarkersController', () => {
     it('adds a marker where the map was clicked and selects it', () => {
       controller.start()
       controller.togglePlacement()
-      map.emit('click', { lngLat: { lat: 6, lng: 5 } })
+      map.emit('click', { lngLat: {
+lat: 6,
+lng: 5
+} })
       expect(store.all()).toHaveLength(1)
       expect(store.all()[0].position).toEqual([5, 6])
       expect(store.selected()).toBe(store.all()[0].id)
@@ -175,7 +184,10 @@ describe('MapMarkersController', () => {
     it('disarms itself once the marker is placed', () => {
       controller.start()
       controller.togglePlacement()
-      map.emit('click', { lngLat: { lat: 6, lng: 5 } })
+      map.emit('click', { lngLat: {
+lat: 6,
+lng: 5
+} })
       expect(controller.isPlacing()).toBe(false)
       expect(map.canvasContainer.style.cursor).toBe('')
     })
@@ -183,8 +195,14 @@ describe('MapMarkersController', () => {
     it('places only one marker per arming', () => {
       controller.start()
       controller.togglePlacement()
-      map.emit('click', { lngLat: { lat: 6, lng: 5 } })
-      map.emit('click', { lngLat: { lat: 8, lng: 7 } })
+      map.emit('click', { lngLat: {
+lat: 6,
+lng: 5
+} })
+      map.emit('click', { lngLat: {
+lat: 8,
+lng: 7
+} })
       expect(store.all()).toHaveLength(1)
     })
 
@@ -220,7 +238,7 @@ describe('MapMarkersController', () => {
     it('tolerates a map that cannot hand out its canvas', () => {
       controller.start()
       map.breakCanvasContainer = true
-      expect(() => controller.togglePlacement()).not.toThrow()
+      expect(() =>{  controller.togglePlacement(); }).not.toThrow()
       expect(controller.isPlacing()).toBe(true)
     })
 
@@ -249,7 +267,10 @@ describe('MapMarkersController', () => {
       const marker = store.add([1, 2])
       store.select(null)
       controller.focus(marker.id)
-      expect(map.easeTo).toHaveBeenCalledWith({ center: [1, 2], duration: 400 })
+      expect(map.easeTo).toHaveBeenCalledWith({
+center: [1, 2],
+duration: 400
+})
       expect(store.selected()).toBe(marker.id)
     })
 
@@ -325,7 +346,10 @@ describe('MapMarkersController', () => {
     })
 
     afterEach(() => {
-      window.dispatchEvent(new PointerEvent('pointerup', { bubbles: true, pointerId: 1 }))
+      window.dispatchEvent(new PointerEvent('pointerup', {
+bubbles: true,
+pointerId: 1
+}))
       vi.unstubAllGlobals()
     })
 
@@ -354,7 +378,10 @@ describe('MapMarkersController', () => {
         clientY: 100,
         pointerId: 1,
       }))
-      window.dispatchEvent(new PointerEvent('pointerup', { bubbles: true, pointerId: 1 }))
+      window.dispatchEvent(new PointerEvent('pointerup', {
+bubbles: true,
+pointerId: 1
+}))
       expect(store.selected()).toBe(store.all()[0].id)
     })
 
@@ -414,7 +441,10 @@ describe('MapMarkersController', () => {
         clientY: MAP_RECT_TOP,
         pointerId: 1,
       }))
-      window.dispatchEvent(new PointerEvent('pointerup', { bubbles: true, pointerId: 1 }))
+      window.dispatchEvent(new PointerEvent('pointerup', {
+bubbles: true,
+pointerId: 1
+}))
       const marker = store.all().find((candidate) => candidate.id === dragged.id)
       if (!marker) {
         throw new Error('the dragged marker vanished')
@@ -426,20 +456,29 @@ describe('MapMarkersController', () => {
     // Measured to a few metres: the snap works on a local planar projection, so it
     // lands within ~0.1% of what a spherical measure reads back.
     it('pulls the marker onto the ideal distance from its neighbor', () => {
-      build({ scale: SCALE, settings: { snapToSpacing: true } })
+      build({
+scale: SCALE,
+settings: { snapToSpacing: true }
+})
       const position = dragOntoTheRing()
       expect(haversineMeters(NEIGHBOR, position)).toBeCloseTo(IDEAL_SPACING_METERS, -1)
     })
 
     it('leaves the marker exactly where it was dropped when snapping is off', () => {
-      build({ scale: SCALE, settings: { snapToSpacing: false } })
+      build({
+scale: SCALE,
+settings: { snapToSpacing: false }
+})
       const position = dragOntoTheRing()
       expect(position).toEqual([DRAGGED_LNG, 0])
       expect(haversineMeters(NEIGHBOR, position)).not.toBeCloseTo(IDEAL_SPACING_METERS, -1)
     })
 
     it('selects the marker it just dropped', () => {
-      build({ scale: SCALE, settings: { snapToSpacing: true } })
+      build({
+scale: SCALE,
+settings: { snapToSpacing: true }
+})
       dragOntoTheRing()
       expect(store.selected()).toBe(store.all()[1].id)
     })
@@ -529,7 +568,10 @@ describe('MapMarkersController', () => {
       controller.start()
       controller.togglePlacement()
       expect(settings.get().showMarkers).toBe(true)
-      map.emit('click', { lngLat: { lat: 6, lng: 5 } })
+      map.emit('click', { lngLat: {
+lat: 6,
+lng: 5
+} })
       expect(badgeRootsOf(map)).toHaveLength(1)
     })
 
@@ -554,7 +596,10 @@ describe('MapMarkersController', () => {
       build({ namer: () => 'Av Paulista' })
       controller.start()
       controller.togglePlacement()
-      map.emit('click', { lngLat: { lat: 0, lng: 0 } })
+      map.emit('click', { lngLat: {
+lat: 0,
+lng: 0
+} })
       expect(store.all()[0].label).toBe('Av Paulista')
     })
 
@@ -569,7 +614,10 @@ describe('MapMarkersController', () => {
       build({ namer: () => null })
       controller.start()
       controller.togglePlacement()
-      map.emit('click', { lngLat: { lat: 0, lng: 0 } })
+      map.emit('click', { lngLat: {
+lat: 0,
+lng: 0
+} })
       expect(store.all()[0].label).toBe('Marker 1')
     })
 
@@ -578,7 +626,10 @@ describe('MapMarkersController', () => {
       store.recolorGroup(group.id, '#22c55e')
       controller.start()
       controller.togglePlacement()
-      map.emit('click', { lngLat: { lat: 0, lng: 0.5 } })
+      map.emit('click', { lngLat: {
+lat: 0,
+lng: 0.5
+} })
       expect(store.all()[2].color).toBe('#22c55e')
     })
 
@@ -590,7 +641,10 @@ describe('MapMarkersController', () => {
       controller.setOpenFolder(group.id)
       controller.start()
       controller.togglePlacement()
-      map.emit('click', { lngLat: { lat: 5, lng: 5 } })
+      map.emit('click', { lngLat: {
+lat: 5,
+lng: 5
+} })
       const placed = store.all()[2]
       expect(store.groups()[0].markerIds).toContain(placed.id)
       expect(placed.color).toBe('#22c55e')
@@ -602,7 +656,10 @@ describe('MapMarkersController', () => {
       controller.setOpenFolder(null)
       controller.start()
       controller.togglePlacement()
-      map.emit('click', { lngLat: { lat: 5, lng: 5 } })
+      map.emit('click', { lngLat: {
+lat: 5,
+lng: 5
+} })
       expect(store.groups()[0].markerIds).toHaveLength(2)
     })
   })
@@ -612,7 +669,10 @@ describe('MapMarkersController', () => {
       const group = fillFolder('Line 1', [[0, 0], [1, 0]])
       controller.start()
       controller.togglePlacement()
-      map.emit('click', { lngLat: { lat: 0, lng: 0.5 } })
+      map.emit('click', { lngLat: {
+lat: 0,
+lng: 0.5
+} })
       const placed = store.all()[2]
       expect(store.groups()[0].markerIds).toContain(placed.id)
       // Between the two stops it was dropped between, not tacked onto the end.
@@ -624,7 +684,10 @@ describe('MapMarkersController', () => {
       fillFolder('Line 1', [[0, 0], [1, 0]])
       controller.start()
       controller.togglePlacement()
-      map.emit('click', { lngLat: { lat: 5, lng: 0.5 } })
+      map.emit('click', { lngLat: {
+lat: 5,
+lng: 0.5
+} })
       expect(store.groups()[0].markerIds).toHaveLength(2)
     })
 
@@ -633,7 +696,10 @@ describe('MapMarkersController', () => {
       fillFolder('Line 1', [[0, 0], [1, 0]])
       controller.start()
       controller.togglePlacement()
-      map.emit('click', { lngLat: { lat: 0, lng: 0.5 } })
+      map.emit('click', { lngLat: {
+lat: 0,
+lng: 0.5
+} })
       expect(store.groups()[0].markerIds).toHaveLength(2)
     })
 
@@ -643,7 +709,10 @@ describe('MapMarkersController', () => {
       store.setGroupHidden(group.id, true)
       controller.start()
       controller.togglePlacement()
-      map.emit('click', { lngLat: { lat: 0, lng: 0.5 } })
+      map.emit('click', { lngLat: {
+lat: 0,
+lng: 0.5
+} })
       expect(store.groups()[0].markerIds).toHaveLength(2)
     })
   })
@@ -716,7 +785,7 @@ describe('MapMarkersController', () => {
       // The line starts and ends at the ends of the first and last platforms, so it
       // runs past the markers rather than stopping on them.
       expect(drawn[0][0]).toBeLessThan(1)
-      expect(drawn[drawn.length - 1][0]).toBeGreaterThan(5)
+      expect(drawn.at(-1)[0]).toBeGreaterThan(5)
       // Curved, so it carries far more points than the three markers it runs through.
       expect(drawn.length).toBeGreaterThan(3)
     })
@@ -733,8 +802,8 @@ describe('MapMarkersController', () => {
       controller.start()
       store.update(store.all()[1].id, { position: [9, 9] })
       const drawn = routeFeatures()[0].geometry.coordinates
-      expect(drawn[drawn.length - 1][0]).toBeGreaterThan(8.9)
-      expect(drawn[drawn.length - 1][1]).toBeGreaterThan(8.9)
+      expect(drawn.at(-1)[0]).toBeGreaterThan(8.9)
+      expect(drawn.at(-1)[1]).toBeGreaterThan(8.9)
       expect(routeFeatures()[0].properties.groupId).toBe(group.id)
     })
 

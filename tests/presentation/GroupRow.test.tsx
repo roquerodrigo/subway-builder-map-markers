@@ -7,7 +7,14 @@ import { h } from '@/infrastructure/ui/react'
 import { GroupRow } from '@/presentation/components/GroupRow'
 
 function group(overrides: Partial<MarkerGroup> = {}): MarkerGroup {
-  return { color: '#0a4d9c', hidden: false, id: 'g1', markerIds: ['m1', 'm2'], name: 'Line 1', ...overrides }
+  return {
+color: '#0a4d9c',
+hidden: false,
+id: 'g1',
+markerIds: ['m1', 'm2'],
+name: 'Line 1',
+...overrides
+}
 }
 
 function renderRow(overrides: { count?: number, group?: MarkerGroup } = {}) {

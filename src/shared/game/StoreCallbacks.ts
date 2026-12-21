@@ -14,7 +14,7 @@ import type { Coordinate } from '@/shared/game/Coordinate'
 export interface GameStateSnapshot {
   cityCode?: string
   currentSaveInfo?: null | { id?: string, name?: string }
-  setStations?(stations: GameStation[]): void
+  setStations?: (stations: GameStation[]) => unknown
   stations?: GameStation[]
 }
 

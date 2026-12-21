@@ -8,7 +8,7 @@ import { React } from '@/infrastructure/ui/react'
 export function useSettings(store: SettingsStore): MarkerSettings {
   const [settings, setSettings] = React.useState<MarkerSettings>(() => store.get())
   React.useEffect(() => {
-    const update = (): void => setSettings(store.get())
+    const update = (): void =>{  setSettings(store.get()); }
     update()
 
     return store.subscribe(update)

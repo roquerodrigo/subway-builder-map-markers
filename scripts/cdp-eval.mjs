@@ -53,7 +53,11 @@ const send = (method, params) =>
   new Promise((res) => {
     const i = ++id;
     pending.set(i, res);
-    ws.send(JSON.stringify({ id: i, method, params }));
+    ws.send(JSON.stringify({
+id: i,
+method,
+params
+}));
   });
 ws.addEventListener("message", (ev) => {
   const m = JSON.parse(ev.data);
@@ -62,12 +66,12 @@ ws.addEventListener("message", (ev) => {
     pending.delete(m.id);
   }
 });
-await new Promise((res) => ws.addEventListener("open", res));
+await new Promise((res) =>{  ws.addEventListener("open", res); });
 await send("Runtime.enable");
 const r = await send("Runtime.evaluate", {
+  awaitPromise: true,
   expression,
   returnByValue: true,
-  awaitPromise: true,
 });
 const value = r.result?.result?.value;
 console.log(value === undefined ? JSON.stringify(r.result, null, 2) : value);

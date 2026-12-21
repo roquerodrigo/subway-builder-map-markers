@@ -72,13 +72,13 @@ export class MarkerStore {
   private freshGame = false
   private groupList: MarkerGroup[] = []
   private inheritsCityCache = true
-  private listeners = new Set<Listener>()
+  private readonly listeners = new Set<Listener>()
   private loadToken = 0
   private markers: Marker[] = []
   private pendingWrite: null | PendingWrite = null
   private persistTimer: null | ReturnType<typeof setTimeout> = null
   // Colors a folder has just given up, held until the next reconciliation reads them.
-  private retiredColors = new Set<string>()
+  private readonly retiredColors = new Set<string>()
   private saveId: null | string = null
   private selectedId: null | string = null
   private sessionId: null | string = null
@@ -124,7 +124,10 @@ export class MarkerStore {
       const line = this.positionsOf(group.markerIds)
       const at = insertionIndexFor(line, added.position)
 
-      return { ...group, markerIds: [...group.markerIds.slice(0, at), markerId, ...group.markerIds.slice(at)] }
+      return {
+...group,
+markerIds: [...group.markerIds.slice(0, at), markerId, ...group.markerIds.slice(at)]
+}
     })
   }
 
@@ -177,10 +180,16 @@ export class MarkerStore {
     }
     const next = this.groupList.map((group) => {
       if (group.id === drop.from && group.id !== drop.to) {
-        return { ...group, markerIds: group.markerIds.filter((id) => id !== drop.markerId) }
+        return {
+...group,
+markerIds: group.markerIds.filter((id) => id !== drop.markerId)
+}
       }
       if (group.id === drop.to) {
-        return { ...group, markerIds: placeIn(group.markerIds, drop.markerId, beside) }
+        return {
+...group,
+markerIds: placeIn(group.markerIds, drop.markerId, beside)
+}
       }
 
       return group
@@ -200,7 +209,10 @@ export class MarkerStore {
     if (previous != null && previous !== color) {
       this.retiredColors.add(previous)
     }
-    this.updateGroup(id, (group) => (group.color === color ? group : { ...group, color }))
+    this.updateGroup(id, (group) => (group.color === color ? group : {
+...group,
+color
+}))
   }
 
   remove(id: string): void {
@@ -213,7 +225,10 @@ export class MarkerStore {
     // just skip it, but leaving the id there means a new marker reusing it would join
     // a line nobody put it on.
     this.groupList = this.groupList.map((group) => (
-      group.markerIds.includes(id) ? { ...group, markerIds: group.markerIds.filter((held) => held !== id) } : group
+      group.markerIds.includes(id) ? {
+...group,
+markerIds: group.markerIds.filter((held) => held !== id)
+} : group
     ))
     if (this.selectedId === id) {
       this.selectedId = null
@@ -226,7 +241,10 @@ export class MarkerStore {
   removeFromGroup(markerId: string, groupId: string): void {
     this.updateGroup(groupId, (group) => (
       group.markerIds.includes(markerId) ?
-          { ...group, markerIds: group.markerIds.filter((id) => id !== markerId) } :
+          {
+...group,
+markerIds: group.markerIds.filter((id) => id !== markerId)
+} :
         group
     ))
   }
@@ -249,7 +267,10 @@ export class MarkerStore {
       }
       changed = true
 
-      return { ...group, name }
+      return {
+...group,
+name
+}
     })
     if (changed) {
       this.commit()
@@ -295,7 +316,10 @@ export class MarkerStore {
       }
       changed = true
 
-      return { ...group, hidden }
+      return {
+...group,
+hidden
+}
     })
     if (changed) {
       this.commit()
@@ -315,7 +339,10 @@ export class MarkerStore {
         return group
       }
 
-      return { ...group, markerIds: ordered.map((marker) => marker.id) }
+      return {
+...group,
+markerIds: ordered.map((marker) => marker.id)
+}
     })
   }
 
@@ -425,7 +452,10 @@ export class MarkerStore {
       }
       changed = true
 
-      return { ...marker, ...patch }
+      return {
+...marker,
+...patch
+}
     })
     if (changed) {
       this.commit()
@@ -504,27 +534,42 @@ export class MarkerStore {
     if (saveId) {
       const own = await this.repository.loadForSave(saveId)
       if (own.length > 0) {
-        return migrated({ groups: await this.repository.loadGroupsForSave(saveId), markers: own })
+        return migrated({
+groups: await this.repository.loadGroupsForSave(saveId),
+markers: own
+})
       }
     }
     if (sessionId) {
       const playthrough = await this.repository.loadForSession(sessionId)
       if (playthrough.length > 0) {
-        return migrated({ groups: await this.repository.loadGroupsForSession(sessionId), markers: playthrough })
+        return migrated({
+groups: await this.repository.loadGroupsForSession(sessionId),
+markers: playthrough
+})
       }
     }
     if (city && this.inheritsCityCache) {
       const recent = await this.repository.loadRecent(city)
       const groups = await this.repository.loadGroupsRecent(city)
       if (recent.length > 0) {
-        return migrated({ groups, markers: recent })
+        return migrated({
+groups,
+markers: recent
+})
       }
       const recovered = await this.repository.loadLatestForCity(city)
 
-      return migrated(recovered ?? { groups, markers: [] })
+      return migrated(recovered ?? {
+groups,
+markers: []
+})
     }
 
-    return { groups: [], markers: [] }
+    return {
+groups: [],
+markers: []
+}
   }
 
   private notify(): void {
@@ -598,7 +643,11 @@ export class MarkerStore {
       }
       changed = true
 
-      return { ...marker, color, icon }
+      return {
+...marker,
+color,
+icon
+}
     })
     if (changed) {
       this.markers = next
@@ -626,7 +675,10 @@ export class MarkerStore {
 // A board read off disk, with any folder written before folders held sequences given
 // the markers that named it.
 function migrated(board: { groups: MarkerGroup[], markers: Marker[] }): { groups: MarkerGroup[], markers: Marker[] } {
-  return { groups: withSequencesFromLegacy(board.groups, board.markers), markers: board.markers }
+  return {
+groups: withSequencesFromLegacy(board.groups, board.markers),
+markers: board.markers
+}
 }
 
 // Where a dropped marker lands in a folder's sequence: next to the card it was dropped

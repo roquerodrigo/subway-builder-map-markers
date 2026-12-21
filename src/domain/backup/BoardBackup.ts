@@ -47,7 +47,10 @@ export function boardBackupOf(board: Board, city: null | string, exportedAt: Dat
     city,
     exportedAt: exportedAt.toISOString(),
     format: BOARD_BACKUP_FORMAT,
-    groups: board.groups.map((group) => ({ ...group, markerIds: [...group.markerIds] })),
+    groups: board.groups.map((group) => ({
+...group,
+markerIds: [...group.markerIds]
+})),
     markers: board.markers.map(withoutLegacyGroup),
     version: BOARD_BACKUP_VERSION,
   }
@@ -57,32 +60,62 @@ export function boardBackupOf(board: Board, city: null | string, exportedAt: Dat
 // and a board whose folders predate their own marker sequences.
 export function readBoardBackup(raw: unknown): BoardBackupReading {
   if (typeof raw !== 'object' || raw === null || Array.isArray(raw)) {
-    return { ok: false, reason: 'This file is not a Map Markers export.' }
+    return {
+ok: false,
+reason: 'This file is not a Map Markers export.'
+}
   }
   const candidate = raw as Partial<Record<keyof BoardBackup, unknown>>
   if (candidate.format !== undefined && candidate.format !== BOARD_BACKUP_FORMAT) {
-    return { ok: false, reason: 'This file is not a Map Markers export.' }
+    return {
+ok: false,
+reason: 'This file is not a Map Markers export.'
+}
   }
   if (typeof candidate.version === 'number' && candidate.version > BOARD_BACKUP_VERSION) {
-    return { ok: false, reason: 'This file was exported by a newer version of Map Markers.' }
+    return {
+ok: false,
+reason: 'This file was exported by a newer version of Map Markers.'
+}
   }
   if (!Array.isArray(candidate.markers)) {
-    return { ok: false, reason: 'This file is not a Map Markers export.' }
+    return {
+ok: false,
+reason: 'This file is not a Map Markers export.'
+}
   }
   const markers = candidate.markers.map(sanitizeMarker).filter((marker) => marker !== null)
   if (markers.length === 0) {
-    return { ok: false, reason: 'This file has no markers.' }
+    return {
+ok: false,
+reason: 'This file has no markers.'
+}
   }
   const sanitizedGroups = Array.isArray(candidate.groups) ?
       candidate.groups.map(sanitizeGroup).filter((group) => group !== null) :
       []
   const known = new Set(markers.map((marker) => marker.id))
   const groups = withSequencesFromLegacy(sanitizedGroups, markers)
-    .map((group) => ({ ...group, markerIds: [...new Set(group.markerIds)].filter((id) => known.has(id)) }))
+    .map((group) => ({
+...group,
+markerIds: [...new Set(group.markerIds)].filter((id) => known.has(id))
+}))
 
-  return { board: { groups, markers: markers.map(withoutLegacyGroup) }, ok: true }
+  return {
+board: {
+groups,
+markers: markers.map(withoutLegacyGroup)
+},
+ok: true
+}
 }
 
 function withoutLegacyGroup({ color, icon, id, label, position }: Marker): Marker {
-  return { color, icon, id, label, position: [position[0], position[1]] }
+  return {
+color,
+icon,
+id,
+label,
+position: [position[0], position[1]]
+}
 }

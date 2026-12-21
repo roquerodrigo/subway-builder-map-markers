@@ -91,12 +91,21 @@ describe('normalizeSettings', () => {
   })
 
   it('drops fields that are not settings', () => {
-    const stored = { radiusMeters: 700, staleField: 'from an older version' }
-    expect(normalizeSettings(stored)).toEqual({ ...DEFAULT_SETTINGS, radiusMeters: 700 })
+    const stored = {
+radiusMeters: 700,
+staleField: 'from an older version'
+}
+    expect(normalizeSettings(stored)).toEqual({
+...DEFAULT_SETTINGS,
+radiusMeters: 700
+})
   })
 
   it('heals a partial object without disturbing the fields it does have', () => {
-    expect(normalizeSettings({ radiusMeters: 800, showLabels: false })).toEqual({
+    expect(normalizeSettings({
+radiusMeters: 800,
+showLabels: false
+})).toEqual({
       ...DEFAULT_SETTINGS,
       radiusMeters: 800,
       showLabels: false,
@@ -137,14 +146,20 @@ describe('normalizeSettings', () => {
   it.each([Number.NaN, Number.POSITIVE_INFINITY, Number.NEGATIVE_INFINITY])(
     'falls back to the defaults for the non-finite number %p',
     (value) => {
-      expect(normalizeSettings({ idleOpacity: value, radiusMeters: value })).toEqual(DEFAULT_SETTINGS)
+      expect(normalizeSettings({
+idleOpacity: value,
+radiusMeters: value
+})).toEqual(DEFAULT_SETTINGS)
     },
   )
 
   it.each([['a string'], [null], [{}], [[]], [true]])(
     'falls back to the defaults for a number field holding %p',
     (value) => {
-      const stored = { idleOpacity: value, radiusMeters: value } as unknown as Settings
+      const stored = {
+idleOpacity: value,
+radiusMeters: value
+} as unknown as Settings
       expect(normalizeSettings(stored)).toEqual(DEFAULT_SETTINGS)
     },
   )
@@ -174,7 +189,10 @@ describe('normalizeSettings', () => {
   })
 
   it('normalizes an already normalized object to itself', () => {
-    const once = normalizeSettings({ idleOpacity: 5, radiusMeters: 5 })
+    const once = normalizeSettings({
+idleOpacity: 5,
+radiusMeters: 5
+})
     expect(normalizeSettings(once)).toEqual(once)
   })
 })
@@ -196,14 +214,20 @@ describe('settingsEqual', () => {
   it.each(Object.keys(DEFAULT_SETTINGS) as (keyof Settings)[])(
     'rejects settings that differ only in %s',
     (key) => {
-      const changed: Settings = { ...DEFAULT_SETTINGS, [key]: OTHER_SETTINGS[key] }
+      const changed: Settings = {
+...DEFAULT_SETTINGS,
+[key]: OTHER_SETTINGS[key]
+}
       expect(settingsEqual(DEFAULT_SETTINGS, changed)).toBe(false)
       expect(settingsEqual(changed, DEFAULT_SETTINGS)).toBe(false)
     },
   )
 
   it('reads a barely-different radius as different', () => {
-    const changed: Settings = { ...DEFAULT_SETTINGS, radiusMeters: DEFAULT_RADIUS_METERS + 1 }
+    const changed: Settings = {
+...DEFAULT_SETTINGS,
+radiusMeters: DEFAULT_RADIUS_METERS + 1
+}
     expect(settingsEqual(DEFAULT_SETTINGS, changed)).toBe(false)
   })
 })

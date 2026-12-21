@@ -20,7 +20,10 @@ describe('createModStorage with the game s storage available', () => {
           file.set(key as string, value)
         }
 
-        return Promise.resolve(file.has(key as string) ? { success: true, value: file.get(key as string) } : { success: true })
+        return Promise.resolve(file.has(key as string) ? {
+success: true,
+value: file.get(key as string)
+} : { success: true })
       },
     }
 
@@ -47,8 +50,14 @@ describe('createModStorage', () => {
 
   it('round-trips a structured value', async () => {
     const storage = createModStorage()
-    await storage.set('markers', [{ id: 'a', label: 'North' }])
-    expect(await storage.get('markers', [])).toEqual([{ id: 'a', label: 'North' }])
+    await storage.set('markers', [{
+id: 'a',
+label: 'North'
+}])
+    expect(await storage.get('markers', [])).toEqual([{
+id: 'a',
+label: 'North'
+}])
   })
 
   it('round-trips a falsy value rather than reading it as missing', async () => {

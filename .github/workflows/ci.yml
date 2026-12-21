@@ -21,8 +21,7 @@ jobs:
 
       - run: npm ci
 
-      - run: npm run typecheck
-
+      # Type checking, oxlint and the Prettier check.
       - run: npm run lint
 
       # Fails below the coverage thresholds in vitest.config.ts.

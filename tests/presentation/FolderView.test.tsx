@@ -8,11 +8,24 @@ import { h } from '@/infrastructure/ui/react'
 import { FolderView } from '@/presentation/components/FolderView'
 
 function group(overrides: Partial<MarkerGroup> = {}): MarkerGroup {
-  return { color: '#0a4d9c', hidden: false, id: 'g1', markerIds: [], name: 'Line 1', ...overrides }
+  return {
+color: '#0a4d9c',
+hidden: false,
+id: 'g1',
+markerIds: [],
+name: 'Line 1',
+...overrides
+}
 }
 
 function marker(id: string): Marker {
-  return { color: '#ef4444', icon: 'station', id, label: id, position: [-46.63, -23.55] }
+  return {
+color: '#ef4444',
+icon: 'station',
+id,
+label: id,
+position: [-46.63, -23.55]
+}
 }
 
 function renderSection(overrides: {
@@ -133,8 +146,14 @@ describe('FolderView', () => {
   // The card lists every line a marker is on, so an interchange can be put on another
   // one without leaving this folder.
   it('puts a marker on another folder through onAddToGroup', () => {
-    const other = group({ id: 'g2', name: 'Line 2' })
-    const handlers = renderSection({ groups: [group(), other], markers: [marker('m1')] })
+    const other = group({
+id: 'g2',
+name: 'Line 2'
+})
+    const handlers = renderSection({
+groups: [group(), other],
+markers: [marker('m1')]
+})
     fireEvent.click(screen.getAllByRole('button', { name: 'Show marker settings' })[0])
     fireEvent.change(screen.getByLabelText('Add to folder'), { target: { value: 'g2' } })
     expect(handlers.onAddToGroup).toHaveBeenCalledWith('m1', 'g2')

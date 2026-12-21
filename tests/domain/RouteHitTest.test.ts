@@ -6,7 +6,11 @@ import type { Coordinate } from '@/shared/game/Coordinate'
 import { routeUnderPoint } from '@/domain/route/RouteHitTest'
 
 function route(groupId: string, points: Coordinate[], color = '#ef4444'): MarkerRoute {
-  return { color, groupId, points }
+  return {
+color,
+groupId,
+points
+}
 }
 
 const WITHIN = 0.002 // degrees of latitude, ~220 m

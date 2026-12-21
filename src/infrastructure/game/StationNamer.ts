@@ -8,7 +8,7 @@ import { logger } from '@/shared/Logger'
 
 // setStations functions this mod has already wrapped, so a re-run (reloadMods) or a
 // re-wrap on a lifecycle hook never stacks a second wrapper on top of its own.
-const wrappedActions = new WeakSet<(stations: GameStation[]) => void>()
+const wrappedActions = new WeakSet<(stations: GameStation[]) => unknown>()
 
 // Names a station the player places after the marker whose influence area covers it —
 // the one place the mod writes to the game's own state, and only when the player opts in
@@ -38,8 +38,8 @@ export class StationNamer {
     this.wrapSetStations()
     // The store can hand back a fresh setStations across a city/game load; re-wrap
     // (idempotent — a wrapper this mod already installed is skipped).
-    this.on(api, 'onCityLoad', () => this.wrapSetStations())
-    this.on(api, 'onGameLoaded', () => this.wrapSetStations())
+    this.on(api, 'onCityLoad', () =>{  this.wrapSetStations(); })
+    this.on(api, 'onGameLoaded', () =>{  this.wrapSetStations(); })
   }
 
   private applyNames(stations: GameStation[]): GameStation[] {
@@ -61,7 +61,10 @@ export class StationNamer {
       if (isFreshBlueprint || leftBlueprint) {
         changed = true
 
-        return { ...station, name: label }
+        return {
+...station,
+name: label
+}
       }
 
       return station
@@ -89,7 +92,7 @@ export class StationNamer {
       return
     }
     const applyNames = (stations: GameStation[]): GameStation[] => this.applyNames(stations)
-    const wrapped = function (this: unknown, stations: GameStation[]): void {
+    const wrapped = function (this: unknown, stations: GameStation[]): unknown {
       let named = stations
       try {
         named = applyNames(stations)

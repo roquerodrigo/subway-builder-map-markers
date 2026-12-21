@@ -11,7 +11,16 @@ interface IndexedRoad {
 }
 
 function road(name: string, coordinates: number[][], type = 'road'): IndexedRoad {
-  return { feature: { geometry: { coordinates, type: 'LineString' }, properties: { name } }, type }
+  return {
+feature: {
+geometry: {
+coordinates,
+type: 'LineString'
+},
+properties: { name }
+},
+type
+}
 }
 
 // A stand-in for the game's road index (an RBush): everything it holds is returned,
@@ -51,7 +60,12 @@ describe('RoadNamer', () => {
   it('searches a box around the marker, widening as the naming asks', () => {
     const search = vi.fn(() => [])
     new RoadNamer(withRoads([], search)).nameFor([10, 20])
-    expect(search).toHaveBeenCalledWith({ maxX: 10.001, maxY: 20.001, minX: 9.999, minY: 19.999 })
+    expect(search).toHaveBeenCalledWith({
+maxX: 10.001,
+maxY: 20.001,
+minX: 9.999,
+minY: 19.999
+})
     expect(search.mock.calls.length).toBeGreaterThan(1)
   })
 
@@ -63,12 +77,30 @@ describe('RoadNamer', () => {
   })
 
   it('ignores an entry with no line to measure', () => {
-    const point = { feature: { geometry: { coordinates: [0, 0], type: 'Point' }, properties: { name: 'Somewhere' } }, type: 'road' }
+    const point = {
+feature: {
+geometry: {
+coordinates: [0, 0],
+type: 'Point'
+},
+properties: { name: 'Somewhere' }
+},
+type: 'road'
+}
     expect(new RoadNamer(withRoads([point])).nameFor([0, 0])).toBeNull()
   })
 
   it('ignores a road with no name', () => {
-    const nameless = { feature: { geometry: { coordinates: ALONG, type: 'LineString' }, properties: {} }, type: 'road' }
+    const nameless = {
+feature: {
+geometry: {
+coordinates: ALONG,
+type: 'LineString'
+},
+properties: {}
+},
+type: 'road'
+}
     expect(new RoadNamer(withRoads([nameless])).nameFor([0, 0])).toBeNull()
   })
 

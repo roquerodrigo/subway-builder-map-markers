@@ -6,15 +6,37 @@ import { markerIcon } from '@/domain/marker/MarkerIconSet'
 import { iconSvgMarkup } from '@/infrastructure/map/iconMarkup'
 
 const singleElementIcon: MarkerIcon = {
-  elements: [{ attrs: { cx: 12, cy: 12, r: 8 }, tag: 'circle' }],
+  elements: [{
+attrs: {
+cx: 12,
+cy: 12,
+r: 8
+},
+tag: 'circle'
+}],
   key: 'probe',
   label: 'Probe',
 }
 
 const filledIcon: MarkerIcon = {
   elements: [
-    { attrs: { cx: 12, cy: 12, r: 8 }, tag: 'circle' },
-    { attrs: { cx: 12, cy: 12, fill: 'currentColor', r: 1.6 }, tag: 'circle' },
+    {
+attrs: {
+cx: 12,
+cy: 12,
+r: 8
+},
+tag: 'circle'
+},
+    {
+attrs: {
+cx: 12,
+cy: 12,
+fill: 'currentColor',
+r: 1.6
+},
+tag: 'circle'
+},
   ],
   key: 'filled',
   label: 'Filled',
@@ -47,7 +69,13 @@ describe('iconSvgMarkup', () => {
 
   it('serializes every element of a multi-part icon', () => {
     const markup = iconSvgMarkup(markerIcon('station'), '#ffffff', 18)
-    expect(attributesOf(markup, 'rect')[0]).toEqual({ height: '12', rx: '3', width: '14', x: '5', y: '4' })
+    expect(attributesOf(markup, 'rect')[0]).toEqual({
+height: '12',
+rx: '3',
+width: '14',
+x: '5',
+y: '4'
+})
     expect(markup.match(/<line /g)).toHaveLength(3)
   })
 
@@ -55,7 +83,12 @@ describe('iconSvgMarkup', () => {
   // would resolve to nothing there and the filled parts would disappear.
   it('resolves currentColor to the requested color', () => {
     const markup = iconSvgMarkup(filledIcon, '#00ff00', 18)
-    expect(attributesOf(markup, 'circle')[1]).toEqual({ cx: '12', cy: '12', fill: '#00ff00', r: '1.6' })
+    expect(attributesOf(markup, 'circle')[1]).toEqual({
+cx: '12',
+cy: '12',
+fill: '#00ff00',
+r: '1.6'
+})
     expect(markup).not.toContain('currentColor')
   })
 

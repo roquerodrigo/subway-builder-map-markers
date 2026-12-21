@@ -28,7 +28,10 @@ if (!command) {
   console.error("usage: control.mjs --status | --tools | <tool> ['<json params>']");
   process.exit(1);
 }
-const headers = { Authorization: `Bearer ${discovery.token}`, "Content-Type": "application/json" };
+const headers = {
+Authorization: `Bearer ${discovery.token}`,
+"Content-Type": "application/json"
+};
 const base = `http://127.0.0.1:${discovery.port}`;
 
 try {
@@ -37,7 +40,10 @@ try {
   } else {
     const method = command === "--tools" ? "list_tools" : command;
     const response = await fetch(`${base}/rpc`, {
-      body: JSON.stringify({ method, params: rawParams ? JSON.parse(rawParams) : {} }),
+      body: JSON.stringify({
+method,
+params: rawParams ? JSON.parse(rawParams) : {}
+}),
       headers,
       method: "POST",
     });

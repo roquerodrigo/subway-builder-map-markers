@@ -38,8 +38,14 @@ export function partitionByGroup(markers: Marker[], groups: MarkerGroup[]): Grou
       }
     }
 
-    return { group, markers: held }
+    return {
+group,
+markers: held
+}
   })
 
-  return { sections, ungrouped: markers.filter((marker) => !claimed.has(marker.id)) }
+  return {
+sections,
+ungrouped: markers.filter((marker) => !claimed.has(marker.id))
+}
 }

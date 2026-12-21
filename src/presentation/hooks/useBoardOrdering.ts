@@ -62,9 +62,12 @@ export function useBoardOrdering(): BoardDrag {
       setHint(null)
     },
     hint,
-    hover: (id, side) => setHint((current) => (current?.id === id && current.side === side ? current : { id, side })),
+    hover: (id, side) =>{  setHint((current) => (current?.id === id && current.side === side ? current : {
+id,
+side
+})); },
     // Only the item being left clears the hint: dragging across a boundary fires the
     // new target's enter before the old one's leave, which would otherwise wipe it.
-    leave: (id) => setHint((current) => (current?.id === id ? null : current)),
+    leave: (id) =>{  setHint((current) => (current?.id === id ? null : current)); },
   }
 }

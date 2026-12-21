@@ -1,4 +1,4 @@
-import { defineConfig } from 'vitest/config'
+import { defineConfig } from 'vitest/config';
 
 export default defineConfig({
   // Mirrors scripts/build.mjs and tsconfig: JSX compiles to `h`, which every .tsx
@@ -45,4 +45,4 @@ export default defineConfig({
     // infrastructure/ui/react reads it at module-init, and imports hoist.
     setupFiles: ['tests/setup.ts'],
   },
-})
+});

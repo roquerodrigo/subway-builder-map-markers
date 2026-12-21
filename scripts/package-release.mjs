@@ -63,7 +63,10 @@ if (problems.length > 0) {
   process.exit(1);
 }
 
-fs.rmSync(outputDir, { force: true, recursive: true });
+fs.rmSync(outputDir, {
+force: true,
+recursive: true
+});
 fs.mkdirSync(outputDir, { recursive: true });
 
 // Stage the archive contents so the ZIP holds exactly these two files, flat.

@@ -12,7 +12,7 @@ const PERSIST_DEBOUNCE_MS = 250
 // notifies subscribers and, debounced, persists — dragging the radius slider
 // produces a burst of updates that coalesce into one write.
 export class SettingsStore {
-  private listeners = new Set<Listener>()
+  private readonly listeners = new Set<Listener>()
   private persistTimer: null | ReturnType<typeof setTimeout> = null
   private settings: MarkerSettings
 
@@ -31,7 +31,10 @@ export class SettingsStore {
   }
 
   update(patch: Partial<MarkerSettings>): void {
-    const next = normalizeSettings({ ...this.settings, ...patch })
+    const next = normalizeSettings({
+...this.settings,
+...patch
+})
     if (settingsEqual(next, this.settings)) {
       return
     }

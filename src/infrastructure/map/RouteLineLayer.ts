@@ -87,7 +87,10 @@ export class RouteLineLayer {
       return
     }
     try {
-      map.addSource(SOURCE_ID, { data, type: 'geojson' })
+      map.addSource(SOURCE_ID, {
+data,
+type: 'geojson'
+})
       this.ensureLayers(map)
     } catch {
       this.retryDraw()
@@ -134,7 +137,10 @@ export class RouteLineLayer {
       map.addLayer({
         filter: PLATFORM_FILTER,
         id: PLATFORM_CASING_LAYER,
-        layout: { 'line-cap': 'round', 'line-join': 'round' },
+        layout: {
+'line-cap': 'round',
+'line-join': 'round'
+},
         paint: {
           'line-color': this.outlineColor,
           'line-opacity': this.scaled(CASING_OPACITY),
@@ -149,7 +155,10 @@ export class RouteLineLayer {
       map.addLayer({
         filter: PLATFORM_FILTER,
         id: PLATFORM_LAYER,
-        layout: { 'line-cap': 'round', 'line-join': 'round' },
+        layout: {
+'line-cap': 'round',
+'line-join': 'round'
+},
         paint: {
           'line-color': ['get', 'color'],
           'line-opacity': this.scaled(PLATFORM_OPACITY),
@@ -185,7 +194,10 @@ export class RouteLineLayer {
       }
     }
 
-    return { features, type: 'FeatureCollection' }
+    return {
+features,
+type: 'FeatureCollection'
+}
   }
 
   private retryDraw(): void {
@@ -193,7 +205,7 @@ export class RouteLineLayer {
       return
     }
     this.retries++
-    setTimeout(() => this.draw(), RETRY_DELAY_MS)
+    setTimeout(() =>{  this.draw(); }, RETRY_DELAY_MS)
   }
 
   private scaled(layerOpacity: number): number {
@@ -217,8 +229,15 @@ function dashFor(width: number): number[] {
 
 function feature(coordinates: unknown, route: MarkerRoute, role: string): unknown {
   return {
-    geometry: { coordinates, type: 'LineString' },
-    properties: { color: route.color, groupId: route.groupId, role },
+    geometry: {
+coordinates,
+type: 'LineString'
+},
+    properties: {
+color: route.color,
+groupId: route.groupId,
+role
+},
     type: 'Feature',
   }
 }

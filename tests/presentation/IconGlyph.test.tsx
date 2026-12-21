@@ -44,7 +44,10 @@ describe('IconGlyph', () => {
   })
 
   it('honours an explicit size and stroke width', () => {
-    const svg = renderGlyph(stationIcon, { size: 32, strokeWidth: 1.5 })
+    const svg = renderGlyph(stationIcon, {
+size: 32,
+strokeWidth: 1.5
+})
     expect(svg.getAttribute('width')).toBe('32')
     expect(svg.getAttribute('height')).toBe('32')
     expect(svg.getAttribute('stroke-width')).toBe('1.5')

@@ -30,7 +30,14 @@ interface FeatureCollection {
 }
 
 function makeMarker(overrides: Partial<Marker> = {}): Marker {
-  return { color: '#ef4444', icon: 'station', id: 'alpha', label: 'Alpha', position: [-46.6, -23.5], ...overrides }
+  return {
+color: '#ef4444',
+icon: 'station',
+id: 'alpha',
+label: 'Alpha',
+position: [-46.6, -23.5],
+...overrides
+}
 }
 
 function makeSettings(overrides: Partial<MarkerSettings> = {}): MarkerSettings {
@@ -78,7 +85,7 @@ describe('InfluenceRadiusLayer', () => {
   describe('setting the overlay up', () => {
     it('does nothing while the game has no map', () => {
       currentMap = null
-      expect(() => makeLayer().render([makeMarker()], makeSettings(), 1)).not.toThrow()
+      expect(() =>{  makeLayer().render([makeMarker()], makeSettings(), 1); }).not.toThrow()
       expect(map.addSource).not.toHaveBeenCalled()
     })
 
@@ -116,7 +123,10 @@ describe('InfluenceRadiusLayer', () => {
     it('updates the existing source instead of adding it twice', () => {
       const layer = makeLayer()
       layer.render([makeMarker()], makeSettings(), 1)
-      layer.render([makeMarker(), makeMarker({ id: 'beta', position: [-46.5, -23.4] })], makeSettings(), 1)
+      layer.render([makeMarker(), makeMarker({
+id: 'beta',
+position: [-46.5, -23.4]
+})], makeSettings(), 1)
       expect(map.addSource).toHaveBeenCalledTimes(1)
       expect(map.sources.get(SOURCE_ID)?.setData).toHaveBeenCalledTimes(1)
       expect(featuresWithRole('outline')).toHaveLength(2)
@@ -146,7 +156,10 @@ describe('InfluenceRadiusLayer', () => {
 
   describe('the geometry it builds', () => {
     it('draws the coverage as one flat union so overlaps never darken', () => {
-      const markers = [makeMarker(), makeMarker({ id: 'beta', position: [-46.5, -23.4] })]
+      const markers = [makeMarker(), makeMarker({
+id: 'beta',
+position: [-46.5, -23.4]
+})]
       makeLayer().render(markers, makeSettings(), 1)
       const coverage = featuresWithRole('coverage')
       expect(coverage).toHaveLength(1)
@@ -172,14 +185,20 @@ describe('InfluenceRadiusLayer', () => {
     })
 
     it('keeps the guide when the influence area itself is hidden', () => {
-      makeLayer().render([makeMarker()], makeSettings({ showInfluence: false, showSpacingGuide: true }), 1)
+      makeLayer().render([makeMarker()], makeSettings({
+showInfluence: false,
+showSpacingGuide: true
+}), 1)
       expect(featuresWithRole('coverage')).toHaveLength(0)
       expect(featuresWithRole('outline')).toHaveLength(0)
       expect(featuresWithRole('guide')).toHaveLength(1)
     })
 
     it('draws nothing while both toggles are off', () => {
-      makeLayer().render([makeMarker()], makeSettings({ showInfluence: false, showSpacingGuide: false }), 1)
+      makeLayer().render([makeMarker()], makeSettings({
+showInfluence: false,
+showSpacingGuide: false
+}), 1)
       expect(drawnData().features).toHaveLength(0)
     })
 
@@ -273,7 +292,7 @@ describe('InfluenceRadiusLayer', () => {
 
     it('is a no-op while the game has no map', () => {
       currentMap = null
-      expect(() => makeLayer().render([makeMarker()], makeSettings(), 1)).not.toThrow()
+      expect(() =>{  makeLayer().render([makeMarker()], makeSettings(), 1); }).not.toThrow()
     })
   })
 })

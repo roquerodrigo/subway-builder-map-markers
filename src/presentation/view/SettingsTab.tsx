@@ -37,7 +37,7 @@ export function SettingsTab({ settings, transfer }: SettingsTabProps): JSX.Eleme
           id="sbmm-radius"
           max={MAX_RADIUS_METERS}
           min={MIN_RADIUS_METERS}
-          onChange={(event) => settings.update({ radiusMeters: Number(event.target.value) })}
+          onChange={(event) =>{  settings.update({ radiusMeters: Number(event.target.value) }); }}
           step={RADIUS_STEP_METERS}
           style={{ accentColor: '#3b82f6' }}
           type="range"
@@ -59,7 +59,7 @@ export function SettingsTab({ settings, transfer }: SettingsTabProps): JSX.Eleme
           id="sbmm-idle-opacity"
           max={MAX_IDLE_OPACITY}
           min={MIN_IDLE_OPACITY}
-          onChange={(event) => settings.update({ idleOpacity: Number(event.target.value) })}
+          onChange={(event) =>{  settings.update({ idleOpacity: Number(event.target.value) }); }}
           step={IDLE_OPACITY_STEP}
           style={{ accentColor: '#3b82f6' }}
           type="range"
@@ -76,43 +76,43 @@ export function SettingsTab({ settings, transfer }: SettingsTabProps): JSX.Eleme
           checked={current.showMarkers}
           description="Everything the mod draws: markers, influence areas and line paths"
           label="Show markers"
-          onChange={(value) => settings.update({ showMarkers: value })}
+          onChange={(value) =>{  settings.update({ showMarkers: value }); }}
         />
         <Toggle
           checked={current.showInfluence}
           description="The radius circle around each marker"
           label="Show influence area"
-          onChange={(value) => settings.update({ showInfluence: value })}
+          onChange={(value) =>{  settings.update({ showInfluence: value }); }}
         />
         <Toggle
           checked={current.showRouteLines}
           description="A smooth line through each folder's markers, in order"
           label="Show line paths"
-          onChange={(value) => settings.update({ showRouteLines: value })}
+          onChange={(value) =>{  settings.update({ showRouteLines: value }); }}
         />
         <Toggle
           checked={current.showSpacingGuide}
           description="Guide rings at the ideal spacing between markers"
           label="Show spacing guides"
-          onChange={(value) => settings.update({ showSpacingGuide: value })}
+          onChange={(value) =>{  settings.update({ showSpacingGuide: value }); }}
         />
         <Toggle
           checked={current.snapToSpacing}
           description="Snaps a dragged marker onto the ideal spacing"
           label="Magnetic snap"
-          onChange={(value) => settings.update({ snapToSpacing: value })}
+          onChange={(value) =>{  settings.update({ snapToSpacing: value }); }}
         />
         <Toggle
           checked={current.showLabels}
           description="Each marker's name on the map"
           label="Show names"
-          onChange={(value) => settings.update({ showLabels: value })}
+          onChange={(value) =>{  settings.update({ showLabels: value }); }}
         />
         <Toggle
           checked={current.nameStationsFromMarkers}
           description="A station you build inside a marker's area takes that marker's name"
           label="Name stations from markers"
-          onChange={(value) => settings.update({ nameStationsFromMarkers: value })}
+          onChange={(value) =>{  settings.update({ nameStationsFromMarkers: value }); }}
         />
       </div>
 

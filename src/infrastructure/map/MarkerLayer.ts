@@ -61,7 +61,7 @@ export class MarkerLayer {
   private badgesVisible = true
   private container: HTMLElement | null = null
   private draggingId: null | string = null
-  private elements = new Map<string, MarkerElement>()
+  private readonly elements = new Map<string, MarkerElement>()
   private interactive = false
   private labelsVisible = true
   private markers: Marker[] = []
@@ -292,8 +292,13 @@ export class MarkerLayer {
     root.appendChild(badge)
     root.appendChild(label)
 
-    const element: MarkerElement = { badge, label, markerId: marker.id, root }
-    badge.addEventListener('pointerdown', (event) => this.beginDrag(event, element))
+    const element: MarkerElement = {
+badge,
+label,
+markerId: marker.id,
+root
+}
+    badge.addEventListener('pointerdown', (event) =>{  this.beginDrag(event, element); })
 
     return element
   }
@@ -335,7 +340,7 @@ export class MarkerLayer {
 
   // A zoom is a move, so this is also where the badges drop out (and come back) as the
   // map is zoomed past the thresholds.
-  private reposition = (): void => {
+  private readonly reposition = (): void => {
     const map = this.attachedMap
     if (map) {
       const showedLabels = this.labelsVisible

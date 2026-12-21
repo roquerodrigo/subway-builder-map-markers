@@ -60,9 +60,8 @@ the map and an edit in the panel can't diverge.
 
 `docs/game-internals.md` documents the game surfaces this mod depends on — **read it
 first**; `docs/inspecting-the-game.md` covers driving the live game over CDP.
-**TypeScript is held on 6.0** (not 7) so typescript-eslint's type-aware rules can run;
-`.github/dependabot.yml` ignores `typescript >= 7`. **ESLint is held on 9** the same way,
-because `eslint-plugin-react` and `eslint-plugin-jsx-a11y` do not support ESLint 10 yet.
+Lint, formatting and the strict compiler options come from `@roquerodrigo/lint-config`
+(oxlint with the `base`, `react` and `vitest` presets, Prettier, TypeScript 7.1).
 React 19 dropped the global `JSX` namespace that the classic `h` factory resolves element
 types through; `src/infrastructure/ui/jsx.d.ts` maps it back to `React.JSX`.
 
@@ -126,8 +125,9 @@ returns the name the game gave them), saves and loads without the mouse
 `node scripts/cdp-eval.mjs --file dist/index.js` re-injects the bundle for a quick UI
 check only.
 
-Run `npm run typecheck` and `npm run lint` before trusting a build — esbuild strips types
-without checking them. **Tests** (`tests/`, mirroring `src/`, vitest + jsdom) have a 90%
+Run `npm run lint` before trusting a build — esbuild strips types without checking them.
+It type-checks, runs oxlint and checks the formatting without fixing anything;
+`npm run format` applies the fixes. **Tests** (`tests/`, mirroring `src/`, vitest + jsdom) have a 90%
 coverage floor in `vitest.config.ts` that CI enforces. Non-obvious:
 
 - **React comes from the host**, read off `window.SubwayBuilderAPI` at module-init, so

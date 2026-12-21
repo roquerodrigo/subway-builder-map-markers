@@ -11,13 +11,23 @@ import { createModStorage } from '@/infrastructure/persistence/ModStorage'
 const EXPORTED_AT = new Date(2026, 10, 29, 12)
 
 function newStore(): MarkerStore {
-  const session = { cityCode: () => 'RMSP', saveId: () => null, sessionId: () => null }
+  const session = {
+cityCode: () => 'RMSP',
+saveId: () => null,
+sessionId: () => null
+}
 
   return new MarkerStore(new MarkerRepository(createModStorage()), session as never)
 }
 
 function storedMarker(label: string): Marker {
-  return { color: '#ef4444', icon: 'station', id: `id-${label}`, label, position: [-46.6, -23.5] }
+  return {
+color: '#ef4444',
+icon: 'station',
+id: `id-${label}`,
+label,
+position: [-46.6, -23.5]
+}
 }
 
 describe('BoardTransfer', () => {
@@ -33,7 +43,10 @@ describe('BoardTransfer', () => {
   })
 
   it('has nothing to export from an empty board', () => {
-    expect(transfer.exportBoard()).toEqual({ ok: false, reason: 'There are no markers to export.' })
+    expect(transfer.exportBoard()).toEqual({
+ok: false,
+reason: 'There are no markers to export.'
+})
     expect(saveFile).not.toHaveBeenCalled()
   })
 
@@ -42,12 +55,23 @@ describe('BoardTransfer', () => {
     const line = store.addGroup('Line 1', '#3b82f6')
     store.addToGroup(marker.id, line.id)
 
-    expect(transfer.exportBoard()).toEqual({ fileName: 'map-markers-RMSP-2026-11-29.json', markers: 1, ok: true })
+    expect(transfer.exportBoard()).toEqual({
+fileName: 'map-markers-RMSP-2026-11-29.json',
+markers: 1,
+ok: true
+})
     const [fileName, contents] = saveFile.mock.calls[0]
     expect(fileName).toBe('map-markers-RMSP-2026-11-29.json')
     const saved = JSON.parse(contents) as Record<string, unknown>
-    expect(saved).toMatchObject({ city: 'RMSP', format: BOARD_BACKUP_FORMAT, version: 1 })
-    expect(saved.groups).toEqual([expect.objectContaining({ markerIds: [marker.id], name: 'Line 1' })])
+    expect(saved).toMatchObject({
+city: 'RMSP',
+format: BOARD_BACKUP_FORMAT,
+version: 1
+})
+    expect(saved.groups).toEqual([expect.objectContaining({
+markerIds: [marker.id],
+name: 'Line 1'
+})])
   })
 
   it('replaces another game s board with the exported one', () => {
@@ -60,7 +84,11 @@ describe('BoardTransfer', () => {
 
     const outcome = new BoardTransfer(other, () => 'RMSP', saveFile).importBoard(saveFile.mock.calls[0][1])
 
-    expect(outcome).toEqual({ folders: 1, markers: 1, ok: true })
+    expect(outcome).toEqual({
+folders: 1,
+markers: 1,
+ok: true
+})
     expect(other.all().map((imported) => imported.label)).toEqual(['Luz'])
     expect(other.groups().map((group) => group.name)).toEqual(['Line 1'])
     expect(other.groups()[0].markerIds).toEqual([other.all()[0].id])
@@ -84,17 +112,30 @@ describe('BoardTransfer', () => {
 
   it('refuses a file that is not JSON and leaves the board alone', () => {
     store.add([-46.63, -23.55], { label: 'Luz' })
-    expect(transfer.importBoard('{ not json')).toEqual({ ok: false, reason: 'This file is not valid JSON.' })
+    expect(transfer.importBoard('{ not json')).toEqual({
+ok: false,
+reason: 'This file is not valid JSON.'
+})
     expect(store.all()).toHaveLength(1)
   })
 
   it('passes on why a file is not usable', () => {
-    expect(transfer.importBoard(JSON.stringify({ markers: [] }))).toEqual({ ok: false, reason: 'This file has no markers.' })
+    expect(transfer.importBoard(JSON.stringify({ markers: [] }))).toEqual({
+ok: false,
+reason: 'This file has no markers.'
+})
   })
 
   it('imports a board copied out of the mod s storage', () => {
-    const outcome = transfer.importBoard(JSON.stringify({ markers: [storedMarker('Sé')], version: 1 }))
-    expect(outcome).toEqual({ folders: 0, markers: 1, ok: true })
+    const outcome = transfer.importBoard(JSON.stringify({
+markers: [storedMarker('Sé')],
+version: 1
+}))
+    expect(outcome).toEqual({
+folders: 0,
+markers: 1,
+ok: true
+})
     expect(store.all().map((marker) => marker.label)).toEqual(['Sé'])
   })
 })

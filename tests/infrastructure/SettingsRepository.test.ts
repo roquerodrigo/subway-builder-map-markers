@@ -16,7 +16,11 @@ describe('SettingsRepository', () => {
 
   it('round-trips the settings through localStorage', () => {
     const repository = new SettingsRepository()
-    const settings = { ...DEFAULT_SETTINGS, radiusMeters: 800, showLabels: false }
+    const settings = {
+...DEFAULT_SETTINGS,
+radiusMeters: 800,
+showLabels: false
+}
     repository.save(settings)
     expect(new SettingsRepository().load()).toEqual(settings)
   })
@@ -28,7 +32,10 @@ describe('SettingsRepository', () => {
 
   it('heals a stored payload that is missing fields', () => {
     window.localStorage.setItem(STORAGE_KEY, JSON.stringify({ showLabels: false }))
-    expect(new SettingsRepository().load()).toEqual({ ...DEFAULT_SETTINGS, showLabels: false })
+    expect(new SettingsRepository().load()).toEqual({
+...DEFAULT_SETTINGS,
+showLabels: false
+})
   })
 
   it('clamps a stored value that is out of range', () => {
@@ -58,7 +65,7 @@ describe('SettingsRepository', () => {
     vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
       throw new Error('quota exceeded')
     })
-    expect(() => new SettingsRepository().save(DEFAULT_SETTINGS)).not.toThrow()
+    expect(() =>{  new SettingsRepository().save(DEFAULT_SETTINGS); }).not.toThrow()
     expect(warn).toHaveBeenCalled()
   })
 })
