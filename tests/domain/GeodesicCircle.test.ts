@@ -19,7 +19,7 @@ function haversineMeters(a: [number, number], b: [number, number]): number {
 describe('geodesicCircle', () => {
   it('closes the ring', () => {
     const ring = geodesicCircle([-46.6, -23.5], 500)
-    expect(ring[0]).toEqual(ring[ring.length - 1])
+    expect(ring[0]).toEqual(ring.at(-1))
   })
 
   it('puts every point the requested distance from the center', () => {

@@ -50,7 +50,13 @@ describe('withLegacyReads', () => {
   // The recovery walks every key it can see, so a board stranded in the legacy home has
   // to show up in this list or it stays invisible.
   it('lists the keys of both homes, without duplicates', async () => {
-    const storage = withLegacyReads(memoryStorage({ recent: 1, shared: 1 }), memoryStorage({ old: 1, shared: 1 }))
+    const storage = withLegacyReads(memoryStorage({
+recent: 1,
+shared: 1
+}), memoryStorage({
+old: 1,
+shared: 1
+}))
     expect((await storage.keys()).sort()).toEqual(['old', 'recent', 'shared'])
   })
 

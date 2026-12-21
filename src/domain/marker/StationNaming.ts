@@ -25,7 +25,10 @@ export function stationNameFromMarkers(
     }
     const distance = haversineMeters(position, marker.position)
     if (distance <= radiusMeters && (best === null || distance < best.distance)) {
-      best = { distance, label }
+      best = {
+distance,
+label
+}
     }
   }
 

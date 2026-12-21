@@ -72,7 +72,10 @@ export class RouteDragInteraction {
 
   private clearBand(map: GlMap): void {
     const source = map.getSource(SOURCE_ID)
-    source?.setData({ features: [], type: 'FeatureCollection' })
+    source?.setData({
+features: [],
+type: 'FeatureCollection'
+})
   }
 
   private detach(): void {
@@ -102,7 +105,7 @@ export class RouteDragInteraction {
     return best
   }
 
-  private onPointerDown = (event: MapMouseEvent): void => {
+  private readonly onPointerDown = (event: MapMouseEvent): void => {
     const map = this.getMap()
     if (!map || this.dragging) {
       return
@@ -113,7 +116,11 @@ export class RouteDragInteraction {
       return
     }
     const route = this.callbacks.routes().find((candidate) => candidate.groupId === hit.groupId)
-    this.dragging = { color: route?.color ?? '#3b82f6', from: at, groupId: hit.groupId }
+    this.dragging = {
+color: route?.color ?? '#3b82f6',
+from: at,
+groupId: hit.groupId
+}
     map.dragPan?.disable()
     this.setCursor(map, 'copy')
     window.addEventListener('pointermove', this.onPointerMove)
@@ -121,7 +128,7 @@ export class RouteDragInteraction {
     window.addEventListener('pointercancel', this.onPointerUp)
   }
 
-  private onPointerMove = (event: PointerEvent): void => {
+  private readonly onPointerMove = (event: PointerEvent): void => {
     const map = this.getMap()
     if (!map || !this.dragging) {
       return
@@ -129,7 +136,7 @@ export class RouteDragInteraction {
     this.showBand(map, this.dragging.from, this.pointerPosition(map, event), this.dragging.color)
   }
 
-  private onPointerUp = (event: PointerEvent): void => {
+  private readonly onPointerUp = (event: PointerEvent): void => {
     window.removeEventListener('pointermove', this.onPointerMove)
     window.removeEventListener('pointerup', this.onPointerUp)
     window.removeEventListener('pointercancel', this.onPointerUp)
@@ -170,7 +177,10 @@ export class RouteDragInteraction {
   private showBand(map: GlMap, from: Coordinate, to: Coordinate, color: string): void {
     const data = {
       features: [{
-        geometry: { coordinates: [from, to], type: 'LineString' },
+        geometry: {
+coordinates: [from, to],
+type: 'LineString'
+},
         properties: { color },
         type: 'Feature',
       }],
@@ -181,7 +191,10 @@ export class RouteDragInteraction {
       source.setData(data)
     } else {
       try {
-        map.addSource(SOURCE_ID, { data, type: 'geojson' })
+        map.addSource(SOURCE_ID, {
+data,
+type: 'geojson'
+})
       } catch {
         return // the style isn't ready; the drag still works, just without the band
       }

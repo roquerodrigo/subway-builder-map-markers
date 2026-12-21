@@ -6,9 +6,7 @@
   "type": "module",
   "scripts": {
     "build": "node scripts/build.mjs",
-    "typecheck": "tsc --noEmit",
-    "lint": "eslint .",
-    "lint:fix": "eslint . --fix",
+    "lint": "tsc --noEmit && oxlint && prettier --check .",
     "install-mod": "npm run build && node scripts/install-mod.mjs",
     "package": "npm run build && node scripts/package-release.mjs",
     "debug": "node scripts/debug.mjs",
@@ -17,27 +15,24 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "test:coverage": "vitest run --coverage",
-    "control": "node scripts/control.mjs"
+    "control": "node scripts/control.mjs",
+    "format": "oxlint --fix && prettier --write ."
   },
   "author": "Rodrigo Roque",
   "devDependencies": {
-    "@eslint/js": "^9.39.5",
-    "@stylistic/eslint-plugin": "^6.1.0",
+    "@roquerodrigo/lint-config": "^1.2.0",
     "@testing-library/react": "^16.3.3",
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
     "@vitest/coverage-v8": "^5.1.2",
     "esbuild": "^0.28.2",
-    "eslint": "^9.39.5",
-    "eslint-plugin-jsx-a11y": "^6.10.2",
-    "eslint-plugin-perfectionist": "^5.14.0",
-    "eslint-plugin-react": "^7.37.5",
-    "eslint-plugin-react-hooks": "^7.1.1",
     "jsdom": "^31.3.0",
+    "oxlint": "^1.99.0",
+    "prettier": "^3.10.3",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
-    "typescript": "^6.0.3",
-    "typescript-eslint": "^8.76.0",
+    "typescript": "~7.1.2",
     "vitest": "^5.1.0"
-  }
+  },
+  "prettier": "@roquerodrigo/lint-config/prettier"
 }

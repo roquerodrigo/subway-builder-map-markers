@@ -31,7 +31,14 @@ function createMemoryStorage(): MemoryStorage {
 }
 
 function group(overrides: Partial<MarkerGroup> = {}): MarkerGroup {
-  return { color: '#0a4d9c', hidden: false, id: 'g1', markerIds: [], name: 'Line 1', ...overrides }
+  return {
+color: '#0a4d9c',
+hidden: false,
+id: 'g1',
+markerIds: [],
+name: 'Line 1',
+...overrides
+}
 }
 
 afterEach(() => {
@@ -63,7 +70,11 @@ describe('MarkerRepository folders', () => {
     const storage = createMemoryStorage()
     const repository = new MarkerRepository(storage)
     await repository.saveGroupsForSave('save-a', [group()], null)
-    expect(storage.entries.get('groups:save:save-a')).toEqual({ groups: [group()], savedAt: expect.any(Number), version: 1 })
+    expect(storage.entries.get('groups:save:save-a')).toEqual({
+groups: [group()],
+savedAt: expect.any(Number),
+version: 1
+})
   })
 
   it('reads no folders for a bucket that was never written', async () => {
@@ -81,7 +92,10 @@ describe('MarkerRepository folders', () => {
   it('discards folders written by an unknown schema version', async () => {
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
     const storage = createMemoryStorage()
-    storage.entries.set('groups:save:save-a', { groups: [group()], version: 99 })
+    storage.entries.set('groups:save:save-a', {
+groups: [group()],
+version: 99
+})
     const repository = new MarkerRepository(storage)
     expect(await repository.loadGroupsForSave('save-a')).toEqual([])
     expect(warn).toHaveBeenCalled()
@@ -90,7 +104,10 @@ describe('MarkerRepository folders', () => {
   it('discards a payload whose folders are not a list', async () => {
     vi.spyOn(console, 'warn').mockImplementation(() => {})
     const storage = createMemoryStorage()
-    storage.entries.set('groups:recent:sao-paulo', { groups: 'not a list', version: 1 })
+    storage.entries.set('groups:recent:sao-paulo', {
+groups: 'not a list',
+version: 1
+})
     const repository = new MarkerRepository(storage)
     expect(await repository.loadGroupsRecent('sao-paulo')).toEqual([])
   })
@@ -98,7 +115,10 @@ describe('MarkerRepository folders', () => {
   it('drops folders with no usable id, so their markers are not orphaned to a new id', async () => {
     const storage = createMemoryStorage()
     storage.entries.set('groups:save:save-a', {
-      groups: [null, 'a string', { name: 'no id' }, { id: '', name: 'blank id' }, group()],
+      groups: [null, 'a string', { name: 'no id' }, {
+id: '',
+name: 'blank id'
+}, group()],
       version: 1,
     })
     const repository = new MarkerRepository(storage)
@@ -108,12 +128,23 @@ describe('MarkerRepository folders', () => {
   it('heals a folder whose fields are missing or mistyped', async () => {
     const storage = createMemoryStorage()
     storage.entries.set('groups:save:save-a', {
-      groups: [{ color: 7, hidden: 'yes', id: 'g1', name: null }],
+      groups: [{
+color: 7,
+hidden: 'yes',
+id: 'g1',
+name: null
+}],
       version: 1,
     })
     const repository = new MarkerRepository(storage)
     expect(await repository.loadGroupsForSave('save-a')).toEqual([
-      { color: null, hidden: false, id: 'g1', markerIds: [], name: '' },
+      {
+color: null,
+hidden: false,
+id: 'g1',
+markerIds: [],
+name: ''
+},
     ])
   })
 

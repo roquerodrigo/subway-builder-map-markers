@@ -1,0 +1,12 @@
+# Build, coverage and debug output.
+dist/
+coverage/
+logs/
+package-lock.json
+# A board exported by the mod.
+/examples/
+# Written by Release Autopilot.
+CHANGELOG.md
+# Delivered verbatim by repository-governance.
+.github/workflows/auto-assign.yml
+.github/workflows/commit-lint.yml

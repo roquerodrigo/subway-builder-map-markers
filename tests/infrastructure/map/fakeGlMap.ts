@@ -78,7 +78,10 @@ export function createFakeGlMap(options: { scale?: number } = {}): FakeGlMap {
   const scale = options.scale ?? DEFAULT_SCALE
   const listeners = new Map<string, Set<MapListener>>()
   const onceListeners = new Map<string, Set<MapListener>>()
-  const offset = { x: 0, y: 0 }
+  const offset = {
+x: 0,
+y: 0
+}
 
   const mapContainer = document.createElement('div')
   const canvasContainer = document.createElement('div')
@@ -105,7 +108,10 @@ export function createFakeGlMap(options: { scale?: number } = {}): FakeGlMap {
   const map: FakeGlMap = {
     addLayer: vi.fn((layer: unknown): void => {
       const spec = layer as RecordedLayer
-      map.layers.set(spec.id, { ...spec, paint: { ...spec.paint } })
+      map.layers.set(spec.id, {
+...spec,
+paint: { ...spec.paint }
+})
       map.layerOrder.push(spec.id)
     }),
     addSource: vi.fn((id: string, source: unknown): void => {
@@ -126,9 +132,15 @@ export function createFakeGlMap(options: { scale?: number } = {}): FakeGlMap {
 
     breakGetSource: false,
     canvasContainer,
-    dragPan: { disable: vi.fn(), enable: vi.fn() },
+    dragPan: {
+disable: vi.fn(),
+enable: vi.fn()
+},
     easeTo: vi.fn(),
-    emit: (type: string, event: MapMouseEvent = { lngLat: { lat: 0, lng: 0 } }): void => {
+    emit: (type: string, event: MapMouseEvent = { lngLat: {
+lat: 0,
+lng: 0
+} }): void => {
       for (const listener of [...listeners.get(type) ?? []]) {
         listener(event)
       }
@@ -146,7 +158,10 @@ export function createFakeGlMap(options: { scale?: number } = {}): FakeGlMap {
 
       return canvasContainer
     }),
-    getCenter: (): LngLat => ({ lat: 0, lng: 0 }),
+    getCenter: (): LngLat => ({
+lat: 0,
+lng: 0
+}),
 
     getContainer: (): HTMLElement => mapContainer,
     getLayer: (id: string): unknown => map.layers.get(id),
@@ -176,9 +191,9 @@ export function createFakeGlMap(options: { scale?: number } = {}): FakeGlMap {
       onceListeners.get(type)?.delete(listener)
     }),
 
-    on: vi.fn((type: string, listener: MapListener): void => register(listeners, type, listener)),
+    on: vi.fn((type: string, listener: MapListener): void =>{  register(listeners, type, listener); }),
 
-    once: vi.fn((type: string, listener: MapListener): void => register(onceListeners, type, listener)),
+    once: vi.fn((type: string, listener: MapListener): void =>{  register(onceListeners, type, listener); }),
 
     pan: (deltaX: number, deltaY: number): void => {
       offset.x += deltaX
@@ -188,7 +203,10 @@ export function createFakeGlMap(options: { scale?: number } = {}): FakeGlMap {
     project: vi.fn((lngLat: LngLatLike): Point => {
       const [lng, lat] = Array.isArray(lngLat) ? lngLat : [lngLat.lng, lngLat.lat]
 
-      return { x: lng * scale + offset.x, y: -lat * scale + offset.y }
+      return {
+x: lng * scale + offset.x,
+y: -lat * scale + offset.y
+}
     }),
     setFilter: vi.fn((layerId: string, filter: unknown): void => {
       const layer = map.layers.get(layerId)

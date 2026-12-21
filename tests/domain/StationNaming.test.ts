@@ -6,7 +6,13 @@ import type { Coordinate } from '@/shared/game/Coordinate'
 import { stationNameFromMarkers } from '@/domain/marker/StationNaming'
 
 function marker(label: string, position: Coordinate): Marker {
-  return { color: '#ffffff', icon: 'station', id: `id-${label}`, label, position }
+  return {
+color: '#ffffff',
+icon: 'station',
+id: `id-${label}`,
+label,
+position
+}
 }
 
 const ORIGIN: Coordinate = [-46.6334, -23.5505]

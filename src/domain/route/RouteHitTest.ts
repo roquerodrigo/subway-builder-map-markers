@@ -32,7 +32,10 @@ export function routeUnderPoint(routes: MarkerRoute[], point: Coordinate, within
       closest = Math.min(closest, distanceToSegment(at, projected[index - 1], projected[index]))
     }
     if (closest <= within && (!best || closest < best.distance)) {
-      best = { distance: closest, groupId: route.groupId }
+      best = {
+distance: closest,
+groupId: route.groupId
+}
     }
   }
 

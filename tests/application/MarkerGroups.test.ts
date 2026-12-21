@@ -14,7 +14,11 @@ function createFixture() {
   const session = new GameSession({}, { getState: () => state })
   const repository = new MarkerRepository(createModStorage())
 
-  return { repository, state, store: new MarkerStore(repository, session) }
+  return {
+repository,
+state,
+store: new MarkerStore(repository, session)
+}
 }
 
 function playing(state: GameStateSnapshot, saveId: null | string, cityCode: null | string): void {
@@ -51,7 +55,10 @@ describe('MarkerStore folders', () => {
   // caller resolved for it.
   it('seeds a new marker with the colour and name it was given', () => {
     const { store } = createFixture()
-    const marker = store.add([0, 0], { color: '#22c55e', label: 'Av Paulista' })
+    const marker = store.add([0, 0], {
+color: '#22c55e',
+label: 'Av Paulista'
+})
     expect(marker.color).toBe('#22c55e')
     expect(marker.label).toBe('Av Paulista')
   })
@@ -274,12 +281,36 @@ describe('MarkerStore folders', () => {
     it('settles a board that arrives with the wrong icon, on load', async () => {
       const { repository, state, store } = createFixture()
       await repository.saveForSave('/saves/a.metro', [
-        { color: '#fff', icon: 'interchange', id: 'm1', label: 'One line', position: [0, 0] },
-        { color: '#fff', icon: 'station', id: 'm2', label: 'Two lines', position: [1, 1] },
+        {
+color: '#fff',
+icon: 'interchange',
+id: 'm1',
+label: 'One line',
+position: [0, 0]
+},
+        {
+color: '#fff',
+icon: 'station',
+id: 'm2',
+label: 'Two lines',
+position: [1, 1]
+},
       ], null)
       await repository.saveGroupsForSave('/saves/a.metro', [
-        { color: null, hidden: false, id: 'g1', markerIds: ['m1', 'm2'], name: 'Line 1' },
-        { color: null, hidden: false, id: 'g2', markerIds: ['m2'], name: 'Line 2' },
+        {
+color: null,
+hidden: false,
+id: 'g1',
+markerIds: ['m1', 'm2'],
+name: 'Line 1'
+},
+        {
+color: null,
+hidden: false,
+id: 'g2',
+markerIds: ['m2'],
+name: 'Line 2'
+},
       ], null)
       playing(state, '/saves/a.metro', 'sao-paulo')
 
@@ -372,7 +403,14 @@ describe('MarkerStore folders', () => {
       })
       ids.forEach((id, index) => {
         if (index > 0) {
-          store.moveMarker({ from: group.id, markerId: id, to: group.id }, { id: ids[index - 1], side: 'after' })
+          store.moveMarker({
+from: group.id,
+markerId: id,
+to: group.id
+}, {
+id: ids[index - 1],
+side: 'after'
+})
         }
       })
 
@@ -529,10 +567,23 @@ describe('MarkerStore folders', () => {
     it('loads the folders of the loaded save alongside its markers', async () => {
       const { repository, state, store } = createFixture()
       await repository.saveForSave('/saves/a.metro', [
-        { color: '#fff', groupId: 'g1', icon: 'station', id: 'm1', label: 'A', position: [0, 0] },
+        {
+color: '#fff',
+groupId: 'g1',
+icon: 'station',
+id: 'm1',
+label: 'A',
+position: [0, 0]
+},
       ], null)
       await repository.saveGroupsForSave('/saves/a.metro', [
-        { color: '#0a4d9c', hidden: false, id: 'g1', markerIds: [], name: 'Line 1' },
+        {
+color: '#0a4d9c',
+hidden: false,
+id: 'g1',
+markerIds: [],
+name: 'Line 1'
+},
       ], null)
       playing(state, '/saves/a.metro', 'sao-paulo')
       await store.sync()
@@ -543,10 +594,22 @@ describe('MarkerStore folders', () => {
     it('inherits the city cache folders when the save has none of its own', async () => {
       const { repository, state, store } = createFixture()
       await repository.saveRecent('sao-paulo', [
-        { color: '#fff', icon: 'station', id: 'm1', label: 'A', position: [0, 0] },
+        {
+color: '#fff',
+icon: 'station',
+id: 'm1',
+label: 'A',
+position: [0, 0]
+},
       ])
       await repository.saveGroupsRecent('sao-paulo', [
-        { color: null, hidden: false, id: 'g1', markerIds: [], name: 'Cached' },
+        {
+color: null,
+hidden: false,
+id: 'g1',
+markerIds: [],
+name: 'Cached'
+},
       ])
       playing(state, '/saves/_auto_new.metro', 'sao-paulo')
       await store.sync()
@@ -555,7 +618,13 @@ describe('MarkerStore folders', () => {
 
     it('does not inherit the cached folders when a brand-new game starts, and keeps them on disk', async () => {
       const { repository, state, store } = createFixture()
-      await repository.saveGroupsRecent('sao-paulo', [{ color: null, hidden: false, id: 'g1', markerIds: [], name: 'Old' }])
+      await repository.saveGroupsRecent('sao-paulo', [{
+color: null,
+hidden: false,
+id: 'g1',
+markerIds: [],
+name: 'Old'
+}])
       playing(state, null, 'sao-paulo')
       store.startNewGame()
       await store.sync()

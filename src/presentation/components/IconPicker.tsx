@@ -21,13 +21,13 @@ export function IconPicker({ color, onChange, value }: IconPickerProps): JSX.Ele
             aria-label={icon.label}
             aria-pressed={selected}
             className={
-              'flex h-7 w-7 items-center justify-center rounded-md border transition ' +
-              (selected ?
+              `flex h-7 w-7 items-center justify-center rounded-md border transition ${ 
+              selected ?
                 'border-white bg-white/10 text-foreground' :
-                'border-border bg-primary/5 text-muted-foreground hover:bg-primary/10')
+                'border-border bg-primary/5 text-muted-foreground hover:bg-primary/10'}`
             }
             key={icon.key}
-            onClick={() => onChange(icon.key)}
+            onClick={() =>{  onChange(icon.key); }}
             title={icon.label}
             type="button"
           >

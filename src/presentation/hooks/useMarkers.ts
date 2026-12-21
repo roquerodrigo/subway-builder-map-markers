@@ -21,8 +21,12 @@ export function useMarkers(store: MarkerStore): MarkersSnapshot {
     selectedId: store.selected(),
   }))
   React.useEffect(() => {
-    const update = (): void =>
-      setSnapshot({ groups: store.groups(), markers: store.all(), selectedId: store.selected() })
+    const update = (): void =>{ 
+      setSnapshot({
+groups: store.groups(),
+markers: store.all(),
+selectedId: store.selected()
+}); }
     update()
 
     return store.subscribe(update)

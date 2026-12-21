@@ -8,8 +8,14 @@ export interface TabBarProps {
 }
 
 const TABS: { key: PanelTab, label: string }[] = [
-  { key: 'markers', label: 'Markers' },
-  { key: 'settings', label: 'Settings' },
+  {
+key: 'markers',
+label: 'Markers'
+},
+  {
+key: 'settings',
+label: 'Settings'
+},
 ]
 
 // The two-tab switcher at the top of the panel: the marker list and the global
@@ -24,13 +30,13 @@ export function TabBar({ onSelect, tab }: TabBarProps): JSX.Element {
           <button
             aria-pressed={active}
             className={
-              'flex-1 rounded-md py-1.5 text-sm font-medium transition ' +
-              (active ?
+              `flex-1 rounded-md py-1.5 text-sm font-medium transition ${ 
+              active ?
                 'bg-primary text-primary-foreground' :
-                'text-muted-foreground hover:bg-primary/10')
+                'text-muted-foreground hover:bg-primary/10'}`
             }
             key={entry.key}
-            onClick={() => onSelect(entry.key)}
+            onClick={() =>{  onSelect(entry.key); }}
             type="button"
           >
             {entry.label}

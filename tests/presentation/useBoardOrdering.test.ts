@@ -3,7 +3,13 @@ import { describe, expect, it } from 'vitest'
 import { dropSideOf } from '@/presentation/hooks/useBoardOrdering'
 
 function hover(clientY: number, top: number, height: number) {
-  return { clientY, currentTarget: { getBoundingClientRect: () => ({ height, top }) } }
+  return {
+clientY,
+currentTarget: { getBoundingClientRect: () => ({
+height,
+top
+}) }
+}
 }
 
 // Which half the pointer is in decides whether the dragged item lands above or below

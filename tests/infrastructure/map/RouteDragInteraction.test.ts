@@ -13,10 +13,20 @@ const DRAG_SOURCE = 'sbmm-route-drag'
 const DRAG_LAYER = 'sbmm-route-drag-line'
 // The fake map projects lng/lat by a fixed scale, so a route along the equator gives
 // predictable pixels to aim at.
-const ROUTE: MarkerRoute = { color: '#ef4444', groupId: 'line-1', points: [[0, 0], [1, 0]] }
+const ROUTE: MarkerRoute = {
+color: '#ef4444',
+groupId: 'line-1',
+points: [[0, 0], [1, 0]]
+}
 
 function makeMarker(id: string, position: [number, number]): Marker {
-  return { color: '#3b82f6', icon: 'station', id, label: id, position }
+  return {
+color: '#3b82f6',
+icon: 'station',
+id,
+label: id,
+position
+}
 }
 
 describe('RouteDragInteraction', () => {
@@ -28,7 +38,10 @@ describe('RouteDragInteraction', () => {
   function drag(): RouteDragInteraction {
     const interaction = new RouteDragInteraction(() => map, {
       markers: () => markers,
-      onAttach: (markerId, groupId) => attached.push({ groupId, markerId }),
+      onAttach: (markerId, groupId) => attached.push({
+groupId,
+markerId
+}),
       routes: () => routes,
     })
     interaction.setEnabled(true)
@@ -41,11 +54,17 @@ describe('RouteDragInteraction', () => {
   function pointerAt(lng: number, lat: number): PointerEvent {
     const point = map.project([lng, lat])
 
-    return new PointerEvent('pointerup', { clientX: MAP_RECT_LEFT + point.x, clientY: MAP_RECT_TOP + point.y })
+    return new PointerEvent('pointerup', {
+clientX: MAP_RECT_LEFT + point.x,
+clientY: MAP_RECT_TOP + point.y
+})
   }
 
   function pressOnLine(lng = 0.5, lat = 0): void {
-    map.emit('mousedown', { lngLat: { lat, lng } })
+    map.emit('mousedown', { lngLat: {
+lat,
+lng
+} })
   }
 
   function releaseAt(lng: number, lat: number): void {
@@ -72,7 +91,10 @@ describe('RouteDragInteraction', () => {
 
     it('leaves the map alone when the press lands nowhere near a line', () => {
       drag()
-      map.emit('mousedown', { lngLat: { lat: 0.5, lng: 0.5 } })
+      map.emit('mousedown', { lngLat: {
+lat: 0.5,
+lng: 0.5
+} })
       expect(map.dragPan?.disable).not.toHaveBeenCalled()
     })
 
@@ -101,7 +123,10 @@ describe('RouteDragInteraction', () => {
     it('takes the folder s color', () => {
       drag()
       pressOnLine()
-      window.dispatchEvent(new PointerEvent('pointermove', { clientX: MAP_RECT_LEFT, clientY: MAP_RECT_TOP }))
+      window.dispatchEvent(new PointerEvent('pointermove', {
+clientX: MAP_RECT_LEFT,
+clientY: MAP_RECT_TOP
+}))
       const data = map.sourceData(DRAG_SOURCE) as { features: { properties: { color: string } }[] }
       expect(data.features[0].properties.color).toBe('#ef4444')
     })
@@ -109,7 +134,10 @@ describe('RouteDragInteraction', () => {
     it('clears when the drag ends', () => {
       drag()
       pressOnLine()
-      window.dispatchEvent(new PointerEvent('pointermove', { clientX: MAP_RECT_LEFT, clientY: MAP_RECT_TOP }))
+      window.dispatchEvent(new PointerEvent('pointermove', {
+clientX: MAP_RECT_LEFT,
+clientY: MAP_RECT_TOP
+}))
       releaseAt(0.5, 0.5)
       const data = map.sourceData(DRAG_SOURCE) as { features: unknown[] }
       expect(data.features).toEqual([])
@@ -121,7 +149,10 @@ describe('RouteDragInteraction', () => {
       drag()
       pressOnLine()
       releaseAt(0.5, 0.5)
-      expect(attached).toEqual([{ groupId: 'line-1', markerId: 'loose' }])
+      expect(attached).toEqual([{
+groupId: 'line-1',
+markerId: 'loose'
+}])
     })
 
     // Nothing is changed until a marker takes it: the line simply snaps back.
@@ -144,7 +175,10 @@ describe('RouteDragInteraction', () => {
       drag()
       pressOnLine()
       releaseAt(0.5, 0.5015)
-      expect(attached).toEqual([{ groupId: 'line-1', markerId: 'closer' }])
+      expect(attached).toEqual([{
+groupId: 'line-1',
+markerId: 'closer'
+}])
     })
 
     it('hands the map back its pan and cursor', () => {

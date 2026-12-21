@@ -15,8 +15,11 @@ function createSettingsDouble(initial: MarkerSettings = DEFAULT_SETTINGS) {
     get: () => settings,
     listenerCount: () => listeners.size,
     set: (patch: Partial<MarkerSettings>) => {
-      settings = { ...settings, ...patch }
-      listeners.forEach((listener) => listener())
+      settings = {
+...settings,
+...patch
+}
+      listeners.forEach((listener) =>{  listener(); })
     },
     subscribe: (listener: () => void) => {
       listeners.add(listener)
@@ -28,7 +31,10 @@ function createSettingsDouble(initial: MarkerSettings = DEFAULT_SETTINGS) {
 
 describe('useSettings', () => {
   it('starts from the store rather than the defaults', () => {
-    const store = createSettingsDouble({ ...DEFAULT_SETTINGS, radiusMeters: 800 })
+    const store = createSettingsDouble({
+...DEFAULT_SETTINGS,
+radiusMeters: 800
+})
     const { result } = renderHook(() => useSettings(store as unknown as SettingsStore))
     expect(result.current.radiusMeters).toBe(800)
   })
@@ -36,7 +42,7 @@ describe('useSettings', () => {
   it('re-renders when the store notifies', () => {
     const store = createSettingsDouble()
     const { result } = renderHook(() => useSettings(store as unknown as SettingsStore))
-    act(() => store.set({ showLabels: false }))
+    act(() =>{  store.set({ showLabels: false }); })
     expect(result.current.showLabels).toBe(false)
   })
 
@@ -50,7 +56,10 @@ describe('useSettings', () => {
 
   it('moves its subscription when it is handed a different store', () => {
     const first = createSettingsDouble()
-    const second = createSettingsDouble({ ...DEFAULT_SETTINGS, idleOpacity: 1 })
+    const second = createSettingsDouble({
+...DEFAULT_SETTINGS,
+idleOpacity: 1
+})
     const { rerender, result } = renderHook(
       ({ store }: { store: ReturnType<typeof createSettingsDouble> }) => useSettings(store as unknown as SettingsStore),
       { initialProps: { store: first } },

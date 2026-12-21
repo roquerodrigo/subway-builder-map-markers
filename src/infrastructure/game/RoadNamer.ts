@@ -65,7 +65,12 @@ export class RoadNamer {
   private roadsWithin(index: RoadIndex, [lng, lat]: Coordinate, radius: number): RoadSegment[] {
     let found: IndexedRoad[]
     try {
-      found = index.search({ maxX: lng + radius, maxY: lat + radius, minX: lng - radius, minY: lat - radius })
+      found = index.search({
+maxX: lng + radius,
+maxY: lat + radius,
+minX: lng - radius,
+minY: lat - radius
+})
     } catch {
       return []
     }

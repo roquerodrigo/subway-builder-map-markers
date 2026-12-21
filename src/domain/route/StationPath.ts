@@ -40,7 +40,10 @@ export function stationPath(points: Coordinate[], options: StationPathOptions = 
   const platformMeters = options.platformMeters ?? PLATFORM_LENGTH_METERS
   const samples = Math.max(options.samplesPerSegment ?? SAMPLES_PER_SEGMENT, 1)
   if (path.length === 0) {
-    return { path: [], platforms: [] }
+    return {
+path: [],
+platforms: []
+}
   }
 
   const local = localPlaneFor(path)

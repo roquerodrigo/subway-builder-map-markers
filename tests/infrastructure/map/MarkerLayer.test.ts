@@ -11,7 +11,10 @@ import type { FakeGlMap } from './fakeGlMap'
 
 import { createFakeGlMap, MAP_RECT_LEFT, MAP_RECT_TOP } from './fakeGlMap'
 
-const OPEN: MarkerLayerView = { opacity: 1, showLabels: true }
+const OPEN: MarkerLayerView = {
+opacity: 1,
+showLabels: true
+}
 
 interface BadgeParts {
   badge: HTMLElement
@@ -32,16 +35,32 @@ function badgesOf(map: FakeGlMap): BadgeParts[] {
   return Array.from(overlayOf(map).children).map((child) => {
     const root = child as HTMLElement
 
-    return { badge: root.children[0] as HTMLElement, label: root.children[1] as HTMLElement, root }
+    return {
+badge: root.children[0] as HTMLElement,
+label: root.children[1] as HTMLElement,
+root
+}
   })
 }
 
 function makeMarker(overrides: Partial<Marker> = {}): Marker {
-  return { color: '#ef4444', icon: 'station', id: 'alpha', label: 'Alpha', position: [1, 2], ...overrides }
+  return {
+color: '#ef4444',
+icon: 'station',
+id: 'alpha',
+label: 'Alpha',
+position: [1, 2],
+...overrides
+}
 }
 
 function movePointerTo(clientX: number, clientY: number): void {
-  window.dispatchEvent(new PointerEvent('pointermove', { bubbles: true, clientX, clientY, pointerId: 1 }))
+  window.dispatchEvent(new PointerEvent('pointermove', {
+bubbles: true,
+clientX,
+clientY,
+pointerId: 1
+}))
 }
 
 function overlayOf(map: FakeGlMap): HTMLElement {
@@ -69,7 +88,10 @@ function pressOn(target: HTMLElement, init: PointerEventInit = {}): PointerEvent
 }
 
 function releasePointer(type: 'pointercancel' | 'pointerup' = 'pointerup'): void {
-  window.dispatchEvent(new PointerEvent(type, { bubbles: true, pointerId: 1 }))
+  window.dispatchEvent(new PointerEvent(type, {
+bubbles: true,
+pointerId: 1
+}))
 }
 
 describe('MarkerLayer', () => {
@@ -97,7 +119,10 @@ describe('MarkerLayer', () => {
   }
 
   function makeLayer(overrides: Partial<MarkerLayerCallbacks> = {}): MarkerLayer {
-    return new MarkerLayer(() => currentMap, { ...callbacks, ...overrides })
+    return new MarkerLayer(() => currentMap, {
+...callbacks,
+...overrides
+})
   }
 
   beforeEach(() => {
@@ -113,7 +138,11 @@ describe('MarkerLayer', () => {
       return handle
     })
     vi.stubGlobal('cancelAnimationFrame', cancelFrame)
-    callbacks = { onClick: vi.fn(), onDragEnd: vi.fn(), onDragMove: vi.fn() }
+    callbacks = {
+onClick: vi.fn(),
+onDragEnd: vi.fn(),
+onDragMove: vi.fn()
+}
     map = createFakeGlMap()
     currentMap = map
   })
@@ -133,7 +162,10 @@ describe('MarkerLayer', () => {
     })
 
     it('gives every marker a badge and a label', () => {
-      makeLayer().render([makeMarker(), makeMarker({ id: 'beta', label: 'Beta' })], null, OPEN)
+      makeLayer().render([makeMarker(), makeMarker({
+id: 'beta',
+label: 'Beta'
+})], null, OPEN)
       const badges = badgesOf(map)
       expect(badges).toHaveLength(2)
       expect(badges[0].label.textContent).toBe('Alpha')
@@ -146,7 +178,10 @@ describe('MarkerLayer', () => {
     })
 
     it('paints the badge with the marker color and its icon glyph', () => {
-      makeLayer().render([makeMarker({ color: '#ef4444', icon: 'target' })], null, OPEN)
+      makeLayer().render([makeMarker({
+color: '#ef4444',
+icon: 'target'
+})], null, OPEN)
       const { badge } = badgesOf(map)[0]
       expect(badge.style.background).toBe(asCssColor('#ef4444'))
       expect(badge.querySelectorAll('circle')).toHaveLength(2)
@@ -158,13 +193,16 @@ describe('MarkerLayer', () => {
     })
 
     it('fades the whole overlay to the requested opacity', () => {
-      makeLayer().render([makeMarker()], null, { opacity: 0.35, showLabels: true })
+      makeLayer().render([makeMarker()], null, {
+opacity: 0.35,
+showLabels: true
+})
       expect(overlayOf(map).style.opacity).toBe('0.35')
     })
 
     it('does nothing at all while the game has no map', () => {
       currentMap = null
-      expect(() => makeLayer().render([makeMarker()], null, OPEN)).not.toThrow()
+      expect(() =>{  makeLayer().render([makeMarker()], null, OPEN); }).not.toThrow()
       expect(map.canvasContainer.children).toHaveLength(0)
     })
   })
@@ -193,7 +231,10 @@ describe('MarkerLayer', () => {
     })
 
     it('hides every label while names are turned off', () => {
-      makeLayer().render([makeMarker({ label: 'Alpha' })], null, { opacity: 1, showLabels: false })
+      makeLayer().render([makeMarker({ label: 'Alpha' })], null, {
+opacity: 1,
+showLabels: false
+})
       expect(badgesOf(map)[0].label.style.display).toBe('none')
     })
 
@@ -217,7 +258,10 @@ describe('MarkerLayer', () => {
       const layer = makeLayer()
       layer.render([makeMarker({ color: '#ef4444' })], null, OPEN)
       const before = badgesOf(map)[0].root
-      layer.render([makeMarker({ color: '#22c55e', label: 'Renamed' })], null, OPEN)
+      layer.render([makeMarker({
+color: '#22c55e',
+label: 'Renamed'
+})], null, OPEN)
       const after = badgesOf(map)[0]
       expect(after.root).toBe(before)
       expect(after.badge.style.background).toBe(asCssColor('#22c55e'))
@@ -253,7 +297,7 @@ describe('MarkerLayer', () => {
       layer.render([makeMarker()], null, OPEN)
       currentMap = null
       layer.render([makeMarker(), makeMarker({ id: 'beta' })], null, OPEN)
-      expect(() => map.emit('move')).not.toThrow()
+      expect(() =>{  map.emit('move'); }).not.toThrow()
       expect(badgesOf(map)).toHaveLength(1)
     })
   })
@@ -297,7 +341,7 @@ describe('MarkerLayer', () => {
 
     it('tolerates being toggled before anything is drawn', () => {
       const layer = makeLayer()
-      expect(() => layer.setInteractive(true)).not.toThrow()
+      expect(() =>{  layer.setInteractive(true); }).not.toThrow()
       layer.render([makeMarker()], null, OPEN)
       expect(overlayOf(map).style.zIndex).toBe('10')
     })
@@ -376,7 +420,11 @@ describe('MarkerLayer', () => {
       layer.render(markers, null, OPEN)
       const parts = badgesOf(map)[0]
 
-      return { badge: parts.badge, layer, root: parts.root }
+      return {
+badge: parts.badge,
+layer,
+root: parts.root
+}
     }
 
     // A pointer at these client coordinates lands on map pixel (500, 300), which the
@@ -386,7 +434,10 @@ describe('MarkerLayer', () => {
 
     it('reports the marker as it is dragged', () => {
       const { badge } = renderDraggable()
-      pressOn(badge, { clientX: 120, clientY: 10 })
+      pressOn(badge, {
+clientX: 120,
+clientY: 10
+})
       movePointerTo(DROP_CLIENT_X, DROP_CLIENT_Y)
       flushFrames()
       expect(callbacks.onDragMove).toHaveBeenCalledWith('alpha', [5, -3])
@@ -394,14 +445,20 @@ describe('MarkerLayer', () => {
 
     it('moves the badge under the cursor as it is dragged', () => {
       const { badge, root } = renderDraggable()
-      pressOn(badge, { clientX: 120, clientY: 10 })
+      pressOn(badge, {
+clientX: 120,
+clientY: 10
+})
       movePointerTo(DROP_CLIENT_X, DROP_CLIENT_Y)
       expect(root.style.transform).toBe('translate3d(500px, 300px, 0px)')
     })
 
     it('reports the final position when the drag ends', () => {
       const { badge } = renderDraggable()
-      pressOn(badge, { clientX: 120, clientY: 10 })
+      pressOn(badge, {
+clientX: 120,
+clientY: 10
+})
       movePointerTo(DROP_CLIENT_X, DROP_CLIENT_Y)
       flushFrames()
       releasePointer()
@@ -411,7 +468,10 @@ describe('MarkerLayer', () => {
 
     it('coalesces the moves of one frame into a single report', () => {
       const { badge } = renderDraggable()
-      pressOn(badge, { clientX: 120, clientY: 10 })
+      pressOn(badge, {
+clientX: 120,
+clientY: 10
+})
       movePointerTo(220, 110)
       movePointerTo(DROP_CLIENT_X, DROP_CLIENT_Y)
       flushFrames()
@@ -421,7 +481,10 @@ describe('MarkerLayer', () => {
 
     it('drops the pending frame when the drag ends before it runs', () => {
       const { badge } = renderDraggable()
-      pressOn(badge, { clientX: 120, clientY: 10 })
+      pressOn(badge, {
+clientX: 120,
+clientY: 10
+})
       movePointerTo(DROP_CLIENT_X, DROP_CLIENT_Y)
       releasePointer()
       expect(cancelFrame).toHaveBeenCalledTimes(1)
@@ -429,7 +492,10 @@ describe('MarkerLayer', () => {
 
     it('ends the drag when the pointer is cancelled', () => {
       const { badge } = renderDraggable()
-      pressOn(badge, { clientX: 120, clientY: 10 })
+      pressOn(badge, {
+clientX: 120,
+clientY: 10
+})
       movePointerTo(DROP_CLIENT_X, DROP_CLIENT_Y)
       releasePointer('pointercancel')
       expect(callbacks.onDragEnd).toHaveBeenCalledWith('alpha', [5, -3])
@@ -437,7 +503,10 @@ describe('MarkerLayer', () => {
 
     it('stops listening once the drag is over', () => {
       const { badge } = renderDraggable()
-      pressOn(badge, { clientX: 120, clientY: 10 })
+      pressOn(badge, {
+clientX: 120,
+clientY: 10
+})
       movePointerTo(DROP_CLIENT_X, DROP_CLIENT_Y)
       releasePointer()
       callbacks.onDragMove.mockClear()
@@ -448,7 +517,10 @@ describe('MarkerLayer', () => {
 
     it('holds the dragged badge still while the map moves under it', () => {
       const { badge, root } = renderDraggable()
-      pressOn(badge, { clientX: 120, clientY: 10 })
+      pressOn(badge, {
+clientX: 120,
+clientY: 10
+})
       movePointerTo(DROP_CLIENT_X, DROP_CLIENT_Y)
       map.pan(50, 50)
       map.emit('move')
@@ -457,16 +529,25 @@ describe('MarkerLayer', () => {
 
     it('leaves the dragged badge where the pointer is when the store re-renders', () => {
       const { badge, layer, root } = renderDraggable()
-      pressOn(badge, { clientX: 120, clientY: 10 })
+      pressOn(badge, {
+clientX: 120,
+clientY: 10
+})
       movePointerTo(DROP_CLIENT_X, DROP_CLIENT_Y)
-      layer.render([makeMarker({ color: '#22c55e', position: [5, -3] })], 'alpha', OPEN)
+      layer.render([makeMarker({
+color: '#22c55e',
+position: [5, -3]
+})], 'alpha', OPEN)
       expect(root.style.transform).toBe('translate3d(500px, 300px, 0px)')
       expect(badge.style.background).toBe(asCssColor('#22c55e'))
     })
 
     it('follows the map again once the drag is over', () => {
       const { badge, root } = renderDraggable()
-      pressOn(badge, { clientX: 120, clientY: 10 })
+      pressOn(badge, {
+clientX: 120,
+clientY: 10
+})
       movePointerTo(DROP_CLIENT_X, DROP_CLIENT_Y)
       releasePointer()
       map.emit('move')
@@ -485,7 +566,10 @@ describe('MarkerLayer', () => {
 
     it('selects the marker when the pointer does not move', () => {
       const badge = renderDraggable()
-      pressOn(badge, { clientX: 100, clientY: 100 })
+      pressOn(badge, {
+clientX: 100,
+clientY: 100
+})
       releasePointer()
       expect(callbacks.onClick).toHaveBeenCalledWith('alpha')
       expect(callbacks.onDragEnd).not.toHaveBeenCalled()
@@ -493,7 +577,10 @@ describe('MarkerLayer', () => {
 
     it('selects the marker when the pointer only wobbles within the threshold', () => {
       const badge = renderDraggable()
-      pressOn(badge, { clientX: 100, clientY: 100 })
+      pressOn(badge, {
+clientX: 100,
+clientY: 100
+})
       movePointerTo(102, 100)
       flushFrames()
       releasePointer()
@@ -503,7 +590,10 @@ describe('MarkerLayer', () => {
 
     it('treats a move past the threshold as a drag, not a click', () => {
       const badge = renderDraggable()
-      pressOn(badge, { clientX: 100, clientY: 100 })
+      pressOn(badge, {
+clientX: 100,
+clientY: 100
+})
       movePointerTo(110, 100)
       flushFrames()
       releasePointer()
@@ -523,7 +613,10 @@ describe('MarkerLayer', () => {
 
     it('disables the map pan for the duration of the drag', () => {
       const badge = renderDraggable()
-      pressOn(badge, { clientX: 100, clientY: 100 })
+      pressOn(badge, {
+clientX: 100,
+clientY: 100
+})
       expect(map.dragPan.disable).toHaveBeenCalledTimes(1)
       expect(map.dragPan.enable).not.toHaveBeenCalled()
       releasePointer()
@@ -534,14 +627,20 @@ describe('MarkerLayer', () => {
       const badge = renderDraggable()
       const onCanvas = vi.fn()
       map.canvasContainer.addEventListener('pointerdown', onCanvas)
-      const event = pressOn(badge, { clientX: 100, clientY: 100 })
+      const event = pressOn(badge, {
+clientX: 100,
+clientY: 100
+})
       expect(event.defaultPrevented).toBe(true)
       expect(onCanvas).not.toHaveBeenCalled()
     })
 
     it('shows a grabbing cursor while dragging and restores it on drop', () => {
       const badge = renderDraggable()
-      pressOn(badge, { clientX: 100, clientY: 100 })
+      pressOn(badge, {
+clientX: 100,
+clientY: 100
+})
       expect(badge.style.cursor).toBe('grabbing')
       releasePointer()
       expect(badge.style.cursor).toBe('grab')
@@ -552,7 +651,10 @@ describe('MarkerLayer', () => {
       layer.setInteractive(true)
       layer.render([makeMarker()], null, OPEN)
       const badge = badgesOf(map)[0].badge
-      pressOn(badge, { clientX: 100, clientY: 100 })
+      pressOn(badge, {
+clientX: 100,
+clientY: 100
+})
       layer.setInteractive(false)
       releasePointer()
       expect(badge.style.cursor).toBe('default')
@@ -560,7 +662,11 @@ describe('MarkerLayer', () => {
 
     it('ignores a press with a button other than the primary one', () => {
       const badge = renderDraggable()
-      pressOn(badge, { button: 2, clientX: 100, clientY: 100 })
+      pressOn(badge, {
+button: 2,
+clientX: 100,
+clientY: 100
+})
       releasePointer()
       expect(map.dragPan.disable).not.toHaveBeenCalled()
       expect(callbacks.onClick).not.toHaveBeenCalled()
@@ -569,7 +675,10 @@ describe('MarkerLayer', () => {
     it('ignores a press while the panel is closed', () => {
       const layer = makeLayer()
       layer.render([makeMarker()], null, OPEN)
-      pressOn(badgesOf(map)[0].badge, { clientX: 100, clientY: 100 })
+      pressOn(badgesOf(map)[0].badge, {
+clientX: 100,
+clientY: 100
+})
       releasePointer()
       expect(map.dragPan.disable).not.toHaveBeenCalled()
       expect(callbacks.onClick).not.toHaveBeenCalled()
@@ -583,7 +692,11 @@ describe('MarkerLayer', () => {
       prototype.releasePointerCapture = releasePointerCapture
       try {
         const badge = renderDraggable()
-        pressOn(badge, { clientX: 100, clientY: 100, pointerId: 7 })
+        pressOn(badge, {
+clientX: 100,
+clientY: 100,
+pointerId: 7
+})
         expect(setPointerCapture).toHaveBeenCalledWith(7)
         releasePointer()
         expect(releasePointerCapture).toHaveBeenCalledWith(1)
@@ -598,7 +711,10 @@ describe('MarkerLayer', () => {
     // abort the drag.
     it('drags on when the browser refuses to capture the pointer', () => {
       const badge = renderDraggable()
-      pressOn(badge, { clientX: 100, clientY: 100 })
+      pressOn(badge, {
+clientX: 100,
+clientY: 100
+})
       movePointerTo(110, 100)
       flushFrames()
       releasePointer()
@@ -616,7 +732,10 @@ describe('MarkerLayer', () => {
       layer.setInteractive(true)
       layer.render([makeMarker()], null, OPEN)
       const { badge, root } = badgesOf(map)[0]
-      pressOn(badge, { clientX: 120, clientY: 10 })
+      pressOn(badge, {
+clientX: 120,
+clientY: 10
+})
       movePointerTo(520, 310)
       flushFrames()
       releasePointer()
@@ -635,7 +754,10 @@ describe('MarkerLayer', () => {
       layer.setInteractive(true)
       layer.render([makeMarker()], null, OPEN)
       const { badge } = badgesOf(map)[0]
-      pressOn(badge, { clientX: 120, clientY: 10 })
+      pressOn(badge, {
+clientX: 120,
+clientY: 10
+})
       movePointerTo(520, 310)
       flushFrames()
       expect(callbacks.onDragMove).toHaveBeenCalledWith('alpha', [5, -3])

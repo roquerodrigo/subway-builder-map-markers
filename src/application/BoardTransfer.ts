@@ -25,15 +25,25 @@ export class BoardTransfer {
   exportBoard(): BoardExportOutcome {
     const markers = this.store.all()
     if (markers.length === 0) {
-      return { ok: false, reason: 'There are no markers to export.' }
+      return {
+ok: false,
+reason: 'There are no markers to export.'
+}
     }
     const exportedAt = this.clock()
     const city = this.cityCode()
-    const backup = boardBackupOf({ groups: this.store.groups(), markers }, city, exportedAt)
+    const backup = boardBackupOf({
+groups: this.store.groups(),
+markers
+}, city, exportedAt)
     const fileName = boardBackupFileName(city, exportedAt)
     this.saveFile(fileName, `${JSON.stringify(backup, null, 2)}\n`)
 
-    return { fileName, markers: markers.length, ok: true }
+    return {
+fileName,
+markers: markers.length,
+ok: true
+}
   }
 
   importBoard(contents: string): BoardImportOutcome {
@@ -41,7 +51,10 @@ export class BoardTransfer {
     try {
       raw = JSON.parse(contents)
     } catch {
-      return { ok: false, reason: 'This file is not valid JSON.' }
+      return {
+ok: false,
+reason: 'This file is not valid JSON.'
+}
     }
     const reading = readBoardBackup(raw)
     if (!reading.ok) {
@@ -49,6 +62,10 @@ export class BoardTransfer {
     }
     this.store.replaceBoard(reading.board)
 
-    return { folders: reading.board.groups.length, markers: reading.board.markers.length, ok: true }
+    return {
+folders: reading.board.groups.length,
+markers: reading.board.markers.length,
+ok: true
+}
   }
 }

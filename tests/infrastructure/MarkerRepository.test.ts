@@ -70,7 +70,13 @@ describe('MarkerRepository', () => {
   it('round-trips the markers and folders of a playthrough under their own keys', async () => {
     const storage = createMemoryStorage()
     const repository = new MarkerRepository(storage)
-    const folder = { color: null, hidden: false, id: 'group-1', markerIds: ['marker-1'], name: 'Line 1' }
+    const folder = {
+color: null,
+hidden: false,
+id: 'group-1',
+markerIds: ['marker-1'],
+name: 'Line 1'
+}
     await repository.saveForSession('session-a', [marker()], 'RMSP')
     await repository.saveGroupsForSession('session-a', [folder], 'RMSP')
     expect(await repository.loadForSession('session-a')).toEqual([marker()])
@@ -90,7 +96,11 @@ describe('MarkerRepository', () => {
     const storage = createMemoryStorage()
     const repository = new MarkerRepository(storage)
     await repository.saveForSave('save-a', [marker()], null)
-    expect(storage.entries.get('save:save-a')).toEqual({ markers: [marker()], savedAt: expect.any(Number), version: 1 })
+    expect(storage.entries.get('save:save-a')).toEqual({
+markers: [marker()],
+savedAt: expect.any(Number),
+version: 1
+})
   })
 
   it('reads nothing for a save that was never written', async () => {
@@ -121,7 +131,10 @@ describe('MarkerRepository', () => {
   it('discards a payload written by an unknown schema version', async () => {
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
     const storage = createMemoryStorage()
-    storage.entries.set('save:save-a', { markers: [marker()], version: 99 })
+    storage.entries.set('save:save-a', {
+markers: [marker()],
+version: 99
+})
     const repository = new MarkerRepository(storage)
     expect(await repository.loadForSave('save-a')).toEqual([])
     expect(warn).toHaveBeenCalled()
@@ -130,7 +143,10 @@ describe('MarkerRepository', () => {
   it('discards a payload whose markers are not a list', async () => {
     vi.spyOn(console, 'warn').mockImplementation(() => {})
     const storage = createMemoryStorage()
-    storage.entries.set('recent:sao-paulo', { markers: 'not a list', version: 1 })
+    storage.entries.set('recent:sao-paulo', {
+markers: 'not a list',
+version: 1
+})
     const repository = new MarkerRepository(storage)
     expect(await repository.loadRecent('sao-paulo')).toEqual([])
   })
@@ -158,7 +174,10 @@ describe('MarkerRepository', () => {
   it('heals a marker whose icon is unknown', async () => {
     const storage = createMemoryStorage()
     storage.entries.set('save:save-a', {
-      markers: [{ ...marker(), icon: 'no-such-icon' }],
+      markers: [{
+...marker(),
+icon: 'no-such-icon'
+}],
       version: 1,
     })
     const repository = new MarkerRepository(storage)
@@ -169,7 +188,11 @@ describe('MarkerRepository', () => {
   it('heals a marker whose optional fields are missing or mistyped', async () => {
     const storage = createMemoryStorage()
     storage.entries.set('save:save-a', {
-      markers: [{ color: 7, label: null, position: [-46.6, -23.5] }],
+      markers: [{
+color: 7,
+label: null,
+position: [-46.6, -23.5]
+}],
       version: 1,
     })
     const repository = new MarkerRepository(storage)
@@ -186,7 +209,10 @@ describe('MarkerRepository', () => {
   it('keeps the id of a marker that already has one', async () => {
     const storage = createMemoryStorage()
     storage.entries.set('save:save-a', {
-      markers: [{ ...marker(), id: 'kept-id' }],
+      markers: [{
+...marker(),
+id: 'kept-id'
+}],
       version: 1,
     })
     const repository = new MarkerRepository(storage)
@@ -196,8 +222,14 @@ describe('MarkerRepository', () => {
 
   it('copies the position instead of holding on to the stored array', async () => {
     const storage = createMemoryStorage()
-    const stored = { ...marker(), position: [1, 2] }
-    storage.entries.set('save:save-a', { markers: [stored], version: 1 })
+    const stored = {
+...marker(),
+position: [1, 2]
+}
+    storage.entries.set('save:save-a', {
+markers: [stored],
+version: 1
+})
     const repository = new MarkerRepository(storage)
     const [loaded] = await repository.loadForSave('save-a')
     expect(loaded.position).not.toBe(stored.position)

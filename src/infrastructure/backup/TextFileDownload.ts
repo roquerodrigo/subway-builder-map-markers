@@ -11,5 +11,5 @@ export const downloadTextFile: SaveTextFile = (fileName, contents) => {
   document.body.appendChild(link)
   link.click()
   link.remove()
-  setTimeout(() => URL.revokeObjectURL(url), 0)
+  setTimeout(() =>{  URL.revokeObjectURL(url); }, 0)
 }

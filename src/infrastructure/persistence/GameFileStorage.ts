@@ -55,7 +55,7 @@ export function createGameFileStorage(): ModStorage | null {
     get: async <T>(key: string, fallback: T): Promise<T> => {
       const response = await call(GET, key)
 
-      return response && response.value !== undefined ? (response.value as T) : fallback
+      return response?.value !== undefined ? (response.value as T) : fallback
     },
     keys: async () => {
       const response = await call(KEYS)

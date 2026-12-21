@@ -65,8 +65,12 @@ const fh = fs.openSync(logPath, "w");
 
 const port = process.env.SB_DEBUG_PORT || "9222";
 const child = spawn(exe, [`--remote-debugging-port=${port}`, "--control"], {
-  env: { ...process.env, DEBUG_PROD: "true", SB_CONTROL: "1" },
   detached: true,
+  env: {
+...process.env,
+DEBUG_PROD: "true",
+SB_CONTROL: "1"
+},
   stdio: ["ignore", fh, fh],
 });
 child.unref();

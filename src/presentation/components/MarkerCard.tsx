@@ -49,8 +49,16 @@ export interface MarkerCardProps {
 // free, where a clickable <div> wrapped around the actual controls would have to fake
 // both. The controls sit on the layer above it, so each still takes its own click and
 // only the space between them reaches the button.
-const CENTRE_BACKDROP = { inset: 0, marginTop: 0, position: 'absolute', zIndex: 0 } as const
-const CONTROL_LAYER = { position: 'relative', zIndex: 1 } as const
+const CENTRE_BACKDROP = {
+inset: 0,
+marginTop: 0,
+position: 'absolute',
+zIndex: 0
+} as const
+const CONTROL_LAYER = {
+position: 'relative',
+zIndex: 1
+} as const
 
 // One marker's controls: its badge, an editable label, color + icon pickers, the
 // folders it is on, and a remove action. Clicking any empty part of the card centres
@@ -67,7 +75,7 @@ export function MarkerCard(
   // name until you ask for the rest. Selecting one opens it — that is how clicking a
   // badge on the map lands you on its settings — and the toggle still wins afterwards.
   const [showDetails, setShowDetails] = React.useState(selected)
-  React.useEffect(() => setShowDetails(selected), [selected])
+  React.useEffect(() =>{  setShowDetails(selected); }, [selected])
 
   // Selection usually starts on the map (clicking or dropping a badge), and the
   // matching card is often scrolled out of sight — highlighting it there would be
@@ -105,7 +113,7 @@ export function MarkerCard(
         <input
           aria-label="Marker name"
           className="min-w-0 flex-1 rounded-md border border-border bg-primary/5 px-2 py-1 text-sm"
-          onChange={(event) => onUpdate({ label: event.target.value })}
+          onChange={(event) =>{  onUpdate({ label: event.target.value }); }}
           placeholder="Unnamed"
           value={marker.label}
         />
@@ -125,7 +133,10 @@ export function MarkerCard(
             height="14"
             stroke="currentColor"
             strokeWidth="2.5"
-            style={{ transform: showDetails ? 'none' : 'rotate(-90deg)', transition: 'transform 120ms ease' }}
+            style={{
+transform: showDetails ? 'none' : 'rotate(-90deg)',
+transition: 'transform 120ms ease'
+}}
             viewBox="0 0 24 24"
             width="14"
           >
@@ -153,10 +164,10 @@ export function MarkerCard(
           (
             <>
               <div style={CONTROL_LAYER}>
-                <ColorSwatches onChange={(color) => onUpdate({ color })} value={marker.color} />
+                <ColorSwatches onChange={(color) =>{  onUpdate({ color }); }} value={marker.color} />
               </div>
               <div style={CONTROL_LAYER}>
-                <IconPicker color={marker.color} onChange={(icon) => onUpdate({ icon })} value={marker.icon} />
+                <IconPicker color={marker.color} onChange={(icon) =>{  onUpdate({ icon }); }} value={marker.icon} />
               </div>
             </>
           ) :
@@ -241,7 +252,10 @@ export function MarkerCard(
 // land against. Both are box-shadows, so a card that is selected and hovered keeps
 // showing the selection under the line.
 function cardStyle(color: string, selected: boolean, drag: MarkerCardDrag | undefined): Record<string, string> {
-  const style: Record<string, string> = { position: 'relative', ...(selected ? selectedCardStyle(color) : {}) }
+  const style: Record<string, string> = {
+position: 'relative',
+...(selected ? selectedCardStyle(color) : {})
+}
   if (drag?.hint) {
     style.boxShadow = [style.boxShadow, dropIndicatorShadow(drag.hint)].filter(Boolean).join(', ')
   }

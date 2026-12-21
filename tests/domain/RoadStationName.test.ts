@@ -7,8 +7,14 @@ import { formatRoadName, ROAD_SEARCH_RADII, stationNameFromRoads } from '@/domai
 
 const AT: Coordinate = [0, 0]
 // A degree is ~111 km, so these sit within the first search radius (~110 m).
-const NORTH_SOUTH: RoadSegment = { coordinates: [[0.0002, -0.0005], [0.0002, 0.0005]], name: 'Cross Street' }
-const EAST_WEST: RoadSegment = { coordinates: [[-0.0005, 0.0001], [0.0005, 0.0001]], name: 'Along Avenue' }
+const NORTH_SOUTH: RoadSegment = {
+coordinates: [[0.0002, -0.0005], [0.0002, 0.0005]],
+name: 'Cross Street'
+}
+const EAST_WEST: RoadSegment = {
+coordinates: [[-0.0005, 0.0001], [0.0005, 0.0001]],
+name: 'Along Avenue'
+}
 
 function found(...radii: RoadSegment[][]): (radius: number) => RoadSegment[] {
   return (radius) => radii[ROAD_SEARCH_RADII.indexOf(radius)] ?? []
@@ -28,7 +34,10 @@ describe('stationNameFromRoads', () => {
   })
 
   it('takes the nearest cross street when several cross', () => {
-    const far: RoadSegment = { coordinates: [[0.004, -0.0005], [0.004, 0.0005]], name: 'Far Street' }
+    const far: RoadSegment = {
+coordinates: [[0.004, -0.0005], [0.004, 0.0005]],
+name: 'Far Street'
+}
     expect(stationNameFromRoads(AT, 90, found([NORTH_SOUTH, far]))).toBe('Cross St')
   })
 
@@ -43,31 +52,49 @@ describe('stationNameFromRoads', () => {
   })
 
   it('ignores a road with no name and one with no shape', () => {
-    const nameless: RoadSegment = { coordinates: [[0, 0], [0, 0.001]], name: '' }
-    const shapeless: RoadSegment = { coordinates: [[0, 0]], name: 'Shapeless Street' }
+    const nameless: RoadSegment = {
+coordinates: [[0, 0], [0, 0.001]],
+name: ''
+}
+    const shapeless: RoadSegment = {
+coordinates: [[0, 0]],
+name: 'Shapeless Street'
+}
     expect(stationNameFromRoads(AT, null, found([nameless, shapeless]))).toBeNull()
   })
 
   // A name that is nothing but a suffix names nothing.
   it('skips a road whose whole name is a suffix', () => {
-    const suffix: RoadSegment = { ...NORTH_SOUTH, name: 'Street' }
+    const suffix: RoadSegment = {
+...NORTH_SOUTH,
+name: 'Street'
+}
     expect(stationNameFromRoads(AT, null, found([suffix, EAST_WEST]))).toBe('Along Av')
   })
 
   it('abbreviates the name it returns', () => {
-    const road: RoadSegment = { ...EAST_WEST, name: '42nd Street Extension' }
+    const road: RoadSegment = {
+...EAST_WEST,
+name: '42nd Street Extension'
+}
     expect(stationNameFromRoads(AT, null, found([road]))).toBe('42 St')
   })
 
   it('names a station on the game office doorstep after the office as well', () => {
     const office: Coordinate = [-73.99634494754109, 40.71334326185537]
-    const road: RoadSegment = { coordinates: [[-73.9965, 40.7132], [-73.9962, 40.7135]], name: 'Canal Street' }
+    const road: RoadSegment = {
+coordinates: [[-73.9965, 40.7132], [-73.9962, 40.7135]],
+name: 'Canal Street'
+}
     expect(stationNameFromRoads(office, null, () => [road])).toBe('Canal St - Subway Builder')
   })
 })
 
 describe('stationNameFromRoads under the intersection scheme', () => {
-  const OTHER_CROSS: RoadSegment = { coordinates: [[0.0009, -0.0005], [0.0009, 0.0005]], name: 'Far Street' }
+  const OTHER_CROSS: RoadSegment = {
+coordinates: [[0.0009, -0.0005], [0.0009, 0.0005]],
+name: 'Far Street'
+}
 
   it('names the station after the nearest crossing of two roads', () => {
     expect(stationNameFromRoads(AT, 90, found([EAST_WEST, NORTH_SOUTH, OTHER_CROSS]), 'intersection'))
@@ -75,12 +102,18 @@ describe('stationNameFromRoads under the intersection scheme', () => {
   })
 
   it('ignores two pieces of the same road meeting', () => {
-    const otherPiece: RoadSegment = { ...NORTH_SOUTH, coordinates: [[-0.0005, 0.0001], [0.0005, 0.0001]] }
+    const otherPiece: RoadSegment = {
+...NORTH_SOUTH,
+coordinates: [[-0.0005, 0.0001], [0.0005, 0.0001]]
+}
     expect(stationNameFromRoads(AT, 0, found([NORTH_SOUTH, otherPiece]), 'intersection')).toBe('Cross St')
   })
 
   it('falls back to the cross street where no two roads cross', () => {
-    const parallel: RoadSegment = { coordinates: [[-0.0005, 0.0003], [0.0005, 0.0003]], name: 'Parallel Road' }
+    const parallel: RoadSegment = {
+coordinates: [[-0.0005, 0.0003], [0.0005, 0.0003]],
+name: 'Parallel Road'
+}
     expect(stationNameFromRoads(AT, 0, found([EAST_WEST, parallel]), 'intersection')).toBe('Along Av')
   })
 

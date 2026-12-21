@@ -20,11 +20,11 @@ function createControllerDouble() {
   let placing = false
   const setPlacing = (next: boolean): void => {
     placing = next
-    listeners.forEach((listener) => listener(next))
+    listeners.forEach((listener) =>{  listener(next); })
   }
 
   return {
-    cancelPlacement: vi.fn(() => setPlacing(false)),
+    cancelPlacement: vi.fn(() =>{  setPlacing(false); }),
     focus: vi.fn(),
     isPlacing: () => placing,
     onPlacementChange: (listener: (placing: boolean) => void) => {
@@ -34,12 +34,18 @@ function createControllerDouble() {
     },
     setOpenFolder: vi.fn(),
     setPanelOpen: vi.fn(),
-    togglePlacement: vi.fn(() => setPlacing(!placing)),
+    togglePlacement: vi.fn(() =>{  setPlacing(!placing); }),
   }
 }
 
 function createMarker(id: string, label: string): Marker {
-  return { color: '#ef4444', icon: 'station', id, label, position: [-46.63, -23.55] }
+  return {
+color: '#ef4444',
+icon: 'station',
+id,
+label,
+position: [-46.63, -23.55]
+}
 }
 
 function createSettingsDouble() {
@@ -54,8 +60,11 @@ function createSettingsDouble() {
       return () => listeners.delete(listener)
     },
     update: vi.fn((patch: Partial<MarkerSettings>) => {
-      settings = { ...settings, ...patch }
-      listeners.forEach((listener) => listener())
+      settings = {
+...settings,
+...patch
+}
+      listeners.forEach((listener) =>{  listener(); })
     }),
   }
 }
@@ -65,11 +74,17 @@ function createStoreDouble(initial: Marker[] = [], initialGroups: MarkerGroup[] 
   let markers = initial
   let groups = initialGroups
   let selectedId: null | string = null
-  const notify = (): void => listeners.forEach((listener) => listener())
+  const notify = (): void =>{  listeners.forEach((listener) =>{  listener(); }); }
 
   return {
     addGroup: vi.fn((name: string) => {
-      const group: MarkerGroup = { color: null, hidden: false, id: `g${groups.length + 1}`, markerIds: [], name }
+      const group: MarkerGroup = {
+color: null,
+hidden: false,
+id: `g${groups.length + 1}`,
+markerIds: [],
+name
+}
       groups = [...groups, group]
       notify()
 
@@ -103,7 +118,10 @@ function createStoreDouble(initial: Marker[] = [], initialGroups: MarkerGroup[] 
       return () => listeners.delete(listener)
     },
     toggleGroupHidden: vi.fn((id: string) => {
-      groups = groups.map((group) => (group.id === id ? { ...group, hidden: !group.hidden } : group))
+      groups = groups.map((group) => (group.id === id ? {
+...group,
+hidden: !group.hidden
+} : group))
       notify()
     }),
     update: vi.fn(),
@@ -119,12 +137,21 @@ function renderPanel(markers: Marker[] = [], groups: MarkerGroup[] = []) {
     controller: controller as unknown as MapMarkersController,
     settings: settings as unknown as SettingsStore,
     store: store as unknown as MarkerStore,
-    transfer: { boardSize: vi.fn(() => 0), exportBoard: vi.fn(), importBoard: vi.fn() } as unknown as BoardTransfer,
+    transfer: {
+boardSize: vi.fn(() => 0),
+exportBoard: vi.fn(),
+importBoard: vi.fn()
+} as unknown as BoardTransfer,
   } satisfies PanelDependencies
   const MarkersPanel = createMarkersPanel(dependencies)
   const view = render(<MarkersPanel />)
 
-  return { controller, settings, store, view }
+  return {
+controller,
+settings,
+store,
+view
+}
 }
 
 const addButtonName = 'Add marker'
@@ -331,7 +358,13 @@ describe('MarkersPanel remove all', () => {
 })
 
 describe('MarkersPanel folders', () => {
-  const line1: MarkerGroup = { color: '#0a4d9c', hidden: false, id: 'g1', markerIds: ['a'], name: 'Line 1' }
+  const line1: MarkerGroup = {
+color: '#0a4d9c',
+hidden: false,
+id: 'g1',
+markerIds: ['a'],
+name: 'Line 1'
+}
 
   function grouped(id: string, label: string): Marker {
     return createMarker(id, label)
@@ -360,7 +393,13 @@ describe('MarkersPanel folders', () => {
   })
 
   it('shows one folder at a time', () => {
-    const line2: MarkerGroup = { color: null, hidden: false, id: 'g2', markerIds: ['b'], name: 'Line 2' }
+    const line2: MarkerGroup = {
+color: null,
+hidden: false,
+id: 'g2',
+markerIds: ['b'],
+name: 'Line 2'
+}
     renderPanel([grouped('a', 'Central'), grouped('b', 'Sé')], [line1, line2])
     fireEvent.click(screen.getAllByRole('button', { name: 'Open folder' })[0])
     expect(screen.getAllByLabelText('Marker name')).toHaveLength(1)
@@ -372,14 +411,14 @@ describe('MarkersPanel folders', () => {
   it('follows the selection into the folder holding that marker', () => {
     const { store } = renderPanel([grouped('a', 'Central')], [line1])
     expect(screen.queryByLabelText('Marker name')).toBeNull()
-    act(() => store.select('a'))
+    act(() =>{  store.select('a'); })
     expect(screen.getByLabelText('Marker name')).toBeDefined()
   })
 
   it('comes back out when a marker no folder holds is selected', () => {
     const { store } = renderPanel([grouped('a', 'Central'), createMarker('loose', 'Loose')], [line1])
     fireEvent.click(screen.getByRole('button', { name: 'Open folder' }))
-    act(() => store.select('loose'))
+    act(() =>{  store.select('loose'); })
     expect(screen.getByRole('button', { name: 'Open folder' })).toBeDefined()
   })
 
@@ -453,7 +492,13 @@ describe('MarkersPanel folders', () => {
 
   // The card lists every line a station is on, and each chip is a way into that line.
   it('follows a folder chip on a card into that folder', () => {
-    const line2: MarkerGroup = { color: null, hidden: false, id: 'g2', markerIds: ['a'], name: 'Line 2' }
+    const line2: MarkerGroup = {
+color: null,
+hidden: false,
+id: 'g2',
+markerIds: ['a'],
+name: 'Line 2'
+}
     renderPanel([grouped('a', 'Central')], [line1, line2])
     fireEvent.click(screen.getAllByRole('button', { name: 'Open folder' })[0])
     fireEvent.click(screen.getAllByRole('button', { name: 'Show marker settings' })[0])
@@ -464,7 +509,13 @@ describe('MarkersPanel folders', () => {
   // An interchange is on every line that stops there, so a card can join a second
   // folder without leaving the first.
   it('puts a marker on a second folder from its card', () => {
-    const line2: MarkerGroup = { color: null, hidden: false, id: 'g2', markerIds: [], name: 'Line 2' }
+    const line2: MarkerGroup = {
+color: null,
+hidden: false,
+id: 'g2',
+markerIds: [],
+name: 'Line 2'
+}
     const { store } = renderPanel([grouped('a', 'Central')], [line1, line2])
     fireEvent.click(screen.getAllByRole('button', { name: 'Open folder' })[0])
     fireEvent.click(screen.getAllByRole('button', { name: 'Show marker settings' })[0])
@@ -474,8 +525,20 @@ describe('MarkersPanel folders', () => {
 })
 
 describe('MarkersPanel reordering', () => {
-  const line1: MarkerGroup = { color: '#0a4d9c', hidden: false, id: 'g1', markerIds: ['b'], name: 'Line 1' }
-  const line2: MarkerGroup = { color: '#e11d48', hidden: false, id: 'g2', markerIds: [], name: 'Line 2' }
+  const line1: MarkerGroup = {
+color: '#0a4d9c',
+hidden: false,
+id: 'g1',
+markerIds: ['b'],
+name: 'Line 1'
+}
+  const line2: MarkerGroup = {
+color: '#e11d48',
+hidden: false,
+id: 'g2',
+markerIds: [],
+name: 'Line 2'
+}
 
   function grouped(id: string, label: string): Marker {
     return createMarker(id, label)
@@ -486,7 +549,10 @@ describe('MarkersPanel reordering', () => {
   // a `clientY` passed to fireEvent never reaches the handler — it has to be defined on
   // the native event, which React then copies onto the synthetic one.
   function dropAt(element: HTMLElement, clientY: number, height = 100): void {
-    vi.spyOn(element, 'getBoundingClientRect').mockReturnValue({ height, top: 0 } as DOMRect)
+    vi.spyOn(element, 'getBoundingClientRect').mockReturnValue({
+height,
+top: 0
+} as DOMRect)
     const event = createEvent.drop(element)
     Object.defineProperty(event, 'clientY', { value: clientY })
     fireEvent(element, event)
@@ -509,8 +575,15 @@ describe('MarkersPanel reordering', () => {
     startDragging('Reorder marker', 0)
     dropAt(cards()[1], 80)
     expect(store.moveMarker).toHaveBeenCalledWith(
-      { from: null, markerId: 'a', to: null },
-      { id: 'b', side: 'after' },
+      {
+from: null,
+markerId: 'a',
+to: null
+},
+      {
+id: 'b',
+side: 'after'
+},
     )
   })
 
@@ -519,8 +592,15 @@ describe('MarkersPanel reordering', () => {
     startDragging('Reorder marker', 1)
     dropAt(cards()[0], 10)
     expect(store.moveMarker).toHaveBeenCalledWith(
-      { from: null, markerId: 'b', to: null },
-      { id: 'a', side: 'before' },
+      {
+from: null,
+markerId: 'b',
+to: null
+},
+      {
+id: 'a',
+side: 'before'
+},
     )
   })
 
@@ -529,8 +609,15 @@ describe('MarkersPanel reordering', () => {
     startDragging('Reorder marker', 0)
     dropAt(cards()[0], 80)
     expect(store.moveMarker).toHaveBeenCalledWith(
-      { from: null, markerId: 'a', to: null },
-      { id: 'a', side: 'after' },
+      {
+from: null,
+markerId: 'a',
+to: null
+},
+      {
+id: 'a',
+side: 'after'
+},
     )
   })
 
@@ -538,7 +625,11 @@ describe('MarkersPanel reordering', () => {
     const { store } = renderPanel([createMarker('a', 'Central'), grouped('b', 'Sé')], [line1])
     startDragging('Reorder marker', 0)
     dropAt(screen.getByLabelText('Folder name').closest('div') as HTMLElement, 0)
-    expect(store.moveMarker).toHaveBeenCalledWith({ from: null, markerId: 'a', to: 'g1' })
+    expect(store.moveMarker).toHaveBeenCalledWith({
+from: null,
+markerId: 'a',
+to: 'g1'
+})
   })
 
   // The drag started inside the folder, so that is the line the marker leaves.
@@ -549,7 +640,11 @@ describe('MarkersPanel reordering', () => {
     startDragging('Reorder marker', 0)
     fireEvent.click(screen.getByRole('button', { name: 'Back to folders' }))
     dropAt(screen.getByText('Ungrouped').parentElement as HTMLElement, 0)
-    expect(store.moveMarker).toHaveBeenCalledWith({ from: 'g1', markerId: 'b', to: null })
+    expect(store.moveMarker).toHaveBeenCalledWith({
+from: 'g1',
+markerId: 'b',
+to: null
+})
   })
 
   it('reorders folders against each other', () => {
@@ -578,7 +673,13 @@ describe('MarkersPanel reordering', () => {
 })
 
 describe('MarkersPanel reordering feedback', () => {
-  const line1: MarkerGroup = { color: '#0a4d9c', hidden: false, id: 'g1', markerIds: ['a'], name: 'Line 1' }
+  const line1: MarkerGroup = {
+color: '#0a4d9c',
+hidden: false,
+id: 'g1',
+markerIds: ['a'],
+name: 'Line 1'
+}
 
   function grouped(id: string, label: string): Marker {
     return createMarker(id, label)
@@ -591,14 +692,20 @@ describe('MarkersPanel reordering feedback', () => {
   }
 
   function dragOver(element: HTMLElement, clientY: number, height = 100): void {
-    vi.spyOn(element, 'getBoundingClientRect').mockReturnValue({ height, top: 0 } as DOMRect)
+    vi.spyOn(element, 'getBoundingClientRect').mockReturnValue({
+height,
+top: 0
+} as DOMRect)
     const event = createEvent.dragOver(element)
     Object.defineProperty(event, 'clientY', { value: clientY })
     fireEvent(element, event)
   }
 
   function startDragging(name: string, index: number) {
-    const dataTransfer = { effectAllowed: 'none', setData: vi.fn() }
+    const dataTransfer = {
+effectAllowed: 'none',
+setData: vi.fn()
+}
     fireEvent.dragStart(screen.getAllByRole('button', { name })[index], { dataTransfer })
 
     return dataTransfer
@@ -666,7 +773,13 @@ describe('MarkersPanel reordering feedback', () => {
   // The card offers a place in the middle of the folder; the folder offers its end.
   // Only one of them can be showing.
   it('does not light up the folder while a card offers the drop', () => {
-    const empty: MarkerGroup = { color: null, hidden: false, id: 'g9', markerIds: [], name: 'Line 9' }
+    const empty: MarkerGroup = {
+color: null,
+hidden: false,
+id: 'g9',
+markerIds: [],
+name: 'Line 9'
+}
     renderPanel([createMarker('a', 'Central'), createMarker('b', 'Sé')], [empty])
     const section = screen.getByLabelText('Folder name').closest('div') as HTMLElement
     startDragging('Reorder marker', 0)
@@ -675,7 +788,13 @@ describe('MarkersPanel reordering feedback', () => {
   })
 
   it('outlines the ungrouped list when a marker is dragged over it', () => {
-    const empty: MarkerGroup = { color: null, hidden: false, id: 'g9', markerIds: [], name: 'Line 9' }
+    const empty: MarkerGroup = {
+color: null,
+hidden: false,
+id: 'g9',
+markerIds: [],
+name: 'Line 9'
+}
     renderPanel([createMarker('a', 'Central')], [empty])
     startDragging('Reorder marker', 0)
     const ungrouped = screen.getByText('Ungrouped').parentElement as HTMLElement

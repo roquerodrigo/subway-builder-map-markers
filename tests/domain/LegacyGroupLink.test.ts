@@ -6,11 +6,24 @@ import type { Marker } from '@/domain/marker/Marker'
 import { withLegacyGroupIds, withSequencesFromLegacy } from '@/domain/group/LegacyGroupLink'
 
 function group(id: string, markerIds: string[] = []): MarkerGroup {
-  return { color: null, hidden: false, id, markerIds, name: id }
+  return {
+color: null,
+hidden: false,
+id,
+markerIds,
+name: id
+}
 }
 
 function marker(id: string, groupId?: null | string): Marker {
-  return { color: '#fff', groupId, icon: 'station', id, label: id, position: [0, 0] }
+  return {
+color: '#fff',
+groupId,
+icon: 'station',
+id,
+label: id,
+position: [0, 0]
+}
 }
 
 describe('withSequencesFromLegacy', () => {

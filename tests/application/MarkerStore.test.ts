@@ -18,7 +18,11 @@ function createFixture() {
   const session = new GameSession({}, { getState: () => state })
   const repository = new MarkerRepository(createModStorage())
 
-  return { repository, state, store: new MarkerStore(repository, session) }
+  return {
+repository,
+state,
+store: new MarkerStore(repository, session)
+}
 }
 
 function labelsOf(markers: Marker[]): string[] {
@@ -31,7 +35,13 @@ function playing(state: GameStateSnapshot, saveId: null | string, cityCode: null
 }
 
 function storedMarker(label: string): Marker {
-  return { color: '#ef4444', icon: 'station', id: `id-${label}`, label, position: [-46.6, -23.5] }
+  return {
+color: '#ef4444',
+icon: 'station',
+id: `id-${label}`,
+label,
+position: [-46.6, -23.5]
+}
 }
 
 beforeEach(() => {
@@ -103,8 +113,15 @@ describe('MarkerStore', () => {
       const { store } = createFixture()
       const first = store.add([0, 0])
       const second = store.add([1, 1])
-      store.update(first.id, { color: '#000000', label: 'Renamed' })
-      expect(store.all()).toEqual([{ ...first, color: '#000000', label: 'Renamed' }, second])
+      store.update(first.id, {
+color: '#000000',
+label: 'Renamed'
+})
+      expect(store.all()).toEqual([{
+...first,
+color: '#000000',
+label: 'Renamed'
+}, second])
     })
 
     it('ignores an update of an id it does not know', () => {
@@ -225,7 +242,10 @@ describe('MarkerStore', () => {
       expect(saveForSave).toHaveBeenCalledTimes(1)
       expect(saveRecent).toHaveBeenCalledTimes(1)
       expect(await repository.loadForSave('/saves/a.metro')).toEqual([
-        { ...marker, position: [4, 0] },
+        {
+...marker,
+position: [4, 0]
+},
       ])
     })
 

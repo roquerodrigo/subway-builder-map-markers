@@ -96,7 +96,10 @@ export function crossingsOf(one: Coordinate[], other: Coordinate[]): Coordinate[
   while (events.size > 0) {
     const event = events.pop() as SweepEvent
     if (event.isLeftEndpoint) {
-      const segment: Segment = { left: event, right: event.other }
+      const segment: Segment = {
+left: event,
+right: event.other
+}
       for (const activeSegment of active.items) {
         if (activeSegment.left.roadIndex === event.roadIndex) {
           continue
@@ -139,8 +142,20 @@ function leftmostEventFirst(one: SweepEvent, other: SweepEvent): number {
 
 function queueSegments(road: Coordinate[], roadIndex: number, events: BinaryHeap<SweepEvent>): void {
   for (let index = 0; index < road.length - 1; index++) {
-    const start = { point: { x: road[index][0], y: road[index][1] }, roadIndex } as SweepEvent
-    const end = { point: { x: road[index + 1][0], y: road[index + 1][1] }, roadIndex } as SweepEvent
+    const start = {
+point: {
+x: road[index][0],
+y: road[index][1]
+},
+roadIndex
+} as SweepEvent
+    const end = {
+point: {
+x: road[index + 1][0],
+y: road[index + 1][1]
+},
+roadIndex
+} as SweepEvent
     start.other = end
     end.other = start
     start.isLeftEndpoint = leftmostEventFirst(start, end) <= 0

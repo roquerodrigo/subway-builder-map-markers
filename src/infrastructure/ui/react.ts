@@ -19,4 +19,4 @@ export const React = hostReact as ReactModule
 export const h = hostReact?.createElement as ReactModule['createElement']
 export const Fragment = hostReact?.Fragment as ReactModule['Fragment']
 
-export const isReactAvailable = (): boolean => !!hostReact && typeof h === 'function'
+export const isReactAvailable = (): boolean => Boolean(hostReact) && typeof h === 'function'

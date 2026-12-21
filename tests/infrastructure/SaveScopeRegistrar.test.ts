@@ -40,7 +40,10 @@ function recordHooks(names: string[] = ALL_HOOKS): HookRecorder {
     }
   }
 
-  return { hooks, registered }
+  return {
+hooks,
+registered
+}
 }
 
 let fixture: ReturnType<typeof createStoreSpies>
@@ -63,7 +66,7 @@ describe('SaveScopeRegistrar', () => {
   })
 
   it('does nothing when the game exposes no hooks at all', () => {
-    expect(() => new SaveScopeRegistrar({}, fixture.store, onSynced).install()).not.toThrow()
+    expect(() =>{  new SaveScopeRegistrar({}, fixture.store, onSynced).install(); }).not.toThrow()
     expect(fixture.sync).not.toHaveBeenCalled()
   })
 
@@ -78,7 +81,7 @@ describe('SaveScopeRegistrar', () => {
     hooks.onGameInit = () => {
       throw new Error('hook rejected the listener')
     }
-    expect(() => new SaveScopeRegistrar({ hooks }, fixture.store, onSynced).install()).not.toThrow()
+    expect(() =>{  new SaveScopeRegistrar({ hooks }, fixture.store, onSynced).install(); }).not.toThrow()
     expect([...registered.keys()]).toEqual(SYNC_HOOKS)
   })
 

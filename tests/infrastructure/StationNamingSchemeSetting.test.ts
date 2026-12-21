@@ -3,7 +3,10 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { StationNamingSchemeSetting } from '@/infrastructure/game/StationNamingSchemeSetting'
 
 function withBridge(getSetting?: (key: string) => Promise<unknown>): void {
-  window.electron = { getSetting, invoke: vi.fn() }
+  window.electron = {
+getSetting,
+invoke: vi.fn()
+}
 }
 
 afterEach(() => {
@@ -16,7 +19,10 @@ describe('StationNamingSchemeSetting', () => {
   })
 
   it('reads the scheme the player picked', async () => {
-    const getSetting = vi.fn(() => Promise.resolve({ success: true, value: 'intersection' }))
+    const getSetting = vi.fn(() => Promise.resolve({
+success: true,
+value: 'intersection'
+}))
     withBridge(getSetting)
     const setting = new StationNamingSchemeSetting()
     await setting.refresh()
@@ -25,7 +31,10 @@ describe('StationNamingSchemeSetting', () => {
   })
 
   it('falls back to the default for a setting the player never changed', async () => {
-    withBridge(() => Promise.resolve({ success: true, value: 'intersection' }))
+    withBridge(() => Promise.resolve({
+success: true,
+value: 'intersection'
+}))
     const setting = new StationNamingSchemeSetting()
     await setting.refresh()
     withBridge(() => Promise.resolve({ success: true }))
@@ -34,14 +43,20 @@ describe('StationNamingSchemeSetting', () => {
   })
 
   it('ignores a scheme it does not know', async () => {
-    withBridge(() => Promise.resolve({ success: true, value: 'alphabetical' }))
+    withBridge(() => Promise.resolve({
+success: true,
+value: 'alphabetical'
+}))
     const setting = new StationNamingSchemeSetting()
     await setting.refresh()
     expect(setting.current()).toBe('cross-street')
   })
 
   it('ignores a failed read', async () => {
-    withBridge(() => Promise.resolve({ success: false, value: 'intersection' }))
+    withBridge(() => Promise.resolve({
+success: false,
+value: 'intersection'
+}))
     const setting = new StationNamingSchemeSetting()
     await setting.refresh()
     expect(setting.current()).toBe('cross-street')

@@ -9,7 +9,11 @@ const PERSIST_DEBOUNCE_MS = 250
 function createStore() {
   const repository = new SettingsRepository()
 
-  return { repository, save: vi.spyOn(repository, 'save'), store: new SettingsStore(repository) }
+  return {
+repository,
+save: vi.spyOn(repository, 'save'),
+store: new SettingsStore(repository)
+}
 }
 
 beforeEach(() => {
@@ -27,7 +31,10 @@ describe('SettingsStore', () => {
   })
 
   it('starts from the persisted settings', () => {
-    new SettingsRepository().save({ ...DEFAULT_SETTINGS, radiusMeters: 800 })
+    new SettingsRepository().save({
+...DEFAULT_SETTINGS,
+radiusMeters: 800
+})
     expect(createStore().store.get().radiusMeters).toBe(800)
   })
 
@@ -36,14 +43,20 @@ describe('SettingsStore', () => {
     const listener = vi.fn()
     store.subscribe(listener)
     store.update({ radiusMeters: 700 })
-    expect(store.get()).toEqual({ ...DEFAULT_SETTINGS, radiusMeters: 700 })
+    expect(store.get()).toEqual({
+...DEFAULT_SETTINGS,
+radiusMeters: 700
+})
     expect(listener).toHaveBeenCalledTimes(1)
   })
 
   it('leaves the settings a patch does not mention untouched', () => {
     const { store } = createStore()
     store.update({ showLabels: false })
-    expect(store.get()).toEqual({ ...DEFAULT_SETTINGS, showLabels: false })
+    expect(store.get()).toEqual({
+...DEFAULT_SETTINGS,
+showLabels: false
+})
   })
 
   it('normalizes a patch that is out of range', () => {
@@ -102,12 +115,18 @@ describe('SettingsStore', () => {
     store.update({ radiusMeters: 800 })
     vi.advanceTimersByTime(PERSIST_DEBOUNCE_MS)
     expect(save).toHaveBeenCalledTimes(1)
-    expect(save).toHaveBeenCalledWith({ ...DEFAULT_SETTINGS, radiusMeters: 800 })
+    expect(save).toHaveBeenCalledWith({
+...DEFAULT_SETTINGS,
+radiusMeters: 800
+})
   })
 
   it('persists across stores, so the next session starts where this one left off', () => {
     const { store } = createStore()
-    store.update({ idleOpacity: 0.2, showSpacingGuide: false })
+    store.update({
+idleOpacity: 0.2,
+showSpacingGuide: false
+})
     vi.advanceTimersByTime(PERSIST_DEBOUNCE_MS)
     expect(new SettingsStore(new SettingsRepository()).get()).toEqual({
       ...DEFAULT_SETTINGS,

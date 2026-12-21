@@ -23,7 +23,7 @@ export function Toggle({ checked, description, label, onChange }: ToggleProps): 
       <button
         aria-checked={checked}
         aria-label={label}
-        onClick={() => onChange(!checked)}
+        onClick={() =>{  onChange(!checked); }}
         role="switch"
         style={{
           background: checked ? '#3b82f6' : 'rgba(148, 163, 184, 0.4)',

@@ -18,11 +18,11 @@ export function ColorSwatches({ onChange, value }: ColorSwatchesProps): JSX.Elem
             aria-label={`Choose color ${color}`}
             aria-pressed={selected}
             className={
-              'h-6 w-6 rounded-full border transition ' +
-              (selected ? 'border-white ring-2 ring-white/70 scale-110' : 'border-black/30 hover:scale-105')
+              `h-6 w-6 rounded-full border transition ${ 
+              selected ? 'border-white ring-2 ring-white/70 scale-110' : 'border-black/30 hover:scale-105'}`
             }
             key={color}
-            onClick={() => onChange(color)}
+            onClick={() =>{  onChange(color); }}
             style={{ background: color }}
             type="button"
           />

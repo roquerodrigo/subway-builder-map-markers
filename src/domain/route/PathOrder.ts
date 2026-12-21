@@ -102,7 +102,7 @@ function distanceTable(points: Coordinate[]): number[][] {
 // folder twice, or sorting one that was nearly right, then can't flip the line around
 // for no visible reason.
 function facingTheOriginalWay(path: number[]): number[] {
-  return path[0] > path[path.length - 1] ? [...path].reverse() : path
+  return path[0] > path.at(-1) ? [...path].reverse() : path
 }
 
 // 2-opt for an open path: reverse the stretch between two positions whenever that

@@ -67,7 +67,7 @@ describe('RouteLineLayer', () => {
   describe('setting the overlay up', () => {
     it('does nothing while the game has no map', () => {
       currentMap = null
-      expect(() => makeLayer().render([makeRoute()], 1)).not.toThrow()
+      expect(() =>{  makeLayer().render([makeRoute()], 1); }).not.toThrow()
       expect(map.addSource).not.toHaveBeenCalled()
     })
 
@@ -192,7 +192,10 @@ describe('RouteLineLayer', () => {
 
   describe('the geometry it builds', () => {
     it('draws one line feature per route, tagged with its folder', () => {
-      makeLayer().render([makeRoute(), makeRoute({ color: '#22c55e', groupId: 'line-2' })], 1)
+      makeLayer().render([makeRoute(), makeRoute({
+color: '#22c55e',
+groupId: 'line-2'
+})], 1)
       const lines = featuresWithRole('line')
       expect(lines.map((feature) => feature.properties.groupId)).toEqual(['line-1', 'line-2'])
       expect(lines.map((feature) => feature.properties.color)).toEqual(['#ef4444', '#22c55e'])

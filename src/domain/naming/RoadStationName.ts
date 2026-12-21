@@ -137,7 +137,7 @@ function angleBetween(one: number, other: number): number {
 // The compass bearing of a line, 0–360, as the game measures it: first point to last.
 function bearingOf(coordinates: Coordinate[]): number {
   const [fromLng, fromLat] = coordinates[0]
-  const [toLng, toLat] = coordinates[coordinates.length - 1]
+  const [toLng, toLat] = coordinates.at(-1)
   const from = fromLat * RADIANS
   const to = toLat * RADIANS
   const deltaLng = (toLng - fromLng) * RADIANS
@@ -155,7 +155,10 @@ function crossStreetNameFromRoads(
 ): null | string {
   for (const radius of ROAD_SEARCH_RADII) {
     const scored = usableRoads(search(radius))
-      .map((road) => ({ name: road.formattedName, score: scoreOf(at, alongBearing, road) }))
+      .map((road) => ({
+name: road.formattedName,
+score: scoreOf(at, alongBearing, road)
+}))
       .sort((one, other) => other.score - one.score)
     if (scored.length > 0) {
       return scored[0].name
@@ -182,7 +185,10 @@ function distanceToSegment(point: Coordinate, from: Coordinate, to: Coordinate):
 function intersectionNameFromRoads(at: Coordinate, search: (radius: number) => RoadSegment[]): null | string {
   for (const radius of ROAD_SEARCH_RADII) {
     const nearest = usableRoads(search(radius))
-      .map((road) => ({ ...road, meters: metersToSegment(at, road.coordinates) }))
+      .map((road) => ({
+...road,
+meters: metersToSegment(at, road.coordinates)
+}))
       .sort((one, other) => one.meters - other.meters)
       .slice(0, INTERSECTION_ROAD_LIMIT)
     let best: null | { meters: number, name: string } = null
@@ -194,7 +200,10 @@ function intersectionNameFromRoads(at: Coordinate, search: (radius: number) => R
         for (const crossing of crossingsOf(nearest[first].coordinates, nearest[second].coordinates)) {
           const meters = metersBetween(at, crossing)
           if (best === null || meters < best.meters) {
-            best = { meters, name: `${nearest[first].formattedName}/${nearest[second].formattedName}` }
+            best = {
+meters,
+name: `${nearest[first].formattedName}/${nearest[second].formattedName}`
+}
           }
         }
       }
@@ -245,7 +254,10 @@ function scoreOf(at: Coordinate, alongBearing: null | number, road: RoadSegment)
 function usableRoads(roads: RoadSegment[]): (RoadSegment & { formattedName: string })[] {
   return roads
     .filter((road) => road.name && road.coordinates.length >= 2)
-    .map((road) => ({ ...road, formattedName: formatRoadName(road.name) }))
+    .map((road) => ({
+...road,
+formattedName: formatRoadName(road.name)
+}))
     .filter((road) => road.formattedName.length > 0 && !BANNED.has(road.formattedName))
 }
 

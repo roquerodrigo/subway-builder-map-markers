@@ -23,7 +23,10 @@ import { SettingsTab } from '@/presentation/view/SettingsTab'
 // own to hold the hover hint against. It can't collide with a marker or folder id,
 // which are generated with a `m-`/`g-` prefix.
 const UNGROUPED_DROP_ID = 'ungrouped'
-const UNGROUPED_DROP_STYLE = { borderRadius: '0.5rem', boxShadow: 'inset 0 0 0 1px #3b82f6' }
+const UNGROUPED_DROP_STYLE = {
+borderRadius: '0.5rem',
+boxShadow: 'inset 0 0 0 1px #3b82f6'
+}
 
 // The panel content. Two tabs: the marker list (add/edit/remove markers, organize them
 // into folders, hide a folder at a time — all wired to the shared MarkerStore) and the
@@ -47,7 +50,7 @@ export function createMarkersPanel(dependencies: PanelDependencies): () => JSX.E
     // On open, make sure the game didn't restore the window off-screen (a stale
     // saved position can leave it unreachable). Runs before paint, so it never
     // flashes off-screen.
-    React.useLayoutEffect(() => ensurePanelOnScreen(rootRef.current), [])
+    React.useLayoutEffect(() =>{  ensurePanelOnScreen(rootRef.current); }, [])
 
     // Markers are only live while the panel is open: on mount they become
     // draggable/clickable and fully opaque, and on unmount (panel closed) they drop
@@ -115,7 +118,7 @@ export function createMarkersPanel(dependencies: PanelDependencies): () => JSX.E
         dragging: drag.dragged?.kind === 'marker' && drag.dragged.id === markerId && (drag.dragged.from ?? null) === from,
         hint: drag.dragged?.kind === 'marker' && drag.hint?.id === key ? drag.hint.side : null,
         onDragEnd: drag.end,
-        onDragLeave: () => drag.leave(key),
+        onDragLeave: () =>{  drag.leave(key); },
         onDragOver: (event) => {
           if (drag.dragged?.kind !== 'marker' || drag.dragged.id === markerId) {
             return
@@ -127,7 +130,11 @@ export function createMarkersPanel(dependencies: PanelDependencies): () => JSX.E
           event.preventDefault()
           drag.hover(key, dropSideOf(event))
         },
-        onDragStart: (event) => drag.begin({ from, id: markerId, kind: 'marker' }, event),
+        onDragStart: (event) =>{  drag.begin({
+from,
+id: markerId,
+kind: 'marker'
+}, event); },
         onDrop: (event) => {
           const dragged = drag.dragged
           drag.end()
@@ -137,8 +144,15 @@ export function createMarkersPanel(dependencies: PanelDependencies): () => JSX.E
           event.stopPropagation()
           event.preventDefault()
           store.moveMarker(
-            { from: dragged.from ?? null, markerId: dragged.id, to: from },
-            { id: markerId, side: dropSideOf(event) },
+            {
+from: dragged.from ?? null,
+markerId: dragged.id,
+to: from
+},
+            {
+id: markerId,
+side: dropSideOf(event)
+},
           )
         },
       }
@@ -156,7 +170,10 @@ export function createMarkersPanel(dependencies: PanelDependencies): () => JSX.E
         event.preventDefault()
         drag.hover(groupId, drag.dragged.kind === 'group' ? dropSideOf(event) : 'after')
       },
-      onDragStart: (event) => drag.begin({ id: groupId, kind: 'group' }, event),
+      onDragStart: (event) =>{  drag.begin({
+id: groupId,
+kind: 'group'
+}, event); },
       onDrop: (event) => {
         const dragged = drag.dragged
         drag.end()
@@ -167,14 +184,18 @@ export function createMarkersPanel(dependencies: PanelDependencies): () => JSX.E
         if (dragged.kind === 'group') {
           store.moveGroup(dragged.id, groupId, dropSideOf(event))
         } else {
-          store.moveMarker({ from: dragged.from ?? null, markerId: dragged.id, to: groupId })
+          store.moveMarker({
+from: dragged.from ?? null,
+markerId: dragged.id,
+to: groupId
+})
         }
       },
-      onLeave: () => drag.leave(groupId),
+      onLeave: () =>{  drag.leave(groupId); },
     })
 
     const dropOutOfFolders = {
-      onDragLeave: () => drag.leave(UNGROUPED_DROP_ID),
+      onDragLeave: () =>{  drag.leave(UNGROUPED_DROP_ID); },
       onDragOver: (event: DragEvent<HTMLElement>) => {
         if (drag.dragged?.kind !== 'marker') {
           return
@@ -189,7 +210,11 @@ export function createMarkersPanel(dependencies: PanelDependencies): () => JSX.E
           return
         }
         event.preventDefault()
-        store.moveMarker({ from: dragged.from ?? null, markerId: dragged.id, to: null })
+        store.moveMarker({
+from: dragged.from ?? null,
+markerId: dragged.id,
+to: null
+})
       },
     }
 
@@ -200,13 +225,13 @@ export function createMarkersPanel(dependencies: PanelDependencies): () => JSX.E
         key={marker.id}
         marker={marker}
         memberships={withFolders ? groupsHolding(marker.id, groups) : undefined}
-        onAddToGroup={(groupId) => store.addToGroup(marker.id, groupId)}
-        onFocus={() => controller.focus(marker.id)}
-        onOpenGroup={(groupId) => setOpenFolderId(groupId)}
-        onRemove={() => store.remove(marker.id)}
-        onRemoveFromGroup={(groupId) => store.removeFromGroup(marker.id, groupId)}
-        onSelect={() => store.select(marker.id)}
-        onUpdate={(patch) => store.update(marker.id, patch)}
+        onAddToGroup={(groupId) =>{  store.addToGroup(marker.id, groupId); }}
+        onFocus={() =>{  controller.focus(marker.id); }}
+        onOpenGroup={(groupId) =>{  setOpenFolderId(groupId); }}
+        onRemove={() =>{  store.remove(marker.id); }}
+        onRemoveFromGroup={(groupId) =>{  store.removeFromGroup(marker.id, groupId); }}
+        onSelect={() =>{  store.select(marker.id); }}
+        onUpdate={(patch) =>{  store.update(marker.id, patch); }}
         selected={marker.id === selectedId}
       />
     )
@@ -223,22 +248,22 @@ export function createMarkersPanel(dependencies: PanelDependencies): () => JSX.E
             groups={groups}
             markers={held?.markers ?? []}
             memberships={(markerId) => groupsHolding(markerId, groups)}
-            onAddToGroup={(markerId, groupId) => store.addToGroup(markerId, groupId)}
-            onBack={() => setOpenFolderId(null)}
+            onAddToGroup={(markerId, groupId) =>{  store.addToGroup(markerId, groupId); }}
+            onBack={() =>{  setOpenFolderId(null); }}
             onDelete={() => {
               store.removeGroup(openFolder.id)
               setOpenFolderId(null)
             }}
-            onFocus={(id) => controller.focus(id)}
-            onOpenGroup={(groupId) => setOpenFolderId(groupId)}
-            onRecolor={(color) => store.recolorGroup(openFolder.id, color)}
-            onRemove={(id) => store.remove(id)}
-            onRemoveFromGroup={(markerId, groupId) => store.removeFromGroup(markerId, groupId)}
-            onRename={(name) => store.renameGroup(openFolder.id, name)}
-            onSelect={(id) => store.select(id)}
-            onSortAlongPath={() => store.sortGroupAlongPath(openFolder.id)}
-            onToggleHidden={() => store.toggleGroupHidden(openFolder.id)}
-            onUpdate={(id, patch) => store.update(id, patch)}
+            onFocus={(id) =>{  controller.focus(id); }}
+            onOpenGroup={(groupId) =>{  setOpenFolderId(groupId); }}
+            onRecolor={(color) =>{  store.recolorGroup(openFolder.id, color); }}
+            onRemove={(id) =>{  store.remove(id); }}
+            onRemoveFromGroup={(markerId, groupId) =>{  store.removeFromGroup(markerId, groupId); }}
+            onRename={(name) =>{  store.renameGroup(openFolder.id, name); }}
+            onSelect={(id) =>{  store.select(id); }}
+            onSortAlongPath={() =>{  store.sortGroupAlongPath(openFolder.id); }}
+            onToggleHidden={() =>{  store.toggleGroupHidden(openFolder.id); }}
+            onUpdate={(id, patch) =>{  store.update(id, patch); }}
             selectedId={selectedId}
           />
         )
@@ -269,10 +294,10 @@ export function createMarkersPanel(dependencies: PanelDependencies): () => JSX.E
               drag={groupDrag(section.group.id)}
               group={section.group}
               key={section.group.id}
-              onDelete={() => store.removeGroup(section.group.id)}
-              onOpen={() => setOpenFolderId(section.group.id)}
-              onRename={(name) => store.renameGroup(section.group.id, name)}
-              onToggleHidden={() => store.toggleGroupHidden(section.group.id)}
+              onDelete={() =>{  store.removeGroup(section.group.id); }}
+              onOpen={() =>{  setOpenFolderId(section.group.id); }}
+              onRename={(name) =>{  store.renameGroup(section.group.id, name); }}
+              onToggleHidden={() =>{  store.toggleGroupHidden(section.group.id); }}
             />
           ))}
           {showUngrouped ?
@@ -310,12 +335,12 @@ export function createMarkersPanel(dependencies: PanelDependencies): () => JSX.E
                 <div className="flex gap-2">
                   <button
                     className={
-                      'min-w-0 flex-1 rounded-md py-2 text-sm font-semibold transition ' +
-                      (placing ?
+                      `min-w-0 flex-1 rounded-md py-2 text-sm font-semibold transition ${ 
+                      placing ?
                         'bg-amber-500/20 text-amber-300 cursor-pointer hover:bg-amber-500/30' :
-                        'bg-primary text-primary-foreground cursor-pointer hover:opacity-90')
+                        'bg-primary text-primary-foreground cursor-pointer hover:opacity-90'}`
                     }
-                    onClick={() => controller.togglePlacement()}
+                    onClick={() =>{  controller.togglePlacement(); }}
                     type="button"
                   >
                     {placing ? 'Click the map to place it (cancel)' : 'Add marker'}
@@ -324,10 +349,10 @@ export function createMarkersPanel(dependencies: PanelDependencies): () => JSX.E
                     aria-label={showMarkers ? 'Hide markers' : 'Show markers'}
                     aria-pressed={!showMarkers}
                     className={
-                      'flex w-10 shrink-0 cursor-pointer items-center justify-center rounded-md transition ' +
-                      (showMarkers ? 'bg-primary/10 text-muted-foreground hover:bg-primary/20' : 'bg-amber-500/20 text-amber-300 hover:bg-amber-500/30')
+                      `flex w-10 shrink-0 cursor-pointer items-center justify-center rounded-md transition ${ 
+                      showMarkers ? 'bg-primary/10 text-muted-foreground hover:bg-primary/20' : 'bg-amber-500/20 text-amber-300 hover:bg-amber-500/30'}`
                     }
-                    onClick={() => settings.update({ showMarkers: !showMarkers })}
+                    onClick={() =>{  settings.update({ showMarkers: !showMarkers }); }}
                     title={showMarkers ? 'Hide every marker on the map' : 'Show the markers on the map'}
                     type="button"
                   >
@@ -346,7 +371,7 @@ export function createMarkersPanel(dependencies: PanelDependencies): () => JSX.E
                         // Straight into the new folder: it is empty, and everything
                         // you would do next — name it, colour it, put markers on its
                         // line — is in there.
-                        onClick={() => setOpenFolderId(store.addGroup(`Folder ${groups.length + 1}`).id)}
+                        onClick={() =>{  setOpenFolderId(store.addGroup(`Folder ${groups.length + 1}`).id); }}
                         type="button"
                       >
                         + New folder
@@ -363,12 +388,12 @@ export function createMarkersPanel(dependencies: PanelDependencies): () => JSX.E
                       <div className="mt-3 flex justify-end border-t border-border pt-3">
                         <button
                           className={
-                            'rounded-md px-3 py-1.5 text-xs ' +
-                            (confirmClear ?
+                            `rounded-md px-3 py-1.5 text-xs ${ 
+                            confirmClear ?
                               'bg-red-500/25 text-red-300' :
-                              'bg-primary/10 text-muted-foreground hover:bg-primary/20')
+                              'bg-primary/10 text-muted-foreground hover:bg-primary/20'}`
                           }
-                          onBlur={() => setConfirmClear(false)}
+                          onBlur={() =>{  setConfirmClear(false); }}
                           onClick={clearAll}
                           type="button"
                         >
