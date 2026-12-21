@@ -13,6 +13,8 @@ import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
+import { environmentValue } from './environment.mjs';
+
 const SLUG = 'map-markers'; // mod folder name under <game>/mods/
 
 const projectRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -22,9 +24,10 @@ const FILES = [
   [path.join(projectRoot, 'src', 'manifest.json'), 'manifest.json'],
 ];
 
-const gameDir =
-  process.env.SB_DATA_DIR ||
-  path.join(os.homedir(), 'Library', 'Application Support', 'metro-maker4');
+const gameDir = environmentValue(
+  'SB_DATA_DIR',
+  path.join(os.homedir(), 'Library', 'Application Support', 'metro-maker4'),
+);
 
 if (!fs.existsSync(gameDir)) {
   console.error(`game data dir not found: ${gameDir}`);

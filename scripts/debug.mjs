@@ -20,9 +20,11 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
+import { environmentValue } from './environment.mjs';
+
 const projectRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 
-const appPath = process.env.SB_APP || '/Applications/Subway Builder.app';
+const appPath = environmentValue('SB_APP', '/Applications/Subway Builder.app');
 const name = path.basename(appPath, '.app'); // "Subway Builder"
 const exe = path.join(appPath, 'Contents', 'MacOS', name);
 
@@ -63,7 +65,7 @@ const stamp = new Date().toISOString().replace(/[:.]/g, '-').replace('T', '-').s
 const logPath = path.join(logsDir, `debug-${stamp}.log`);
 const fh = fs.openSync(logPath, 'w');
 
-const port = process.env.SB_DEBUG_PORT || '9222';
+const port = environmentValue('SB_DEBUG_PORT', '9222');
 const child = spawn(exe, [`--remote-debugging-port=${port}`, '--control'], {
   detached: true,
   env: {

@@ -16,7 +16,10 @@
 
 import { readFileSync } from 'node:fs';
 
-const PORT = process.env.SB_DEBUG_PORT || '9222';
+import { environmentValue } from './environment.mjs';
+import { recordOf } from './unknown-record.mjs';
+
+const PORT = environmentValue('SB_DEBUG_PORT', '9222');
 const args = process.argv.slice(2);
 
 let expression;
@@ -31,6 +34,7 @@ if (args[0] === '--file') {
   process.exit(1);
 }
 
+/** @type {unknown} */
 let targets;
 try {
   targets = await (await fetch(`http://127.0.0.1:${PORT}/json`)).json();
@@ -38,45 +42,50 @@ try {
   console.error(`no CDP endpoint on :${PORT} — is the game running via \`npm run debug\`?`);
   process.exit(1);
 }
-const page =
-  targets.find((t) => t.type === 'page' && /index\.html/.test(t.url)) ||
-  targets.find((t) => t.type === 'page');
-if (!page) {
+const pages = (Array.isArray(targets) ? targets : [])
+  .map((target) => recordOf(target))
+  .filter((target) => target.type === 'page');
+const page = pages.find((target) => String(target.url).includes('index.html')) ?? pages[0];
+if (page === undefined) {
   console.error('no renderer page target found');
   process.exit(1);
 }
 
-const ws = new WebSocket(page.webSocketDebuggerUrl);
-let id = 0;
+const ws = new WebSocket(String(page.webSocketDebuggerUrl));
+let lastId = 0;
+/** @type {Map<unknown, (reply: Readonly<Record<string, unknown>>) => void>} */
 const pending = new Map();
+/**
+ * @param {string} method
+ * @param {object} [params]
+ * @returns {Promise<Readonly<Record<string, unknown>>>} the whole reply
+ */
 const send = (method, params) =>
-  new Promise((res) => {
-    const i = ++id;
-    pending.set(i, res);
+  new Promise((resolve) => {
+    const id = ++lastId;
+    pending.set(id, resolve);
     ws.send(
       JSON.stringify({
-        id: i,
+        id,
         method,
         params,
       }),
     );
   });
-ws.addEventListener('message', (ev) => {
-  const m = JSON.parse(ev.data);
-  if (m.id && pending.has(m.id)) {
-    pending.get(m.id)(m);
-    pending.delete(m.id);
-  }
+ws.addEventListener('message', (event) => {
+  const reply = recordOf(JSON.parse(String(event.data)));
+  pending.get(reply.id)?.(reply);
+  pending.delete(reply.id);
 });
-await new Promise((res) => {
-  ws.addEventListener('open', res);
+await new Promise((resolve) => {
+  ws.addEventListener('open', resolve);
 });
 await send('Runtime.enable');
-const r = await send('Runtime.evaluate', {
+const { result } = await send('Runtime.evaluate', {
   awaitPromise: true,
   expression,
   returnByValue: true,
 });
-const value = r.result?.result?.value;
-console.log(value === undefined ? JSON.stringify(r.result, null, 2) : value);
+const value = recordOf(recordOf(result).result).value;
+console.log(value === undefined ? JSON.stringify(result, null, 2) : value);
 ws.close();

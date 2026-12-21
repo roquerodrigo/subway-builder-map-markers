@@ -189,7 +189,9 @@ subway-builder-map-markers/
 │   ├── package-release.mjs #  the ZIP + standalone manifest for a release
 │   ├── debug.mjs         #   relaunch the game with DevTools, CDP and agent control
 │   ├── control.mjs       #   call the game's agent-control server (new game, build, save)
-│   └── cdp-eval.mjs      #   evaluate JS in the running renderer (inspection)
+│   ├── cdp-eval.mjs      #   evaluate JS in the running renderer (inspection)
+│   ├── environment.mjs   #   environment variables with a default
+│   └── unknown-record.mjs #  reads parsed JSON of unknown shape
 ├── tests/                # vitest + jsdom, mirrors src/ (90% coverage floor)
 ├── docs/
 │   ├── game-internals.md       # the game internals this mod uses
