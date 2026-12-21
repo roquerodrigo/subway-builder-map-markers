@@ -1,4 +1,4 @@
-import type { Coordinate } from '@/shared/game/Coordinate'
+import type { Coordinate } from '@/shared/game/Coordinate';
 
 // The internal store handle the mod reads (window.__subwayBuilder_storeCallbacks__).
 // Primarily for the loaded save's id (to scope markers per save); optionally the
@@ -12,10 +12,10 @@ import type { Coordinate } from '@/shared/game/Coordinate'
 // `name` changed (setStations) — the game's `updateStationName` action re-derives the
 // name from nearby streets and ignores an arbitrary string, so it can't be used here.
 export interface GameStateSnapshot {
-  cityCode?: string
-  currentSaveInfo?: null | { id?: string, name?: string }
-  setStations?: (stations: GameStation[]) => unknown
-  stations?: GameStation[]
+  cityCode?: string;
+  currentSaveInfo?: null | { id?: string; name?: string };
+  setStations?: (stations: GameStation[]) => unknown;
+  stations?: GameStation[];
 }
 
 // A game station, only the fields the mod reads: its id, current name, [lng, lat]
@@ -23,12 +23,12 @@ export interface GameStateSnapshot {
 // planned placement, "constructed" once built. The mod carries every other field
 // through untouched when it rewrites the array.
 export interface GameStation {
-  buildType?: string
-  coords: Coordinate
-  id: string
-  name: string
+  buildType?: string;
+  coords: Coordinate;
+  id: string;
+  name: string;
 }
 
 export interface StoreCallbacks {
-  getState(): GameStateSnapshot
+  getState(): GameStateSnapshot;
 }

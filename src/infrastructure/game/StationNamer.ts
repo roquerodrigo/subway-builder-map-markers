@@ -1,14 +1,14 @@
-import type { MarkerStore } from '@/application/MarkerStore'
-import type { SettingsStore } from '@/application/SettingsStore'
-import type { GameStation, StoreCallbacks } from '@/shared/game/StoreCallbacks'
-import type { SubwayBuilderApi } from '@/shared/game/SubwayBuilderApi'
+import type { MarkerStore } from '@/application/MarkerStore';
+import type { SettingsStore } from '@/application/SettingsStore';
+import type { GameStation, StoreCallbacks } from '@/shared/game/StoreCallbacks';
+import type { SubwayBuilderApi } from '@/shared/game/SubwayBuilderApi';
 
-import { stationNameFromMarkers } from '@/domain/marker/StationNaming'
-import { logger } from '@/shared/Logger'
+import { stationNameFromMarkers } from '@/domain/marker/StationNaming';
+import { logger } from '@/shared/Logger';
 
 // setStations functions this mod has already wrapped, so a re-run (reloadMods) or a
 // re-wrap on a lifecycle hook never stacks a second wrapper on top of its own.
-const wrappedActions = new WeakSet<(stations: GameStation[]) => unknown>()
+const wrappedActions = new WeakSet<(stations: GameStation[]) => unknown>();
 
 // Names a station the player places after the marker whose influence area covers it —
 // the one place the mod writes to the game's own state, and only when the player opts in
@@ -33,78 +33,84 @@ export class StationNamer {
 
   install(api: SubwayBuilderApi): void {
     if (!this.store) {
-      return
+      return;
     }
-    this.wrapSetStations()
+    this.wrapSetStations();
     // The store can hand back a fresh setStations across a city/game load; re-wrap
     // (idempotent — a wrapper this mod already installed is skipped).
-    this.on(api, 'onCityLoad', () =>{  this.wrapSetStations(); })
-    this.on(api, 'onGameLoaded', () =>{  this.wrapSetStations(); })
+    this.on(api, 'onCityLoad', () => {
+      this.wrapSetStations();
+    });
+    this.on(api, 'onGameLoaded', () => {
+      this.wrapSetStations();
+    });
   }
 
   private applyNames(stations: GameStation[]): GameStation[] {
     if (!Array.isArray(stations) || !this.settings.get().nameStationsFromMarkers) {
-      return stations
+      return stations;
     }
-    const radius = this.settings.get().radiusMeters
-    const visible = this.markers.visibleMarkers()
-    const previous = new Map((this.store?.getState().stations ?? []).map((station) => [station.id, station]))
-    let changed = false
+    const radius = this.settings.get().radiusMeters;
+    const visible = this.markers.visibleMarkers();
+    const previous = new Map(
+      (this.store?.getState().stations ?? []).map((station) => [station.id, station]),
+    );
+    let changed = false;
     const next = stations.map((station) => {
-      const label = stationNameFromMarkers(station.coords, visible, radius)
+      const label = stationNameFromMarkers(station.coords, visible, radius);
       if (label === null || station.name === label) {
-        return station
+        return station;
       }
-      const before = previous.get(station.id)
-      const isFreshBlueprint = before === undefined && station.buildType === 'blueprint'
-      const leftBlueprint = before?.buildType === 'blueprint'
+      const before = previous.get(station.id);
+      const isFreshBlueprint = before === undefined && station.buildType === 'blueprint';
+      const leftBlueprint = before?.buildType === 'blueprint';
       if (isFreshBlueprint || leftBlueprint) {
-        changed = true
+        changed = true;
 
         return {
-...station,
-name: label
-}
+          ...station,
+          name: label,
+        };
       }
 
-      return station
-    })
+      return station;
+    });
 
-    return changed ? next : stations
+    return changed ? next : stations;
   }
 
   private on(api: SubwayBuilderApi, name: string, handler: () => void): void {
-    const hook = api.hooks?.[name]
+    const hook = api.hooks?.[name];
     if (typeof hook !== 'function') {
-      return
+      return;
     }
     try {
-      hook.call(api.hooks, handler)
+      hook.call(api.hooks, handler);
     } catch (error) {
-      logger.warn(`could not install the ${name} hook:`, error)
+      logger.warn(`could not install the ${name} hook:`, error);
     }
   }
 
   private wrapSetStations(): void {
-    const state = this.store?.getState()
-    const original = state?.setStations
+    const state = this.store?.getState();
+    const original = state?.setStations;
     if (typeof original !== 'function' || wrappedActions.has(original)) {
-      return
+      return;
     }
-    const applyNames = (stations: GameStation[]): GameStation[] => this.applyNames(stations)
+    const applyNames = (stations: GameStation[]): GameStation[] => this.applyNames(stations);
     const wrapped = function (this: unknown, stations: GameStation[]): unknown {
-      let named = stations
+      let named = stations;
       try {
-        named = applyNames(stations)
+        named = applyNames(stations);
       } catch (error) {
-        logger.warn('could not name a station from its marker:', error)
+        logger.warn('could not name a station from its marker:', error);
       }
 
-      return original.call(this, named)
-    }
-    wrappedActions.add(wrapped)
+      return original.call(this, named);
+    };
+    wrappedActions.add(wrapped);
     if (state) {
-      state.setStations = wrapped
+      state.setStations = wrapped;
     }
   }
 }

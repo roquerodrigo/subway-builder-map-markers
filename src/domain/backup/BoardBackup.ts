@@ -1,34 +1,34 @@
-import type { MarkerGroup } from '@/domain/group/MarkerGroup'
-import type { Marker } from '@/domain/marker/Marker'
+import type { MarkerGroup } from '@/domain/group/MarkerGroup';
+import type { Marker } from '@/domain/marker/Marker';
 
-import { sanitizeGroup, sanitizeMarker } from '@/domain/backup/BoardSanitizer'
-import { withSequencesFromLegacy } from '@/domain/group/LegacyGroupLink'
+import { sanitizeGroup, sanitizeMarker } from '@/domain/backup/BoardSanitizer';
+import { withSequencesFromLegacy } from '@/domain/group/LegacyGroupLink';
 
-export const BOARD_BACKUP_FORMAT = 'subway-builder-map-markers'
-export const BOARD_BACKUP_VERSION = 1
+export const BOARD_BACKUP_FORMAT = 'subway-builder-map-markers';
+export const BOARD_BACKUP_VERSION = 1;
 
 export interface Board {
-  groups: MarkerGroup[]
-  markers: Marker[]
+  groups: MarkerGroup[];
+  markers: Marker[];
 }
 
 export interface BoardBackup extends Board {
-  city: null | string
-  exportedAt: string
-  format: typeof BOARD_BACKUP_FORMAT
-  version: typeof BOARD_BACKUP_VERSION
+  city: null | string;
+  exportedAt: string;
+  format: typeof BOARD_BACKUP_FORMAT;
+  version: typeof BOARD_BACKUP_VERSION;
 }
 
-export type BoardBackupReading = RejectedBoardBackup | UsableBoardBackup
+export type BoardBackupReading = RejectedBoardBackup | UsableBoardBackup;
 
 export interface RejectedBoardBackup {
-  ok: false
-  reason: string
+  ok: false;
+  reason: string;
 }
 
 export interface UsableBoardBackup {
-  board: Board
-  ok: true
+  board: Board;
+  ok: true;
 }
 
 // Dated by the player's calendar, not UTC: an evening export is named after that day.
@@ -37,9 +37,9 @@ export function boardBackupFileName(city: null | string, exportedAt: Date): stri
     exportedAt.getFullYear(),
     String(exportedAt.getMonth() + 1).padStart(2, '0'),
     String(exportedAt.getDate()).padStart(2, '0'),
-  ].join('-')
+  ].join('-');
 
-  return city ? `map-markers-${city}-${day}.json` : `map-markers-${day}.json`
+  return city ? `map-markers-${city}-${day}.json` : `map-markers-${day}.json`;
 }
 
 export function boardBackupOf(board: Board, city: null | string, exportedAt: Date): BoardBackup {
@@ -48,12 +48,12 @@ export function boardBackupOf(board: Board, city: null | string, exportedAt: Dat
     exportedAt: exportedAt.toISOString(),
     format: BOARD_BACKUP_FORMAT,
     groups: board.groups.map((group) => ({
-...group,
-markerIds: [...group.markerIds]
-})),
+      ...group,
+      markerIds: [...group.markerIds],
+    })),
     markers: board.markers.map(withoutLegacyGroup),
     version: BOARD_BACKUP_VERSION,
-  }
+  };
 }
 
 // Also reads a board copied straight out of the mod's storage (`{ version, markers }`),
@@ -61,61 +61,60 @@ markerIds: [...group.markerIds]
 export function readBoardBackup(raw: unknown): BoardBackupReading {
   if (typeof raw !== 'object' || raw === null || Array.isArray(raw)) {
     return {
-ok: false,
-reason: 'This file is not a Map Markers export.'
-}
+      ok: false,
+      reason: 'This file is not a Map Markers export.',
+    };
   }
-  const candidate = raw as Partial<Record<keyof BoardBackup, unknown>>
+  const candidate = raw as Partial<Record<keyof BoardBackup, unknown>>;
   if (candidate.format !== undefined && candidate.format !== BOARD_BACKUP_FORMAT) {
     return {
-ok: false,
-reason: 'This file is not a Map Markers export.'
-}
+      ok: false,
+      reason: 'This file is not a Map Markers export.',
+    };
   }
   if (typeof candidate.version === 'number' && candidate.version > BOARD_BACKUP_VERSION) {
     return {
-ok: false,
-reason: 'This file was exported by a newer version of Map Markers.'
-}
+      ok: false,
+      reason: 'This file was exported by a newer version of Map Markers.',
+    };
   }
   if (!Array.isArray(candidate.markers)) {
     return {
-ok: false,
-reason: 'This file is not a Map Markers export.'
-}
+      ok: false,
+      reason: 'This file is not a Map Markers export.',
+    };
   }
-  const markers = candidate.markers.map(sanitizeMarker).filter((marker) => marker !== null)
+  const markers = candidate.markers.map(sanitizeMarker).filter((marker) => marker !== null);
   if (markers.length === 0) {
     return {
-ok: false,
-reason: 'This file has no markers.'
-}
+      ok: false,
+      reason: 'This file has no markers.',
+    };
   }
-  const sanitizedGroups = Array.isArray(candidate.groups) ?
-      candidate.groups.map(sanitizeGroup).filter((group) => group !== null) :
-      []
-  const known = new Set(markers.map((marker) => marker.id))
-  const groups = withSequencesFromLegacy(sanitizedGroups, markers)
-    .map((group) => ({
-...group,
-markerIds: [...new Set(group.markerIds)].filter((id) => known.has(id))
-}))
+  const sanitizedGroups = Array.isArray(candidate.groups)
+    ? candidate.groups.map(sanitizeGroup).filter((group) => group !== null)
+    : [];
+  const known = new Set(markers.map((marker) => marker.id));
+  const groups = withSequencesFromLegacy(sanitizedGroups, markers).map((group) => ({
+    ...group,
+    markerIds: [...new Set(group.markerIds)].filter((id) => known.has(id)),
+  }));
 
   return {
-board: {
-groups,
-markers: markers.map(withoutLegacyGroup)
-},
-ok: true
-}
+    board: {
+      groups,
+      markers: markers.map(withoutLegacyGroup),
+    },
+    ok: true,
+  };
 }
 
 function withoutLegacyGroup({ color, icon, id, label, position }: Marker): Marker {
   return {
-color,
-icon,
-id,
-label,
-position: [position[0], position[1]]
-}
+    color,
+    icon,
+    id,
+    label,
+    position: [position[0], position[1]],
+  };
 }

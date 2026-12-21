@@ -1,7 +1,7 @@
 # Inspecting the game (live)
 
 > For the **findings** (what the store / routes / crossovers / trains actually
-> are), see [`game-internals.md`](game-internals.md). This file is the *method* —
+> are), see [`game-internals.md`](game-internals.md). This file is the _method_ —
 > how to probe and drive the live game to (re)discover and verify them.
 
 How this mod's hook point was found, and how to re-do it. Subway Builder is an
@@ -19,7 +19,7 @@ The live game answers "what is the state now"; the bundle answers "what does thi
 do in every case". Both were used for the 1.8.0 notes.
 
 1. Find the version: `defaults read "/Applications/Subway Builder.app/Contents/Info.plist"
-   CFBundleShortVersionString`. The in-game changelog lives in the main bundle as
+CFBundleShortVersionString`. The in-game changelog lives in the main bundle as
    `{ version, date, changes: [{ type, description }] }` entries; `type: "moddingchange"`
    lists API changes.
 2. Extract only what you need from `app.asar`, into a scratch folder outside the
@@ -90,27 +90,27 @@ node scripts/cdp-eval.mjs --file /tmp/probe.js
 
 ```js
 // Full API surface (more than the public docs expose):
-Object.keys(window.SubwayBuilderAPI)
+Object.keys(window.SubwayBuilderAPI);
 // hooks, gameState, actions, stations, cities, ui, map, utils, storage, ...
 
 // All 22 hooks:
-Object.keys(window.SubwayBuilderAPI.hooks)
+Object.keys(window.SubwayBuilderAPI.hooks);
 
 // The live store handle (zustand-style) — the important one:
-Object.keys(window.__subwayBuilder_storeCallbacks__.getState())
+Object.keys(window.__subwayBuilder_storeCallbacks__.getState());
 // data: stations, stationsMap, stNodes, tracks, routes, money, ...
 // actions: setStations, setStNodes, updateStationName, buildBlueprints, ...
 
 // Shape of a station / an stNode:
-Object.keys(window.__subwayBuilder_storeCallbacks__.getState().stations[0])
+Object.keys(window.__subwayBuilder_storeCallbacks__.getState().stations[0]);
 //  -> id, name, coords, trackIds, trackGroupId, buildType, stNodeIds, ...
-Object.keys(window.__subwayBuilder_storeCallbacks__.getState().stNodes[0])
+Object.keys(window.__subwayBuilder_storeCallbacks__.getState().stNodes[0]);
 //  -> id, center, trackIds, buildType   (NO name — names are computed from these)
 ```
 
 ## 4. Instrumenting the lifecycle
 
-To learn *when* something happens, wrap store actions and/or register hooks so
+To learn _when_ something happens, wrap store actions and/or register hooks so
 they log into a global array, then perform the action in-game and read the array
 back. The app invokes store actions through the same object `getState()` returns,
 so wrapping a function on that object intercepts the game's own calls.
@@ -118,21 +118,38 @@ so wrapping a function on that object intercepts the game's own calls.
 ```js
 // --file snippet: log every station write + the blueprint/station hooks
 (() => {
-  const S = window.__subwayBuilder_storeCallbacks__, api = window.SubwayBuilderAPI;
+  const S = window.__subwayBuilder_storeCallbacks__,
+    api = window.SubwayBuilderAPI;
   const st = S.getState();
   window.__log = [];
-  const names = a => (a||[]).map(s => s && s.name).filter(Boolean).slice(0,8);
-  ["setStations","setStNodes","buildBlueprints","setPreviewTracks","clearPreview"]
-    .forEach(fn => { const o = st[fn]; if (typeof o === "function")
-      st[fn] = function (...a) {
-        window.__log.push({ t: Date.now(), fn, count: (S.getState().stations||[]).length, names: names(S.getState().stations) });
-        return o.apply(this, a);
-      };
-    });
-  ["onBlueprintPlaced","onTrackBuilt","onStationBuilt"].forEach(h =>
-    typeof api.hooks[h] === "function" && api.hooks[h](() =>
-      window.__log.push({ t: Date.now(), hook: h, count: (S.getState().stations||[]).length })));
-  return "instrumented — act in-game, then read window.__log";
+  const names = (a) =>
+    (a || [])
+      .map((s) => s && s.name)
+      .filter(Boolean)
+      .slice(0, 8);
+  ['setStations', 'setStNodes', 'buildBlueprints', 'setPreviewTracks', 'clearPreview'].forEach(
+    (fn) => {
+      const o = st[fn];
+      if (typeof o === 'function')
+        st[fn] = function (...a) {
+          window.__log.push({
+            t: Date.now(),
+            fn,
+            count: (S.getState().stations || []).length,
+            names: names(S.getState().stations),
+          });
+          return o.apply(this, a);
+        };
+    },
+  );
+  ['onBlueprintPlaced', 'onTrackBuilt', 'onStationBuilt'].forEach(
+    (h) =>
+      typeof api.hooks[h] === 'function' &&
+      api.hooks[h](() =>
+        window.__log.push({ t: Date.now(), hook: h, count: (S.getState().stations || []).length }),
+      ),
+  );
+  return 'instrumented — act in-game, then read window.__log';
 })();
 ```
 

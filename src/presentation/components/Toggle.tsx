@@ -1,10 +1,10 @@
-import { h } from '@/infrastructure/ui/react'
+import { h } from '@/infrastructure/ui/react';
 
 export interface ToggleProps {
-  checked: boolean
-  description?: string
-  label: string
-  onChange: (checked: boolean) => void
+  checked: boolean;
+  description?: string;
+  label: string;
+  onChange: (checked: boolean) => void;
 }
 
 // A labeled on/off switch (a `role="switch"` button). The switch track and knob
@@ -23,7 +23,9 @@ export function Toggle({ checked, description, label, onChange }: ToggleProps): 
       <button
         aria-checked={checked}
         aria-label={label}
-        onClick={() =>{  onChange(!checked); }}
+        onClick={() => {
+          onChange(!checked);
+        }}
         role="switch"
         style={{
           background: checked ? '#3b82f6' : 'rgba(148, 163, 184, 0.4)',
@@ -54,5 +56,5 @@ export function Toggle({ checked, description, label, onChange }: ToggleProps): 
         />
       </button>
     </div>
-  )
+  );
 }

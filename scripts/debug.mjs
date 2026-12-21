@@ -15,24 +15,24 @@
 //
 // Override the .app bundle with SB_APP=/path/to/Subway Builder.app
 
-import { execSync, spawn } from "node:child_process";
-import fs from "node:fs";
-import path from "node:path";
-import { fileURLToPath } from "node:url";
+import { execSync, spawn } from 'node:child_process';
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 
-const projectRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+const projectRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 
-const appPath = process.env.SB_APP || "/Applications/Subway Builder.app";
-const name = path.basename(appPath, ".app"); // "Subway Builder"
-const exe = path.join(appPath, "Contents", "MacOS", name);
+const appPath = process.env.SB_APP || '/Applications/Subway Builder.app';
+const name = path.basename(appPath, '.app'); // "Subway Builder"
+const exe = path.join(appPath, 'Contents', 'MacOS', name);
 
 if (!fs.existsSync(exe)) {
   console.error(`game binary not found: ${exe}`);
-  console.error("pass the bundle with SB_APP=/path/to/Subway Builder.app");
+  console.error('pass the bundle with SB_APP=/path/to/Subway Builder.app');
   process.exit(1);
 }
 
-const logsDir = path.join(projectRoot, "logs");
+const logsDir = path.join(projectRoot, 'logs');
 fs.mkdirSync(logsDir, { recursive: true });
 
 // Force-kill any running instance(s) before relaunching.
@@ -46,32 +46,32 @@ fs.mkdirSync(logsDir, { recursive: true });
 // the last autosave, which is fine for a dev session. Then wait until the process
 // is actually gone so we never overlap instances.
 try {
-  execSync(`pkill -9 -f ${JSON.stringify(exe)}`, { stdio: "ignore" });
+  execSync(`pkill -9 -f ${JSON.stringify(exe)}`, { stdio: 'ignore' });
 } catch {
   /* not running */
 }
 for (let i = 0; i < 25; i++) {
   try {
-    execSync(`pgrep -f ${JSON.stringify(exe)}`, { stdio: "ignore" });
-    execSync("sleep 0.2");   // still alive — wait and re-check
+    execSync(`pgrep -f ${JSON.stringify(exe)}`, { stdio: 'ignore' });
+    execSync('sleep 0.2'); // still alive — wait and re-check
   } catch {
-    break;                   // pgrep found nothing → fully gone
+    break; // pgrep found nothing → fully gone
   }
 }
 
-const stamp = new Date().toISOString().replace(/[:.]/g, "-").replace("T", "-").slice(0, 19);
+const stamp = new Date().toISOString().replace(/[:.]/g, '-').replace('T', '-').slice(0, 19);
 const logPath = path.join(logsDir, `debug-${stamp}.log`);
-const fh = fs.openSync(logPath, "w");
+const fh = fs.openSync(logPath, 'w');
 
-const port = process.env.SB_DEBUG_PORT || "9222";
-const child = spawn(exe, [`--remote-debugging-port=${port}`, "--control"], {
+const port = process.env.SB_DEBUG_PORT || '9222';
+const child = spawn(exe, [`--remote-debugging-port=${port}`, '--control'], {
   detached: true,
   env: {
-...process.env,
-DEBUG_PROD: "true",
-SB_CONTROL: "1"
-},
-  stdio: ["ignore", fh, fh],
+    ...process.env,
+    DEBUG_PROD: 'true',
+    SB_CONTROL: '1',
+  },
+  stdio: ['ignore', fh, fh],
 });
 child.unref();
 

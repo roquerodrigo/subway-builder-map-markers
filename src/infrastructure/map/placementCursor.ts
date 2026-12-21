@@ -4,8 +4,8 @@
 //
 // Drawn white on a dark outline so it stands out over any map, and small enough that
 // the crosshair centre — the hotspot, where the marker actually lands — stays visible.
-const CROSSHAIR_ARM = 9
-const HOTSPOT = 12
+const CROSSHAIR_ARM = 9;
+const HOTSPOT = 12;
 
 const SVG = `<svg xmlns="http://www.w3.org/2000/svg" width="30" height="30" viewBox="0 0 30 30">
 <g fill="none" stroke="#0b0f16" stroke-width="4" stroke-linecap="round">
@@ -22,9 +22,8 @@ const SVG = `<svg xmlns="http://www.w3.org/2000/svg" width="30" height="30" view
 </g>
 <path d="M23 15a5 5 0 1 0-10 0c0 3.6 5 8 5 8s5-4.4 5-8z" fill="#3b82f6" stroke="#ffffff" stroke-width="2"/>
 <circle cx="18" cy="15" r="1.8" fill="#ffffff"/>
-</svg>`
+</svg>`;
 
 // `cursor` needs the fallback: a browser that rejects the image (or a size it won't
 // take) would otherwise fall back to the default arrow and lose the crosshair too.
-export const PLACEMENT_CURSOR =
-  `url("data:image/svg+xml,${encodeURIComponent(SVG)}") ${HOTSPOT} ${HOTSPOT}, crosshair`
+export const PLACEMENT_CURSOR = `url("data:image/svg+xml,${encodeURIComponent(SVG)}") ${HOTSPOT} ${HOTSPOT}, crosshair`;

@@ -8,12 +8,12 @@ A **TypeScript** mod for [Subway Builder](https://www.subwaybuilder.com) that ad
 Conventions mirror the sibling mod `subway-builder-auto-lines`.
 
 **A folder holds its markers, not the other way round.** `MarkerGroup.markerIds` is an
-ordered list of marker ids — that order *is* the line — and the same id may sit in
+ordered list of marker ids — that order _is_ the line — and the same id may sit in
 several folders, because an interchange is on every line that stops there, each reaching
 it at a different point. `Marker.groupId` is legacy: written as a mirror of the first
 folder holding a marker (so an older build still opens the board) and read only to
 migrate a folder with no sequence yet (`domain/group/LegacyGroupLink`). A marker leaves
-the map only when *every* folder holding it is hidden.
+the map only when _every_ folder holding it is hidden.
 
 A new marker is **named the way the game names a station**: `stationNameFromRoads`
 reproduces the renderer bundle's `getStationName`/`getIntersectionName`/`formatRoadName`
@@ -24,7 +24,7 @@ placement is armed). The intersection scheme depends on turf's sweep-line
 counts, so `SweepLineCrossings` ports it step by step (a plain segment test named
 stations differently from the game).
 
-**How a marker looks follows its folders** (`syncDerivedLooks`, on every commit *and* on
+**How a marker looks follows its folders** (`syncDerivedLooks`, on every commit _and_ on
 load): the folder's color and station icon on one line, black (`INTERCHANGE_COLOR`) and
 the interchange icon on two or more. Only what the mod assigns is traded back and forth —
 a color or icon matching no folder is the player's choice and is kept, which is why
@@ -34,7 +34,7 @@ the folder.
 
 Joining a folder inserts a marker where it **lengthens that line least**
 (`insertionIndexFor`), never at the end — a stop belongs between two others. Dropping a
-marker on a line and dragging a line onto a marker hit-test the line *as drawn*
+marker on a line and dragging a line onto a marker hit-test the line _as drawn_
 (`routeUnderPoint` over `stationPath`), with the tolerance converted from screen pixels
 at the current zoom, because pixels are what the player aims with. The **dashed guide
 line** (`showRouteLines`) draws a straight 229 m **platform** per station (measured off
@@ -107,7 +107,7 @@ nearest visible marker covering it. Hooking `setStations` rather than `onStation
 shows the name the instant the **blueprint is placed**. Hard-won facts (§7):
 
 - **Renaming afterwards is a player rename.** 1.8's `updateStationName(id, { type:
-  "newName", newName })` (and `actions.renameStation`) does set a name, but it is
+"newName", newName })` (and `actions.renameStation`) does set a name, but it is
   licence-gated, bypasses `setStations` and counts as a rename (achievements, a money
   easter egg). Committing the stations array with the `name` changed (`setStations`)
   names the station in the same commit that adds it; station groups take the new name
@@ -131,7 +131,7 @@ It type-checks, runs oxlint and checks the formatting without fixing anything;
 coverage floor in `vitest.config.ts` that CI enforces. Non-obvious:
 
 - **React comes from the host**, read off `window.SubwayBuilderAPI` at module-init, so
-  `tests/setup.ts` installs it *before* any mod module is imported — hence `setupFiles`.
+  `tests/setup.ts` installs it _before_ any mod module is imported — hence `setupFiles`.
 - **Vitest transforms with oxc, not esbuild**: the JSX pragma lives under `oxc:`;
   esbuild options there are silently ignored.
 - **jsdom serializes inline styles the CSSOM way**: a style read back comes out as
@@ -139,6 +139,7 @@ coverage floor in `vitest.config.ts` that CI enforces. Non-obvious:
   written, so assertions use that form.
 
 > ### ⚠️ Quitting the game pops a blocking "save progress?" dialog — kill it, don't `quit`
+>
 > A graceful quit blocks on a native dialog you can't see over CDP, so the old instance
 > survives and the next `npm run debug` launches a **second** one (fighting over the CDP
 > port + autosave → bogus symptoms). Force-kill the game process (and confirm none is
@@ -152,7 +153,7 @@ coverage floor in `vitest.config.ts` that CI enforces. Non-obvious:
   overlay and moves its `'move'` listener on a new instance. A first draw before the
   style is ready retries on a short timer.
 - **Badges are a fixed screen size, so they leave when the map zooms out** (thresholds in
-  `MarkerLayer`): names go first, then badges; folder lines stay. A zoom *is* a `'move'`,
+  `MarkerLayer`): names go first, then badges; folder lines stay. A zoom _is_ a `'move'`,
   which is where this is re-applied.
 - **A live CDP check has to let React repaint.** Reading the DOM in the same evaluate that
   dispatched the event reads pre-render state, which looks like the handler never ran —
@@ -166,7 +167,7 @@ coverage floor in `vitest.config.ts` that CI enforces. Non-obvious:
 - **Persist through `ModStorage`**, which calls the `mod-storage-*` IPC channels with the
   id `map-markers` explicitly. In 1.8 `api.storage.scoped()` would also work from timers,
   but the explicit id keeps the board in the file it already lives in (§5).
-- **Don't assume hook ordering.** `onGameInit` can fire *before* the city is known, so
+- **Don't assume hook ordering.** `onGameInit` can fire _before_ the city is known, so
   the new-game reset is held until a city code appears — consuming it on the first sync
   silently loses the reset and the new game inherits the old markers.
 - **Use `addFloatingPanel`, not `addToolbarPanel`** — the latter's full-screen modal
@@ -214,6 +215,7 @@ and the repo public. `npm run package` refuses to build when the manifest would 
 registry's checks.
 
 > ### ⚠️ `manifest.json`'s `id` must equal the Railyard mod id — **not** the template style
+>
 > The registry requires `manifest.id === <Railyard mod id>` (kebab-case, permanent,
 > `map-markers` here) and rejects the reverse-DNS id the official `template-mod` ships.
 > Railyard installs into `<mods>/<id>/`, so the id is also the folder name. Already-listed

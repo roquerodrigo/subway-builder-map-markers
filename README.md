@@ -201,11 +201,11 @@ API reference: <https://www.subwaybuilder.com/docs/v1.0.0/api-reference>
 
 ### Paths & overrides
 
-| Var | Default | Used by |
-|---|---|---|
-| `SB_DATA_DIR` | `~/Library/Application Support/metro-maker4` | `install-mod` (mod lands in `<dir>/mods/map-markers/`), `control` (reads `<dir>/control.json`) |
-| `SB_APP` | `/Applications/Subway Builder.app` | `debug` (the `.app` bundle to launch) |
-| `SB_DEBUG_PORT` | `9222` | `debug` / `cdp-eval` (Chrome DevTools Protocol port) |
+| Var             | Default                                      | Used by                                                                                        |
+| --------------- | -------------------------------------------- | ---------------------------------------------------------------------------------------------- |
+| `SB_DATA_DIR`   | `~/Library/Application Support/metro-maker4` | `install-mod` (mod lands in `<dir>/mods/map-markers/`), `control` (reads `<dir>/control.json`) |
+| `SB_APP`        | `/Applications/Subway Builder.app`           | `debug` (the `.app` bundle to launch)                                                          |
+| `SB_DEBUG_PORT` | `9222`                                       | `debug` / `cdp-eval` (Chrome DevTools Protocol port)                                           |
 
 ## Known limitations
 
