@@ -34,6 +34,10 @@ export function clampStoredPanelGeometry(): void {
   } catch {
     return;
   }
+  // Not ignored like any other malformed geometry: a stored `null` has always thrown here.
+  if (geometry === null) {
+    throw new TypeError('the stored panel geometry is null');
+  }
   if (!isRecord(geometry) || typeof geometry.x !== 'number' || typeof geometry.y !== 'number') {
     return;
   }

@@ -60,6 +60,13 @@ describe('clampStoredPanelGeometry', () => {
     setItem.mockRestore();
   });
 
+  it('throws on a geometry stored as null', () => {
+    window.localStorage.setItem(STORAGE_KEY, 'null');
+    expect(() => {
+      clampStoredPanelGeometry();
+    }).toThrow(TypeError);
+  });
+
   it('leaves a geometry that is already on-screen untouched', () => {
     window.localStorage.setItem(
       STORAGE_KEY,
