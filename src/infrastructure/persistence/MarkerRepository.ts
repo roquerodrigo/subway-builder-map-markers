@@ -1,34 +1,34 @@
-import type { MarkerGroup } from '@/domain/group/MarkerGroup'
-import type { Marker } from '@/domain/marker/Marker'
-import type { ModStorage } from '@/infrastructure/persistence/ModStorage'
+import type { MarkerGroup } from '@/domain/group/MarkerGroup';
+import type { Marker } from '@/domain/marker/Marker';
+import type { ModStorage } from '@/infrastructure/persistence/ModStorage';
 
-import { sanitizeGroup, sanitizeMarker } from '@/domain/backup/BoardSanitizer'
-import { logger } from '@/shared/Logger'
+import { sanitizeGroup, sanitizeMarker } from '@/domain/backup/BoardSanitizer';
+import { logger } from '@/shared/Logger';
 
-const SCHEMA_VERSION = 1
-const SAVE_PREFIX = 'save:'
-const SESSION_PREFIX = 'session:'
-const RECENT_PREFIX = 'recent:'
-const BOARD_PREFIXES = [SAVE_PREFIX, SESSION_PREFIX, RECENT_PREFIX]
+const SCHEMA_VERSION = 1;
+const SAVE_PREFIX = 'save:';
+const SESSION_PREFIX = 'session:';
+const RECENT_PREFIX = 'recent:';
+const BOARD_PREFIXES = [SAVE_PREFIX, SESSION_PREFIX, RECENT_PREFIX];
 // Folders live in their own keys, next to the markers of the same bucket. Keeping them
 // out of the marker payload means an existing marker bucket loads unchanged (no schema
 // migration, so no risk of dropping markers over a version bump), and a save from
 // before folders existed simply reads back an empty folder list.
-const GROUPS_SAVE_PREFIX = 'groups:save:'
-const GROUPS_SESSION_PREFIX = 'groups:session:'
-const GROUPS_RECENT_PREFIX = 'groups:recent:'
+const GROUPS_SAVE_PREFIX = 'groups:save:';
+const GROUPS_SESSION_PREFIX = 'groups:session:';
+const GROUPS_RECENT_PREFIX = 'groups:recent:';
 
 interface Candidate {
-  key: string
-  markers: Marker[]
-  savedAt: number
+  key: string;
+  markers: Marker[];
+  savedAt: number;
 }
 
 interface StoredGroupPayload {
-  city?: string
-  groups: MarkerGroup[]
-  savedAt?: number
-  version: number
+  city?: string;
+  groups: MarkerGroup[];
+  savedAt?: number;
+  version: number;
 }
 
 // `city` and `savedAt` are what let a board be found again when the key that should
@@ -37,10 +37,10 @@ interface StoredGroupPayload {
 // are optional so a bucket written before they existed still reads back (the schema
 // version deliberately stays at 1 — bumping it would discard every existing board).
 interface StoredPayload {
-  city?: string
-  markers: Marker[]
-  savedAt?: number
-  version: number
+  city?: string;
+  markers: Marker[];
+  savedAt?: number;
+  version: number;
 }
 
 // Persists a board (markers + folders), each in a marker key and a `groups:` key of the
@@ -52,23 +52,23 @@ export class MarkerRepository {
   constructor(private readonly storage: ModStorage) {}
 
   async loadForSave(saveId: string): Promise<Marker[]> {
-    return this.read(SAVE_PREFIX + saveId)
+    return this.read(SAVE_PREFIX + saveId);
   }
 
   async loadForSession(sessionId: string): Promise<Marker[]> {
-    return this.read(SESSION_PREFIX + sessionId)
+    return this.read(SESSION_PREFIX + sessionId);
   }
 
   async loadGroupsForSave(saveId: string): Promise<MarkerGroup[]> {
-    return this.readGroups(GROUPS_SAVE_PREFIX + saveId)
+    return this.readGroups(GROUPS_SAVE_PREFIX + saveId);
   }
 
   async loadGroupsForSession(sessionId: string): Promise<MarkerGroup[]> {
-    return this.readGroups(GROUPS_SESSION_PREFIX + sessionId)
+    return this.readGroups(GROUPS_SESSION_PREFIX + sessionId);
   }
 
   async loadGroupsRecent(cityCode: string): Promise<MarkerGroup[]> {
-    return this.readGroups(GROUPS_RECENT_PREFIX + cityCode)
+    return this.readGroups(GROUPS_RECENT_PREFIX + cityCode);
   }
 
   // Last resort: the newest board this city has anywhere in the mod's storage. A save
@@ -76,126 +76,148 @@ export class MarkerRepository {
   // while the board itself is still sitting in the bucket of some other save (the game
   // keeps 2 autosaves per city, so a board outlives the file it was filed under, and a
   // key that goes missing strands it). Reading every bucket finds it again.
-  async loadLatestForCity(cityCode: string): Promise<null | { groups: MarkerGroup[], markers: Marker[] }> {
-    const keys = await this.storage.keys()
-    let match: Candidate | null = null
-    let unlabelled: Candidate | null = null
+  async loadLatestForCity(
+    cityCode: string,
+  ): Promise<null | { groups: MarkerGroup[]; markers: Marker[] }> {
+    const keys = await this.storage.keys();
+    let match: Candidate | null = null;
+    let unlabelled: Candidate | null = null;
     for (const key of keys) {
       if (!BOARD_PREFIXES.some((prefix) => key.startsWith(prefix))) {
-        continue
+        continue;
       }
-      const payload = await this.storage.get<null | StoredPayload>(key, null)
+      const payload = await this.storage.get<null | StoredPayload>(key, null);
       if (!payload) {
-        continue
+        continue;
       }
-      const markers = this.parse(payload, key)
+      const markers = this.parse(payload, key);
       if (markers.length === 0) {
-        continue
+        continue;
       }
       const candidate: Candidate = {
-key,
-markers,
-savedAt: typeof payload.savedAt === 'number' ? payload.savedAt : 0
-}
+        key,
+        markers,
+        savedAt: typeof payload.savedAt === 'number' ? payload.savedAt : 0,
+      };
       if (payload.city === cityCode) {
-        match = newer(candidate, match)
+        match = newer(candidate, match);
       } else if (payload.city === undefined) {
         // Written before buckets recorded their city. Usable only when nothing claims
         // this city, since the alternative is drawing an empty map over a saved board.
-        unlabelled = newer(candidate, unlabelled)
+        unlabelled = newer(candidate, unlabelled);
       }
     }
-    const best = match ?? unlabelled
+    const best = match ?? unlabelled;
     if (!best) {
-      return null
+      return null;
     }
-    logger.warn('recovered the board from', best.key)
+    logger.warn('recovered the board from', best.key);
 
     return {
-groups: await this.readGroups(`groups:${  best.key}`),
-markers: best.markers
-}
+      groups: await this.readGroups(`groups:${best.key}`),
+      markers: best.markers,
+    };
   }
 
   async loadRecent(cityCode: string): Promise<Marker[]> {
-    return this.read(RECENT_PREFIX + cityCode)
+    return this.read(RECENT_PREFIX + cityCode);
   }
 
   async saveForSave(saveId: string, markers: Marker[], cityCode: null | string): Promise<void> {
-    await this.write(SAVE_PREFIX + saveId, markers, cityCode)
+    await this.write(SAVE_PREFIX + saveId, markers, cityCode);
   }
 
-  async saveForSession(sessionId: string, markers: Marker[], cityCode: null | string): Promise<void> {
-    await this.write(SESSION_PREFIX + sessionId, markers, cityCode)
+  async saveForSession(
+    sessionId: string,
+    markers: Marker[],
+    cityCode: null | string,
+  ): Promise<void> {
+    await this.write(SESSION_PREFIX + sessionId, markers, cityCode);
   }
 
-  async saveGroupsForSave(saveId: string, groups: MarkerGroup[], cityCode: null | string): Promise<void> {
-    await this.writeGroups(GROUPS_SAVE_PREFIX + saveId, groups, cityCode)
+  async saveGroupsForSave(
+    saveId: string,
+    groups: MarkerGroup[],
+    cityCode: null | string,
+  ): Promise<void> {
+    await this.writeGroups(GROUPS_SAVE_PREFIX + saveId, groups, cityCode);
   }
 
-  async saveGroupsForSession(sessionId: string, groups: MarkerGroup[], cityCode: null | string): Promise<void> {
-    await this.writeGroups(GROUPS_SESSION_PREFIX + sessionId, groups, cityCode)
+  async saveGroupsForSession(
+    sessionId: string,
+    groups: MarkerGroup[],
+    cityCode: null | string,
+  ): Promise<void> {
+    await this.writeGroups(GROUPS_SESSION_PREFIX + sessionId, groups, cityCode);
   }
 
   async saveGroupsRecent(cityCode: string, groups: MarkerGroup[]): Promise<void> {
-    await this.writeGroups(GROUPS_RECENT_PREFIX + cityCode, groups, cityCode)
+    await this.writeGroups(GROUPS_RECENT_PREFIX + cityCode, groups, cityCode);
   }
 
   async saveRecent(cityCode: string, markers: Marker[]): Promise<void> {
-    await this.write(RECENT_PREFIX + cityCode, markers, cityCode)
+    await this.write(RECENT_PREFIX + cityCode, markers, cityCode);
   }
 
   private parse(payload: null | StoredPayload, key: string): Marker[] {
     if (!payload || payload.version !== SCHEMA_VERSION || !Array.isArray(payload.markers)) {
       if (payload) {
-        logger.warn('discarding unreadable saved markers for', key)
+        logger.warn('discarding unreadable saved markers for', key);
       }
 
-      return []
+      return [];
     }
 
-    return payload.markers.map(sanitizeMarker).filter((marker): marker is Marker => marker !== null)
+    return payload.markers
+      .map(sanitizeMarker)
+      .filter((marker): marker is Marker => marker !== null);
   }
 
   private async read(key: string): Promise<Marker[]> {
-    return this.parse(await this.storage.get<null | StoredPayload>(key, null), key)
+    return this.parse(await this.storage.get<null | StoredPayload>(key, null), key);
   }
 
   private async readGroups(key: string): Promise<MarkerGroup[]> {
-    const payload = await this.storage.get<null | StoredGroupPayload>(key, null)
+    const payload = await this.storage.get<null | StoredGroupPayload>(key, null);
     if (!payload || payload.version !== SCHEMA_VERSION || !Array.isArray(payload.groups)) {
       if (payload) {
-        logger.warn('discarding unreadable saved folders for', key)
+        logger.warn('discarding unreadable saved folders for', key);
       }
 
-      return []
+      return [];
     }
 
-    return payload.groups.map(sanitizeGroup).filter((group): group is MarkerGroup => group !== null)
+    return payload.groups
+      .map(sanitizeGroup)
+      .filter((group): group is MarkerGroup => group !== null);
   }
 
   private async write(key: string, markers: Marker[], cityCode: null | string): Promise<void> {
     const payload: StoredPayload = {
-markers,
-savedAt: Date.now(),
-version: SCHEMA_VERSION
-}
+      markers,
+      savedAt: Date.now(),
+      version: SCHEMA_VERSION,
+    };
     if (cityCode) {
-      payload.city = cityCode
+      payload.city = cityCode;
     }
-    await this.storage.set(key, payload)
+    await this.storage.set(key, payload);
   }
 
-  private async writeGroups(key: string, groups: MarkerGroup[], cityCode: null | string): Promise<void> {
+  private async writeGroups(
+    key: string,
+    groups: MarkerGroup[],
+    cityCode: null | string,
+  ): Promise<void> {
     const payload: StoredGroupPayload = {
-groups,
-savedAt: Date.now(),
-version: SCHEMA_VERSION
-}
+      groups,
+      savedAt: Date.now(),
+      version: SCHEMA_VERSION,
+    };
     if (cityCode) {
-      payload.city = cityCode
+      payload.city = cityCode;
     }
-    await this.storage.set(key, payload)
+    await this.storage.set(key, payload);
   }
 }
 
@@ -203,11 +225,11 @@ version: SCHEMA_VERSION
 // fuller board when neither carries a timestamp (buckets predating them read as 0).
 function newer(candidate: Candidate, best: Candidate | null): Candidate {
   if (!best) {
-    return candidate
+    return candidate;
   }
   if (candidate.savedAt !== best.savedAt) {
-    return candidate.savedAt > best.savedAt ? candidate : best
+    return candidate.savedAt > best.savedAt ? candidate : best;
   }
 
-  return candidate.markers.length > best.markers.length ? candidate : best
+  return candidate.markers.length > best.markers.length ? candidate : best;
 }

@@ -11,9 +11,9 @@
 // sequence. A marker id may therefore appear in several folders, and an id here that
 // matches no marker is simply skipped.
 export interface MarkerGroup {
-  color: null | string
-  hidden: boolean
-  id: string
-  markerIds: string[]
-  name: string
+  color: null | string;
+  hidden: boolean;
+  id: string;
+  markerIds: string[];
+  name: string;
 }

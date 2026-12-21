@@ -7,16 +7,18 @@
 // and tsc resolve the JSX factory to the host React. This module imports nothing
 // from the mod, so there are no cycles.
 
-type ReactModule = typeof import('react')
+type ReactModule = typeof import('react');
 
-const hostReact = (globalThis as unknown as {
-  SubwayBuilderAPI?: { utils?: { React?: ReactModule } }
-}).SubwayBuilderAPI?.utils?.React
+const hostReact = (
+  globalThis as unknown as {
+    SubwayBuilderAPI?: { utils?: { React?: ReactModule } };
+  }
+).SubwayBuilderAPI?.utils?.React;
 
-export const React = hostReact as ReactModule
+export const React = hostReact as ReactModule;
 
 // createElement is a free function (no `this`), so capturing it unbound is safe.
-export const h = hostReact?.createElement as ReactModule['createElement']
-export const Fragment = hostReact?.Fragment as ReactModule['Fragment']
+export const h = hostReact?.createElement as ReactModule['createElement'];
+export const Fragment = hostReact?.Fragment as ReactModule['Fragment'];
 
-export const isReactAvailable = (): boolean => Boolean(hostReact) && typeof h === 'function'
+export const isReactAvailable = (): boolean => Boolean(hostReact) && typeof h === 'function';

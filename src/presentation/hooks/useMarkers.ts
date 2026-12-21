@@ -1,14 +1,14 @@
-import type { MarkerStore } from '@/application/MarkerStore'
-import type { MarkerGroup } from '@/domain/group/MarkerGroup'
-import type { Marker } from '@/domain/marker/Marker'
-import type { MapMarkersController } from '@/infrastructure/map/MapMarkersController'
+import type { MarkerStore } from '@/application/MarkerStore';
+import type { MarkerGroup } from '@/domain/group/MarkerGroup';
+import type { Marker } from '@/domain/marker/Marker';
+import type { MapMarkersController } from '@/infrastructure/map/MapMarkersController';
 
-import { React } from '@/infrastructure/ui/react'
+import { React } from '@/infrastructure/ui/react';
 
 export interface MarkersSnapshot {
-  groups: MarkerGroup[]
-  markers: Marker[]
-  selectedId: null | string
+  groups: MarkerGroup[];
+  markers: Marker[];
+  selectedId: null | string;
 }
 
 // Subscribe the panel to the shared MarkerStore so a drag on the map (which also
@@ -19,31 +19,32 @@ export function useMarkers(store: MarkerStore): MarkersSnapshot {
     groups: store.groups(),
     markers: store.all(),
     selectedId: store.selected(),
-  }))
+  }));
   React.useEffect(() => {
-    const update = (): void =>{ 
+    const update = (): void => {
       setSnapshot({
-groups: store.groups(),
-markers: store.all(),
-selectedId: store.selected()
-}); }
-    update()
+        groups: store.groups(),
+        markers: store.all(),
+        selectedId: store.selected(),
+      });
+    };
+    update();
 
-    return store.subscribe(update)
-  }, [store])
+    return store.subscribe(update);
+  }, [store]);
 
-  return snapshot
+  return snapshot;
 }
 
 // Track the controller's placement mode so the "add marker" button can reflect it
 // (and reset when the map places the marker).
 export function usePlacement(controller: MapMarkersController): boolean {
-  const [placing, setPlacing] = React.useState<boolean>(() => controller.isPlacing())
+  const [placing, setPlacing] = React.useState<boolean>(() => controller.isPlacing());
   React.useEffect(() => {
-    setPlacing(controller.isPlacing())
+    setPlacing(controller.isPlacing());
 
-    return controller.onPlacementChange(setPlacing)
-  }, [controller])
+    return controller.onPlacementChange(setPlacing);
+  }, [controller]);
 
-  return placing
+  return placing;
 }

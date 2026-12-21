@@ -1,19 +1,24 @@
-import type { MarkerIcon } from '@/domain/marker/MarkerIconSet'
+import type { MarkerIcon } from '@/domain/marker/MarkerIconSet';
 
-import { h } from '@/infrastructure/ui/react'
+import { h } from '@/infrastructure/ui/react';
 
 export interface IconGlyphProps {
-  color?: string
-  icon: MarkerIcon
-  size?: number
-  strokeWidth?: number
+  color?: string;
+  icon: MarkerIcon;
+  size?: number;
+  strokeWidth?: number;
 }
 
 // Renders a marker icon's primitive elements as an SVG. Mirrors the imperative
 // map-badge serializer (iconSvgMarkup) so a marker looks identical in the panel
 // and on the map. `currentColor` in an element is resolved to `color` eagerly, so
 // filled parts tint correctly regardless of inherited CSS color.
-export function IconGlyph({ color = 'currentColor', icon, size = 18, strokeWidth = 2 }: IconGlyphProps): JSX.Element {
+export function IconGlyph({
+  color = 'currentColor',
+  icon,
+  size = 18,
+  strokeWidth = 2,
+}: IconGlyphProps): JSX.Element {
   return (
     <svg
       fill="none"
@@ -26,13 +31,13 @@ export function IconGlyph({ color = 'currentColor', icon, size = 18, strokeWidth
       width={size}
     >
       {icon.elements.map((element, index) => {
-        const attrs: Record<string, number | string> = { key: index }
+        const attrs: Record<string, number | string> = { key: index };
         for (const [name, value] of Object.entries(element.attrs)) {
-          attrs[name] = value === 'currentColor' ? color : value
+          attrs[name] = value === 'currentColor' ? color : value;
         }
 
-        return h(element.tag, attrs)
+        return h(element.tag, attrs);
       })}
     </svg>
-  )
+  );
 }

@@ -108,7 +108,7 @@ wheel/drag events.
   position (a different window size, or a drag past the edge) can restore the
   window **off-screen and out of reach**. `PanelViewport` handles it two ways:
   `clampStoredPanelGeometry()` runs at startup + on the lifecycle hooks to clamp the
-  **saved** value into the viewport *before* the game reads it (so the game's own
+  **saved** value into the viewport _before_ the game reads it (so the game's own
   position state stays consistent and a later drag doesn't jump), and
   `ensurePanelOnScreen()` runs on the panel's mount (`useLayoutEffect`) to clamp the
   **live** wrapper — the belt-and-suspenders that guarantees reachability on every
@@ -119,7 +119,7 @@ wheel/drag events.
 
 ## 4. Identifying the current game (city code + loaded save)
 
-Markers belong to the game you're playing, so the mod has to know *which* game that
+Markers belong to the game you're playing, so the mod has to know _which_ game that
 is. Two reads, both optional — a missing handle only degrades the scoping:
 
 - **City code** — `api.utils.getCityCode()` (public). Also on the internal store as
@@ -144,14 +144,14 @@ is. Two reads, both optional — a missing handle only degrades the scoping:
 
 **Lifecycle hooks** (`api.hooks.<name>(callback)`), as they actually behave:
 
-| Hook | Behavior |
-| --- | --- |
-| `onGameInit()` | Only on a **brand-new** game. May fire **before the city is known** — don't assume ordering. |
+| Hook                     | Behavior                                                                                                                                                          |
+| ------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `onGameInit()`           | Only on a **brand-new** game. May fire **before the city is known** — don't assume ordering.                                                                      |
 | `onGameLoaded(saveName)` | Inside `loadSave`, after the session id is restored. **Late-fire**: registering it re-runs it with the current save, so a mod that starts mid-game still gets it. |
-| `onGameSaved(saveName)` | Fires on autosave too, but `saveName` is then the literal string `"Autosave"` — useless as a key. |
-| `onCityLoad(cityCode)` | End of `loadInitialData` — on a load, **before** `loadSave` restores the session id, so the id read there is a throwaway. No replay. |
-| `onMapReady(map)` | No replay. |
-| `onGameEnd()` | Exit to menu, quit, escape-menu load (before its page reload). Clears every mod's UI. |
+| `onGameSaved(saveName)`  | Fires on autosave too, but `saveName` is then the literal string `"Autosave"` — useless as a key.                                                                 |
+| `onCityLoad(cityCode)`   | End of `loadInitialData` — on a load, **before** `loadSave` restores the session id, so the id read there is a throwaway. No replay.                              |
+| `onMapReady(map)`        | No replay.                                                                                                                                                        |
+| `onGameEnd()`            | Exit to menu, quit, escape-menu load (before its page reload). Clears every mod's UI.                                                                             |
 
 Every hook returns an unsubscribe function. `reloadMods()` clears all hooks and UI and
 re-runs the mods, but module state of the previous run (stores, the `setStations`
@@ -295,6 +295,7 @@ common (or most served) member name, unless the player gave it a `customName`. S
 name set through `setStations` reaches the map label without touching groups.
 
 **When a station enters state.** Placing a blueprint fires, in order:
+
 1. `onBlueprintPlaced(blueprints)` — passes **track** blueprints (`id` like
    `…@@1`, `coords` as segment pairs, `buildType:"blueprint"`); the station is **not in
    `stations` yet**. Useless for renaming the station.
@@ -354,15 +355,14 @@ game's own station names under the intersection scheme (live, RMSP, 2026-11-28).
 
 ## What changed since 1.4 (invalidates older notes)
 
-| Area | Before (1.4.x notes) | 1.8.0 |
-|---|---|---|
-| Panel registration | wiped on city load; re-register unregister-first on every lifecycle hook | upsert, remounts (closes an open panel); wiped on `onGameEnd` only |
-| Floating panel | render gets `{ width, height }` | `height − 50`, inside an `overflow-hidden` box |
-| Toolbar icon | curated set | full lucide set |
-| `api.storage` | unusable outside mod context; returns the raw envelope | `scoped()` captures the id; values unwrapped; writes queued per mod |
-| Game identity | no stable id; `gameSessionId` changed every session | `getGameSessionId()` kept across autosaves and "save as" |
-| Hooks | no unsubscribe | every hook returns an unsubscribe; `onGameEnd` clears all mod UI |
-| `updateStationName` | ignored a custom string | `{ type: "newName", newName }` sets it (licence-gated, counts as a rename); `actions.renameStation` |
-| Station names | cross street only | `stationNamingScheme`: cross street or nearest intersection |
-| Station groups | — | `stationGroups` named after their stations unless custom-named; rebuilt by `setStations` |
-
+| Area                | Before (1.4.x notes)                                                     | 1.8.0                                                                                               |
+| ------------------- | ------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------- |
+| Panel registration  | wiped on city load; re-register unregister-first on every lifecycle hook | upsert, remounts (closes an open panel); wiped on `onGameEnd` only                                  |
+| Floating panel      | render gets `{ width, height }`                                          | `height − 50`, inside an `overflow-hidden` box                                                      |
+| Toolbar icon        | curated set                                                              | full lucide set                                                                                     |
+| `api.storage`       | unusable outside mod context; returns the raw envelope                   | `scoped()` captures the id; values unwrapped; writes queued per mod                                 |
+| Game identity       | no stable id; `gameSessionId` changed every session                      | `getGameSessionId()` kept across autosaves and "save as"                                            |
+| Hooks               | no unsubscribe                                                           | every hook returns an unsubscribe; `onGameEnd` clears all mod UI                                    |
+| `updateStationName` | ignored a custom string                                                  | `{ type: "newName", newName }` sets it (licence-gated, counts as a rename); `actions.renameStation` |
+| Station names       | cross street only                                                        | `stationNamingScheme`: cross street or nearest intersection                                         |
+| Station groups      | —                                                                        | `stationGroups` named after their stations unless custom-named; rebuilt by `setStations`            |

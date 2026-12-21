@@ -10,16 +10,18 @@
 //
 // Data dir: SB_DATA_DIR (default ~/Library/Application Support/metro-maker4).
 
-import { readFileSync } from "node:fs";
-import os from "node:os";
-import path from "node:path";
+import { readFileSync } from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
 
-const dataDir = process.env.SB_DATA_DIR || path.join(os.homedir(), "Library", "Application Support", "metro-maker4");
+const dataDir =
+  process.env.SB_DATA_DIR ||
+  path.join(os.homedir(), 'Library', 'Application Support', 'metro-maker4');
 let discovery;
 try {
-  discovery = JSON.parse(readFileSync(path.join(dataDir, "control.json"), "utf8"));
+  discovery = JSON.parse(readFileSync(path.join(dataDir, 'control.json'), 'utf8'));
 } catch {
-  console.error("no control.json — launch the game with `npm run debug` (it passes --control)");
+  console.error('no control.json — launch the game with `npm run debug` (it passes --control)');
   process.exit(1);
 }
 
@@ -29,23 +31,23 @@ if (!command) {
   process.exit(1);
 }
 const headers = {
-Authorization: `Bearer ${discovery.token}`,
-"Content-Type": "application/json"
+  Authorization: `Bearer ${discovery.token}`,
+  'Content-Type': 'application/json',
 };
 const base = `http://127.0.0.1:${discovery.port}`;
 
 try {
-  if (command === "--status") {
+  if (command === '--status') {
     console.log(await (await fetch(`${base}/status`, { headers })).text());
   } else {
-    const method = command === "--tools" ? "list_tools" : command;
+    const method = command === '--tools' ? 'list_tools' : command;
     const response = await fetch(`${base}/rpc`, {
       body: JSON.stringify({
-method,
-params: rawParams ? JSON.parse(rawParams) : {}
-}),
+        method,
+        params: rawParams ? JSON.parse(rawParams) : {},
+      }),
       headers,
-      method: "POST",
+      method: 'POST',
     });
     const reply = await response.json();
     if (!reply.ok) {
@@ -55,6 +57,9 @@ params: rawParams ? JSON.parse(rawParams) : {}
     console.log(JSON.stringify(reply.result, null, 2));
   }
 } catch (error) {
-  console.error(`control server unreachable on :${discovery.port} — is the game running via \`npm run debug\`?`, error.message);
+  console.error(
+    `control server unreachable on :${discovery.port} — is the game running via \`npm run debug\`?`,
+    error.message,
+  );
   process.exit(1);
 }

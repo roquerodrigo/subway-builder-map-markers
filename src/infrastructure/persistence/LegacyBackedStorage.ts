@@ -1,4 +1,4 @@
-import type { ModStorage } from '@/infrastructure/persistence/ModStorage'
+import type { ModStorage } from '@/infrastructure/persistence/ModStorage';
 
 // Reads fall through to where the mod used to write. Boards drawn before the move to
 // the game's own storage live in localStorage, so a key missing from the new home is
@@ -9,16 +9,16 @@ import type { ModStorage } from '@/infrastructure/persistence/ModStorage'
 // A board read from the legacy side moves across on its own, because loading one is
 // followed by a persist into the current save's buckets.
 export function withLegacyReads(primary: ModStorage, legacy: ModStorage): ModStorage {
-  const MISSING = Symbol('missing')
+  const MISSING = Symbol('missing');
 
   return {
     delete: (key) => primary.delete(key),
     get: async <T>(key: string, fallback: T): Promise<T> => {
-      const found = await primary.get<symbol | T>(key, MISSING)
+      const found = await primary.get<symbol | T>(key, MISSING);
 
-      return found === MISSING ? legacy.get(key, fallback) : (found as T)
+      return found === MISSING ? legacy.get(key, fallback) : (found as T);
     },
-    keys: async () => [...new Set([...await primary.keys(), ...await legacy.keys()])],
+    keys: async () => [...new Set([...(await primary.keys()), ...(await legacy.keys())])],
     set: (key, value) => primary.set(key, value),
-  }
+  };
 }

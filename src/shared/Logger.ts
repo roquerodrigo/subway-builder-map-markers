@@ -3,16 +3,16 @@ export class Logger {
   constructor(private readonly tag: string) {}
 
   error(...args: unknown[]): void {
-    console.error(this.tag, ...args)
+    console.error(this.tag, ...args);
   }
 
   log(...args: unknown[]): void {
-    console.log(this.tag, ...args)
+    console.log(this.tag, ...args);
   }
 
   warn(...args: unknown[]): void {
-    console.warn(this.tag, ...args)
+    console.warn(this.tag, ...args);
   }
 }
 
-export const logger = new Logger('[MapMarkers]')
+export const logger = new Logger('[MapMarkers]');

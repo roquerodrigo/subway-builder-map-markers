@@ -1,11 +1,11 @@
-import type { DragEvent } from 'react'
+import type { DragEvent } from 'react';
 
-import { h } from '@/infrastructure/ui/react'
+import { h } from '@/infrastructure/ui/react';
 
 export interface DragHandleProps {
-  label: string
-  onDragEnd: () => void
-  onDragStart: (event: DragEvent<HTMLElement>) => void
+  label: string;
+  onDragEnd: () => void;
+  onDragStart: (event: DragEvent<HTMLElement>) => void;
 }
 
 // The grip that starts a reorder. Dragging is bound to the handle rather than to the
@@ -23,14 +23,43 @@ export function DragHandle({ label, onDragEnd, onDragStart }: DragHandleProps): 
       title={label}
       type="button"
     >
-      <svg fill="currentColor" height="14" viewBox="0 0 24 24" width="14">
-        <circle cx="9" cy="6" r="1.6" />
-        <circle cx="15" cy="6" r="1.6" />
-        <circle cx="9" cy="12" r="1.6" />
-        <circle cx="15" cy="12" r="1.6" />
-        <circle cx="9" cy="18" r="1.6" />
-        <circle cx="15" cy="18" r="1.6" />
+      <svg
+        fill="currentColor"
+        height="14"
+        viewBox="0 0 24 24"
+        width="14"
+      >
+        <circle
+          cx="9"
+          cy="6"
+          r="1.6"
+        />
+        <circle
+          cx="15"
+          cy="6"
+          r="1.6"
+        />
+        <circle
+          cx="9"
+          cy="12"
+          r="1.6"
+        />
+        <circle
+          cx="15"
+          cy="12"
+          r="1.6"
+        />
+        <circle
+          cx="9"
+          cy="18"
+          r="1.6"
+        />
+        <circle
+          cx="15"
+          cy="18"
+          r="1.6"
+        />
       </svg>
     </button>
-  )
+  );
 }

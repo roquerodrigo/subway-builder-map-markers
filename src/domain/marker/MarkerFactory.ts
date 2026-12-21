@@ -1,11 +1,11 @@
-import type { Marker } from '@/domain/marker/Marker'
-import type { Coordinate } from '@/shared/game/Coordinate'
+import type { Marker } from '@/domain/marker/Marker';
+import type { Coordinate } from '@/shared/game/Coordinate';
 
-import { DEFAULT_MARKER_ICON } from '@/domain/marker/MarkerIconSet'
-import { DEFAULT_MARKER_COLOR } from '@/domain/marker/MarkerPalette'
-import { newId } from '@/shared/id'
+import { DEFAULT_MARKER_ICON } from '@/domain/marker/MarkerIconSet';
+import { DEFAULT_MARKER_COLOR } from '@/domain/marker/MarkerPalette';
+import { newId } from '@/shared/id';
 
-export type MarkerSeed = Partial<Pick<Marker, 'color' | 'icon' | 'label'>>
+export type MarkerSeed = Partial<Pick<Marker, 'color' | 'icon' | 'label'>>;
 
 // A fresh marker at `position`, with the given 1-based order used only to seed a
 // human label ("Marker 3") when the caller has no better one. A new marker starts
@@ -19,5 +19,5 @@ export function createMarker(position: Coordinate, order: number, seed: MarkerSe
     label: seed.label ?? `Marker ${order}`,
     // Copied, so a caller reusing its coordinate array can't move the marker later.
     position: [position[0], position[1]],
-  }
+  };
 }

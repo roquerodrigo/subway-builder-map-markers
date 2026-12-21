@@ -1,18 +1,18 @@
-import type { ModStorage } from '@/infrastructure/persistence/ModStorage'
+import type { ModStorage } from '@/infrastructure/persistence/ModStorage';
 
-import { logger } from '@/shared/Logger'
+import { logger } from '@/shared/Logger';
 
-const MOD_ID = 'map-markers'
-const GET = 'mod-storage-get'
-const SET = 'mod-storage-set'
-const DELETE = 'mod-storage-delete'
-const KEYS = 'mod-storage-keys'
+const MOD_ID = 'map-markers';
+const GET = 'mod-storage-get';
+const SET = 'mod-storage-set';
+const DELETE = 'mod-storage-delete';
+const KEYS = 'mod-storage-keys';
 
 // Every channel answers with an envelope rather than the value itself.
 interface StorageResponse {
-  keys?: unknown
-  success?: boolean
-  value?: unknown
+  keys?: unknown;
+  success?: boolean;
+  value?: unknown;
 }
 
 // The game's own per-mod storage: a JSON file under the app data dir
@@ -29,41 +29,43 @@ interface StorageResponse {
 // looked like a no-op when probed from the console.) The wrapper additionally forgets to
 // unwrap the envelope above.
 export function createGameFileStorage(): ModStorage | null {
-  const bridge = window.electron
+  const bridge = window.electron;
   if (typeof bridge?.invoke !== 'function') {
-    return null
+    return null;
   }
 
   const call = async (channel: string, ...args: unknown[]): Promise<null | StorageResponse> => {
     try {
-      const response = await bridge.invoke(channel, MOD_ID, ...args)
+      const response = await bridge.invoke(channel, MOD_ID, ...args);
 
-      return typeof response === 'object' && response !== null ? response : null
+      return typeof response === 'object' && response !== null ? response : null;
     } catch (error) {
       // A failed write here means the board didn't reach disk, so it must be visible
       // rather than swallowed the way a storage miss can be.
-      logger.warn(`mod storage ${channel} failed:`, error)
+      logger.warn(`mod storage ${channel} failed:`, error);
 
-      return null
+      return null;
     }
-  }
+  };
 
   return {
     delete: async (key) => {
-      await call(DELETE, key)
+      await call(DELETE, key);
     },
     get: async <T>(key: string, fallback: T): Promise<T> => {
-      const response = await call(GET, key)
+      const response = await call(GET, key);
 
-      return response?.value !== undefined ? (response.value as T) : fallback
+      return response?.value !== undefined ? (response.value as T) : fallback;
     },
     keys: async () => {
-      const response = await call(KEYS)
+      const response = await call(KEYS);
 
-      return Array.isArray(response?.keys) ? response.keys.filter((key): key is string => typeof key === 'string') : []
+      return Array.isArray(response?.keys)
+        ? response.keys.filter((key): key is string => typeof key === 'string')
+        : [];
     },
     set: async (key, value) => {
-      await call(SET, key, value)
+      await call(SET, key, value);
     },
-  }
+  };
 }

@@ -1,13 +1,13 @@
 export interface FloatingPanelConfig {
-  defaultHeight?: number
-  defaultWidth?: number
-  icon: string
-  id: string
-  minHeight?: number
-  minWidth?: number
-  render: (props: { height?: number, width?: number }) => unknown
-  title: string
-  tooltip: string
+  defaultHeight?: number;
+  defaultWidth?: number;
+  icon: string;
+  id: string;
+  minHeight?: number;
+  minWidth?: number;
+  render: (props: { height?: number; width?: number }) => unknown;
+  title: string;
+  tooltip: string;
 }
 
 // The public modding API (window.SubwayBuilderAPI). Only the namespaces/members
@@ -16,14 +16,14 @@ export interface FloatingPanelConfig {
 // GlMap at the call sites), the panel through ui.addFloatingPanel, and the
 // save/load hooks (which pass a save name) drive per-save marker scoping.
 export interface SubwayBuilderApi {
-  gameState?: { getGameSessionId?(): null | string }
-  hooks?: Record<string, ((callback: (arg?: string) => void) => void) | undefined>
+  gameState?: { getGameSessionId?(): null | string };
+  hooks?: Record<string, ((callback: (arg?: string) => void) => void) | undefined>;
   ui?: {
-    addFloatingPanel?(config: FloatingPanelConfig): void
+    addFloatingPanel?(config: FloatingPanelConfig): void;
     // 'dark' | 'light' — the theme actually showing, with the game's "system" setting
     // already resolved. The route outline follows it, since it contrasts with the map.
-    getResolvedTheme?(): string
-    showNotification?(message: string, kind?: string): void
-  }
-  utils?: { getCityCode?(): string, getMap?(): unknown, React?: typeof import('react') }
+    getResolvedTheme?(): string;
+    showNotification?(message: string, kind?: string): void;
+  };
+  utils?: { getCityCode?(): string; getMap?(): unknown; React?: typeof import('react') };
 }

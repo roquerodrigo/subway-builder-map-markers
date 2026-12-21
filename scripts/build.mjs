@@ -9,36 +9,36 @@
 // single IIFE that does not embed its own React. JSX compiles to the host
 // React's createElement via the `h`/`Fragment` factory imported from the shim.
 
-import { build, context } from "esbuild";
-import path from "node:path";
-import { fileURLToPath } from "node:url";
+import { build, context } from 'esbuild';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 
-const projectRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+const projectRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 
 const options = {
-  banner: { js: "//# sourceURL=map-markers" }, // readable frames for CDP runtime errors
+  banner: { js: '//# sourceURL=map-markers' }, // readable frames for CDP runtime errors
   bundle: true,
-  charset: "utf8", // keep the panel's typography (·, curly quotes) as literals
-  entryPoints: [path.join(projectRoot, "src", "main.tsx")],
-  format: "iife", // erases top-level import/export → safe to eval as a classic script over CDP
-  jsx: "transform",
-  jsxFactory: "h",
-  jsxFragment: "Fragment",
-  legalComments: "none",
+  charset: 'utf8', // keep the panel's typography (·, curly quotes) as literals
+  entryPoints: [path.join(projectRoot, 'src', 'main.tsx')],
+  format: 'iife', // erases top-level import/export → safe to eval as a classic script over CDP
+  jsx: 'transform',
+  jsxFactory: 'h',
+  jsxFragment: 'Fragment',
+  legalComments: 'none',
   minify: false,
-  outfile: path.join(projectRoot, "dist", "index.js"),
-  platform: "browser",
+  outfile: path.join(projectRoot, 'dist', 'index.js'),
+  platform: 'browser',
   sourcemap: false,
-  target: "es2020",
+  target: 'es2020',
   // Pointed at explicitly so the `@/*` paths resolve from wherever this is run.
-  tsconfig: path.join(projectRoot, "tsconfig.json"),
+  tsconfig: path.join(projectRoot, 'tsconfig.json'),
 };
 
-const watch = process.argv.includes("--watch");
+const watch = process.argv.includes('--watch');
 if (watch) {
   const ctx = await context(options);
   await ctx.watch();
-  console.log("watching src/ …");
+  console.log('watching src/ …');
 } else {
   await build(options);
   console.log(`built -> ${path.relative(projectRoot, options.outfile)}`);
