@@ -14,6 +14,23 @@ import { StationNamer } from '@/infrastructure/game/StationNamer';
 const SE: Coordinate = [-46.6334, -23.5505];
 const FAR: Coordinate = [-46.9, -23.9];
 
+interface ApiDouble {
+  api: SubwayBuilderApi;
+  handlers: Record<string, (() => void) | undefined>;
+}
+
+interface StoreDouble {
+  build: (next: GameStation[]) => void;
+  getState: () => StoreState;
+  nameOf: (id: string) => string | undefined;
+  stationsOf: () => GameStation[];
+}
+
+interface StoreState {
+  setStations: (next: GameStation[]) => void;
+  stations: GameStation[];
+}
+
 function blueprint(id: string, name: string, coords: Coordinate): GameStation {
   return {
     buildType: 'blueprint',
@@ -32,7 +49,7 @@ function constructed(id: string, name: string, coords: Coordinate): GameStation 
   };
 }
 
-function createApi() {
+function createApi(): ApiDouble {
   const handlers: Record<string, (() => void) | undefined> = {};
   const api = {
     hooks: {
@@ -51,8 +68,8 @@ function createApi() {
   };
 }
 
-function createStoreDouble(initial: GameStation[] = []) {
-  const state = {
+function createStoreDouble(initial: GameStation[] = []): StoreDouble {
+  const state: StoreState = {
     setStations(next: GameStation[]): void {
       state.stations = next;
     },
@@ -71,10 +88,10 @@ function createStoreDouble(initial: GameStation[] = []) {
 }
 
 function install(
-  store: null | ReturnType<typeof createStoreDouble>,
+  store: null | StoreDouble,
   markers: Marker[],
   settings: MarkerSettings,
-) {
+): Pick<ApiDouble, 'handlers'> {
   const namer = new StationNamer(store, markersDouble(markers), settingsDouble(settings));
   const { api, handlers } = createApi();
   namer.install(api);
@@ -204,7 +221,7 @@ describe('StationNamer', () => {
   });
 
   it('commits the stations unchanged when the naming pass throws', () => {
-    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
     const store = createStoreDouble();
     const throwingMarkers = {
       visibleMarkers: () => {

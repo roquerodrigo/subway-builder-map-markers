@@ -1,22 +1,22 @@
 import * as ReactModule from 'react';
 import { describe, expect, it, vi } from 'vitest';
 
+import type * as ReactShim from '@/infrastructure/ui/react';
+
 import { Fragment, h, isReactAvailable, React } from '@/infrastructure/ui/react';
 
 const SHIM_PATH = '../../../src/infrastructure/ui/react';
 
 // The shim reads the host React once, at module init. Re-importing it against a
 // different globalThis is the only way to exercise the host-missing branches.
-async function importShimWith(
-  hostApi: unknown,
-): Promise<typeof import('../../../src/infrastructure/ui/react')> {
+async function importShimWith(hostApi: unknown): Promise<typeof ReactShim> {
   const host = globalThis as unknown as Record<string, unknown>;
   const original = host.SubwayBuilderAPI;
   host.SubwayBuilderAPI = hostApi;
   try {
     vi.resetModules();
 
-    return await import(SHIM_PATH);
+    return (await import(SHIM_PATH)) as typeof ReactShim;
   } finally {
     host.SubwayBuilderAPI = original;
     vi.resetModules();

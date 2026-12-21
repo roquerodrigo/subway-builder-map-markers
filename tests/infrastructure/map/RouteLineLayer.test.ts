@@ -7,6 +7,7 @@ import { RouteLineLayer } from '@/infrastructure/map/RouteLineLayer';
 
 import type { FakeGlMap } from './fakeGlMap';
 
+import { itemAt } from '../../support/itemAt';
 import { createFakeGlMap } from './fakeGlMap';
 
 const SOURCE_ID = 'sbmm-route';
@@ -145,8 +146,11 @@ describe('RouteLineLayer', () => {
       expect(map.layers.get(CASING_LAYER)?.paint['line-width']).toBeGreaterThan(
         map.layers.get(LINE_LAYER)?.paint['line-width'] as number,
       );
-      expect(casing[0]).toBeGreaterThan(line[0]);
-      expect(casing[0] + casing[1]).toBeCloseTo(line[0] + line[1], 10);
+      expect(casing[0]).toBeGreaterThan(itemAt(line, 0));
+      expect(itemAt(casing, 0) + itemAt(casing, 1)).toBeCloseTo(
+        itemAt(line, 0) + itemAt(line, 1),
+        10,
+      );
     });
 
     // Which way the outline contrasts depends on the map under it, not on the line
@@ -228,7 +232,7 @@ describe('RouteLineLayer', () => {
       const lines = featuresWithRole('line');
       expect(lines.map((feature) => feature.properties.groupId)).toEqual(['line-1', 'line-2']);
       expect(lines.map((feature) => feature.properties.color)).toEqual(['#ef4444', '#22c55e']);
-      expect(lines[0].geometry.type).toBe('LineString');
+      expect(itemAt(lines, 0).geometry.type).toBe('LineString');
     });
 
     // A station is a stretch of straight track, not a point, so each one is drawn.
@@ -247,7 +251,7 @@ describe('RouteLineLayer', () => {
     it('draws the platforms and the curve between them, not the bare polyline', () => {
       const route = makeRoute();
       makeLayer().render([route], 1);
-      const drawn = featuresWithRole('line')[0].geometry.coordinates;
+      const drawn = itemAt(featuresWithRole('line'), 0).geometry.coordinates;
       expect(drawn).toEqual(stationPath(route.points).path);
       expect(drawn.length).toBeGreaterThan(route.points.length);
     });
@@ -263,7 +267,7 @@ describe('RouteLineLayer', () => {
         ],
       });
       layer.render([moved], 1);
-      expect(featuresWithRole('line')[0].geometry.coordinates).toEqual(
+      expect(itemAt(featuresWithRole('line'), 0).geometry.coordinates).toEqual(
         stationPath(moved.points).path,
       );
     });

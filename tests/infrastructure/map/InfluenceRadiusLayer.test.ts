@@ -9,6 +9,7 @@ import { InfluenceRadiusLayer } from '@/infrastructure/map/InfluenceRadiusLayer'
 
 import type { FakeGlMap } from './fakeGlMap';
 
+import { itemAt } from '../../support/itemAt';
 import { createFakeGlMap } from './fakeGlMap';
 
 const SOURCE_ID = 'sbmm-radius';
@@ -178,8 +179,8 @@ describe('InfluenceRadiusLayer', () => {
       makeLayer().render(markers, makeSettings(), 1);
       const coverage = featuresWithRole('coverage');
       expect(coverage).toHaveLength(1);
-      expect(coverage[0].geometry.type).toBe('MultiPolygon');
-      expect(coverage[0].geometry.coordinates).toHaveLength(2);
+      expect(itemAt(coverage, 0).geometry.type).toBe('MultiPolygon');
+      expect(itemAt(coverage, 0).geometry.coordinates).toHaveLength(2);
     });
 
     it('outlines every marker at the influence radius in its own color', () => {
@@ -190,15 +191,17 @@ describe('InfluenceRadiusLayer', () => {
       );
       const outlines = featuresWithRole('outline');
       expect(outlines).toHaveLength(1);
-      expect(outlines[0].properties.color).toBe('#22c55e');
-      expect(outlines[0].geometry.coordinates).toEqual([geodesicCircle([-46.6, -23.5], 800)]);
+      expect(itemAt(outlines, 0).properties.color).toBe('#22c55e');
+      expect(itemAt(outlines, 0).geometry.coordinates).toEqual([
+        geodesicCircle([-46.6, -23.5], 800),
+      ]);
     });
 
     it('rings every marker at the ideal neighbor spacing when the guide is on', () => {
       makeLayer().render([makeMarker()], makeSettings({ showSpacingGuide: true }), 1);
       const guides = featuresWithRole('guide');
       expect(guides).toHaveLength(1);
-      expect(guides[0].geometry.coordinates).toEqual([
+      expect(itemAt(guides, 0).geometry.coordinates).toEqual([
         geodesicCircle([-46.6, -23.5], 500 * OPTIMAL_SPACING_FACTOR),
       ]);
     });
@@ -238,7 +241,7 @@ describe('InfluenceRadiusLayer', () => {
       const layer = makeLayer();
       layer.render([makeMarker()], makeSettings(), 1);
       layer.render([makeMarker({ position: [10, 20] })], makeSettings(), 1);
-      expect(featuresWithRole('outline')[0].geometry.coordinates).toEqual([
+      expect(itemAt(featuresWithRole('outline'), 0).geometry.coordinates).toEqual([
         geodesicCircle([10, 20], 500),
       ]);
     });

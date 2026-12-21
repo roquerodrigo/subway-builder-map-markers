@@ -7,6 +7,7 @@ import { RouteDragInteraction } from '@/infrastructure/map/RouteDragInteraction'
 
 import type { FakeGlMap } from './fakeGlMap';
 
+import { itemAt } from '../../support/itemAt';
 import { createFakeGlMap, MAP_RECT_LEFT, MAP_RECT_TOP } from './fakeGlMap';
 
 const DRAG_SOURCE = 'sbmm-route-drag';
@@ -92,7 +93,7 @@ describe('RouteDragInteraction', () => {
     it('grabs the line the pointer pressed on', () => {
       drag();
       pressOnLine();
-      expect(map.dragPan?.disable).toHaveBeenCalled();
+      expect(map.dragPan.disable).toHaveBeenCalled();
     });
 
     it('leaves the map alone when the press lands nowhere near a line', () => {
@@ -103,14 +104,14 @@ describe('RouteDragInteraction', () => {
           lng: 0.5,
         },
       });
-      expect(map.dragPan?.disable).not.toHaveBeenCalled();
+      expect(map.dragPan.disable).not.toHaveBeenCalled();
     });
 
     it('does not grab anything while the panel is closed', () => {
       const interaction = drag();
       interaction.setEnabled(false);
       pressOnLine();
-      expect(map.dragPan?.disable).not.toHaveBeenCalled();
+      expect(map.dragPan.disable).not.toHaveBeenCalled();
     });
   });
 
@@ -128,8 +129,8 @@ describe('RouteDragInteraction', () => {
         features: { geometry: { coordinates: number[][] } }[];
       };
       expect(map.layers.get(DRAG_LAYER)?.type).toBe('line');
-      expect(data.features[0].geometry.coordinates[0][0]).toBeCloseTo(0.5, 6);
-      expect(data.features[0].geometry.coordinates[1][1]).toBeCloseTo(0.5, 6);
+      expect(itemAt(itemAt(data.features, 0).geometry.coordinates, 0)[0]).toBeCloseTo(0.5, 6);
+      expect(itemAt(itemAt(data.features, 0).geometry.coordinates, 1)[1]).toBeCloseTo(0.5, 6);
     });
 
     it('takes the folder s color', () => {
@@ -142,7 +143,7 @@ describe('RouteDragInteraction', () => {
         }),
       );
       const data = map.sourceData(DRAG_SOURCE) as { features: { properties: { color: string } }[] };
-      expect(data.features[0].properties.color).toBe('#ef4444');
+      expect(itemAt(data.features, 0).properties.color).toBe('#ef4444');
     });
 
     it('clears when the drag ends', () => {
@@ -205,7 +206,7 @@ describe('RouteDragInteraction', () => {
       drag();
       pressOnLine();
       releaseAt(0.5, 0.5);
-      expect(map.dragPan?.enable).toHaveBeenCalled();
+      expect(map.dragPan.enable).toHaveBeenCalled();
       expect(map.canvasContainer.style.cursor).toBe('');
     });
 
@@ -227,7 +228,7 @@ describe('RouteDragInteraction', () => {
       map = replacement;
       interaction.syncToMap();
       pressOnLine();
-      expect(replacement.dragPan?.disable).toHaveBeenCalled();
+      expect(replacement.dragPan.disable).toHaveBeenCalled();
     });
   });
 });

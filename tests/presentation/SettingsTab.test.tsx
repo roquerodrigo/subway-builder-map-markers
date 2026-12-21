@@ -1,3 +1,5 @@
+import type { Mock } from 'vitest';
+
 import { fireEvent, render, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 
@@ -9,7 +11,13 @@ import { DEFAULT_SETTINGS } from '@/domain/settings/MarkerSettings';
 import { h } from '@/infrastructure/ui/react';
 import { SettingsTab } from '@/presentation/view/SettingsTab';
 
-function createSettingsDouble(initial: Partial<MarkerSettings> = {}) {
+interface SettingsDouble {
+  get: () => MarkerSettings;
+  subscribe: (listener: () => void) => () => void;
+  update: Mock<(patch: Partial<MarkerSettings>) => void>;
+}
+
+function createSettingsDouble(initial: Partial<MarkerSettings> = {}): SettingsDouble {
   const listeners = new Set<() => void>();
   let settings: MarkerSettings = {
     ...DEFAULT_SETTINGS,
@@ -35,7 +43,7 @@ function createSettingsDouble(initial: Partial<MarkerSettings> = {}) {
   };
 }
 
-function renderTab(initial: Partial<MarkerSettings> = {}) {
+function renderTab(initial: Partial<MarkerSettings> = {}): SettingsDouble {
   const settings = createSettingsDouble(initial);
   const transfer = {
     boardSize: vi.fn(() => 0),

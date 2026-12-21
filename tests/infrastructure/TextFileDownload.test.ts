@@ -2,6 +2,8 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { downloadTextFile } from '@/infrastructure/backup/TextFileDownload';
 
+import { itemAt } from '../support/itemAt';
+
 afterEach(() => {
   vi.restoreAllMocks();
   vi.useRealTimers();
@@ -28,8 +30,8 @@ describe('downloadTextFile', () => {
 
     expect(click).toHaveBeenCalledOnce();
     expect(document.querySelector('a')).toBeNull();
-    expect(await createObjectURL.mock.calls[0][0].text()).toBe('{"markers":[]}');
-    expect(createObjectURL.mock.calls[0][0].type).toBe('application/json');
+    expect(await itemAt(createObjectURL.mock.calls, 0)[0].text()).toBe('{"markers":[]}');
+    expect(itemAt(createObjectURL.mock.calls, 0)[0].type).toBe('application/json');
     vi.runAllTimers();
     expect(revokeObjectURL).toHaveBeenCalledWith('blob:markers');
   });

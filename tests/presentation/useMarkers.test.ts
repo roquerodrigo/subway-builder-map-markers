@@ -8,7 +8,25 @@ import type { MapMarkersController } from '@/infrastructure/map/MapMarkersContro
 
 import { useMarkers, usePlacement } from '@/presentation/hooks/useMarkers';
 
-function createControllerDouble(initiallyPlacing = false) {
+interface ControllerDouble {
+  emit: (next: boolean) => void;
+  isPlacing: () => boolean;
+  listenerCount: () => number;
+  onPlacementChange: (listener: (placing: boolean) => void) => () => void;
+}
+
+interface StoreDouble {
+  all: () => Marker[];
+  groups: () => MarkerGroup[];
+  listenerCount: () => number;
+  selected: () => null | string;
+  setGroups: (next: MarkerGroup[]) => void;
+  setMarkers: (next: Marker[]) => void;
+  setSelected: (id: null | string) => void;
+  subscribe: (listener: () => void) => () => void;
+}
+
+function createControllerDouble(initiallyPlacing = false): ControllerDouble {
   const listeners = new Set<(placing: boolean) => void>();
   let placing = initiallyPlacing;
 
@@ -39,7 +57,7 @@ function createMarker(id: string, label: string): Marker {
   };
 }
 
-function createStoreDouble(initial: Marker[] = []) {
+function createStoreDouble(initial: Marker[] = []): StoreDouble {
   const listeners = new Set<() => void>();
   let markers = initial;
   let groups: MarkerGroup[] = [];

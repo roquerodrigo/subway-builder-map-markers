@@ -1,3 +1,6 @@
+import type { RenderResult } from '@testing-library/react';
+import type { Mock } from 'vitest';
+
 import { act, createEvent, fireEvent, render, screen } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -15,7 +18,62 @@ import { DEFAULT_SETTINGS } from '@/domain/settings/MarkerSettings';
 import { h } from '@/infrastructure/ui/react';
 import { createMarkersPanel } from '@/presentation/MarkersPanel';
 
-function createControllerDouble() {
+import { itemAt } from '../support/itemAt';
+
+interface ControllerDouble {
+  cancelPlacement: Mock<() => void>;
+  focus: Mock;
+  isPlacing: () => boolean;
+  onPlacementChange: (listener: (placing: boolean) => void) => () => void;
+  setOpenFolder: Mock;
+  setPanelOpen: Mock;
+  togglePlacement: Mock<() => void>;
+}
+
+interface RenderedPanel {
+  controller: ControllerDouble;
+  settings: SettingsDouble;
+  store: StoreDouble;
+  view: RenderResult;
+}
+
+interface SettingsDouble {
+  get: () => MarkerSettings;
+  subscribe: (listener: () => void) => () => void;
+  update: Mock<(patch: Partial<MarkerSettings>) => void>;
+}
+
+interface StoreDouble extends Record<UnimplementedStoreMethod, Mock> {
+  addGroup: Mock<(name: string) => MarkerGroup>;
+  all: () => Marker[];
+  clear: Mock<() => void>;
+  groups: () => MarkerGroup[];
+  removeGroup: Mock<(id: string) => void>;
+  select: Mock<(id: null | string) => void>;
+  selected: () => null | string;
+  subscribe: (listener: () => void) => () => void;
+  toggleGroupHidden: Mock<(id: string) => void>;
+}
+
+type UnimplementedStoreMethod =
+  | 'addToGroup'
+  | 'moveGroup'
+  | 'moveMarker'
+  | 'recolorGroup'
+  | 'remove'
+  | 'removeFromGroup'
+  | 'renameGroup'
+  | 'update';
+
+// The card is the element carrying the drop handlers, and the centring button is its
+// only direct child that is easy to name.
+function cards(): HTMLElement[] {
+  return screen
+    .getAllByRole('button', { name: 'Centre the map on this marker' })
+    .map((backdrop) => parentOf(backdrop));
+}
+
+function createControllerDouble(): ControllerDouble {
   const listeners = new Set<(placing: boolean) => void>();
   let placing = false;
   const setPlacing = (next: boolean): void => {
@@ -54,7 +112,7 @@ function createMarker(id: string, label: string): Marker {
   };
 }
 
-function createSettingsDouble() {
+function createSettingsDouble(): SettingsDouble {
   const listeners = new Set<() => void>();
   let settings: MarkerSettings = DEFAULT_SETTINGS;
 
@@ -77,7 +135,7 @@ function createSettingsDouble() {
   };
 }
 
-function createStoreDouble(initial: Marker[] = [], initialGroups: MarkerGroup[] = []) {
+function createStoreDouble(initial: Marker[] = [], initialGroups: MarkerGroup[] = []): StoreDouble {
   const listeners = new Set<() => void>();
   let markers = initial;
   let groups = initialGroups;
@@ -144,7 +202,16 @@ function createStoreDouble(initial: Marker[] = [], initialGroups: MarkerGroup[] 
   };
 }
 
-function renderPanel(markers: Marker[] = [], groups: MarkerGroup[] = []) {
+function parentOf(element: HTMLElement): HTMLElement {
+  const parent = element.parentElement;
+  if (!parent) {
+    throw new Error('expected the element to have a parent');
+  }
+
+  return parent;
+}
+
+function renderPanel(markers: Marker[] = [], groups: MarkerGroup[] = []): RenderedPanel {
   const store = createStoreDouble(markers, groups);
   const controller = createControllerDouble();
   const settings = createSettingsDouble();
@@ -309,19 +376,23 @@ describe('MarkersPanel marker list', () => {
 
   it('removes the marker whose card asked for it', () => {
     const { store } = renderPanel([createMarker('a', 'Central'), createMarker('b', 'Sé')]);
-    fireEvent.click(screen.getAllByRole('button', { name: 'Remove marker' })[1]);
+    fireEvent.click(itemAt(screen.getAllByRole('button', { name: 'Remove marker' }), 1));
     expect(store.remove).toHaveBeenCalledWith('b');
   });
 
   it('selects the marker whose badge was clicked', () => {
     const { store } = renderPanel([createMarker('a', 'Central'), createMarker('b', 'Sé')]);
-    fireEvent.click(screen.getAllByRole('button', { name: 'Highlight marker on the map' })[1]);
+    fireEvent.click(
+      itemAt(screen.getAllByRole('button', { name: 'Highlight marker on the map' }), 1),
+    );
     expect(store.select).toHaveBeenCalledWith('b');
   });
 
   it('focuses the map on the marker whose card was clicked', () => {
     const { controller } = renderPanel([createMarker('a', 'Central'), createMarker('b', 'Sé')]);
-    fireEvent.click(screen.getAllByRole('button', { name: 'Centre the map on this marker' })[1]);
+    fireEvent.click(
+      itemAt(screen.getAllByRole('button', { name: 'Centre the map on this marker' }), 1),
+    );
     expect(controller.focus).toHaveBeenCalledWith('b');
   });
 
@@ -423,7 +494,7 @@ describe('MarkersPanel folders', () => {
       name: 'Line 2',
     };
     renderPanel([grouped('a', 'Central'), grouped('b', 'Sé')], [line1, line2]);
-    fireEvent.click(screen.getAllByRole('button', { name: 'Open folder' })[0]);
+    fireEvent.click(itemAt(screen.getAllByRole('button', { name: 'Open folder' }), 0));
     expect(screen.getAllByLabelText('Marker name')).toHaveLength(1);
     expect(screen.getByLabelText<HTMLInputElement>('Folder name').value).toBe('Line 1');
   });
@@ -514,7 +585,7 @@ describe('MarkersPanel folders', () => {
   it('takes a marker off a folder from its card', () => {
     const { store } = renderPanel([grouped('a', 'Central')], [line1]);
     fireEvent.click(screen.getByRole('button', { name: 'Open folder' }));
-    fireEvent.click(screen.getAllByRole('button', { name: 'Show marker settings' })[0]);
+    fireEvent.click(itemAt(screen.getAllByRole('button', { name: 'Show marker settings' }), 0));
     fireEvent.click(screen.getByRole('button', { name: 'Take off Line 1' }));
     expect(store.removeFromGroup).toHaveBeenCalledWith('a', 'g1');
   });
@@ -529,8 +600,8 @@ describe('MarkersPanel folders', () => {
       name: 'Line 2',
     };
     renderPanel([grouped('a', 'Central')], [line1, line2]);
-    fireEvent.click(screen.getAllByRole('button', { name: 'Open folder' })[0]);
-    fireEvent.click(screen.getAllByRole('button', { name: 'Show marker settings' })[0]);
+    fireEvent.click(itemAt(screen.getAllByRole('button', { name: 'Open folder' }), 0));
+    fireEvent.click(itemAt(screen.getAllByRole('button', { name: 'Show marker settings' }), 0));
     fireEvent.click(screen.getByRole('button', { name: 'Open Line 2' }));
     expect(screen.getByLabelText<HTMLInputElement>('Folder name').value).toBe('Line 2');
   });
@@ -546,9 +617,11 @@ describe('MarkersPanel folders', () => {
       name: 'Line 2',
     };
     const { store } = renderPanel([grouped('a', 'Central')], [line1, line2]);
-    fireEvent.click(screen.getAllByRole('button', { name: 'Open folder' })[0]);
-    fireEvent.click(screen.getAllByRole('button', { name: 'Show marker settings' })[0]);
-    fireEvent.change(screen.getAllByLabelText('Add to folder')[0], { target: { value: 'g2' } });
+    fireEvent.click(itemAt(screen.getAllByRole('button', { name: 'Open folder' }), 0));
+    fireEvent.click(itemAt(screen.getAllByRole('button', { name: 'Show marker settings' }), 0));
+    fireEvent.change(itemAt(screen.getAllByLabelText('Add to folder'), 0), {
+      target: { value: 'g2' },
+    });
     expect(store.addToGroup).toHaveBeenCalledWith('a', 'g2');
   });
 });
@@ -587,16 +660,8 @@ describe('MarkersPanel reordering', () => {
     fireEvent(element, event);
   }
 
-  // The card is the element carrying the drop handlers, and the centring button is its
-  // only direct child that is easy to name.
-  function cards(): HTMLElement[] {
-    return screen
-      .getAllByRole('button', { name: 'Centre the map on this marker' })
-      .map((backdrop) => backdrop.parentElement as HTMLElement);
-  }
-
   function startDragging(name: string, index: number): void {
-    fireEvent.dragStart(screen.getAllByRole('button', { name })[index], {
+    fireEvent.dragStart(itemAt(screen.getAllByRole('button', { name }), index), {
       dataTransfer: { setData: vi.fn() },
     });
   }
@@ -604,7 +669,7 @@ describe('MarkersPanel reordering', () => {
   it('drops a marker below the card it was dragged onto', () => {
     const { store } = renderPanel([createMarker('a', 'Central'), createMarker('b', 'Sé')]);
     startDragging('Reorder marker', 0);
-    dropAt(cards()[1], 80);
+    dropAt(itemAt(cards(), 1), 80);
     expect(store.moveMarker).toHaveBeenCalledWith(
       {
         from: null,
@@ -621,7 +686,7 @@ describe('MarkersPanel reordering', () => {
   it('drops a marker above the card it was dragged onto', () => {
     const { store } = renderPanel([createMarker('a', 'Central'), createMarker('b', 'Sé')]);
     startDragging('Reorder marker', 1);
-    dropAt(cards()[0], 10);
+    dropAt(itemAt(cards(), 0), 10);
     expect(store.moveMarker).toHaveBeenCalledWith(
       {
         from: null,
@@ -638,7 +703,7 @@ describe('MarkersPanel reordering', () => {
   it('ignores a marker dropped on itself', () => {
     const { store } = renderPanel([createMarker('a', 'Central')]);
     startDragging('Reorder marker', 0);
-    dropAt(cards()[0], 80);
+    dropAt(itemAt(cards(), 0), 80);
     expect(store.moveMarker).toHaveBeenCalledWith(
       {
         from: null,
@@ -670,7 +735,7 @@ describe('MarkersPanel reordering', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Open folder' }));
     startDragging('Reorder marker', 0);
     fireEvent.click(screen.getByRole('button', { name: 'Back to folders' }));
-    dropAt(screen.getByText('Ungrouped').parentElement as HTMLElement, 0);
+    dropAt(parentOf(screen.getByText('Ungrouped')), 0);
     expect(store.moveMarker).toHaveBeenCalledWith({
       from: 'g1',
       markerId: 'b',
@@ -684,7 +749,7 @@ describe('MarkersPanel reordering', () => {
       [line1, line2],
     );
     startDragging('Reorder folder', 0);
-    const target = screen.getAllByLabelText('Folder name')[1].closest('div') as HTMLElement;
+    const target = itemAt(screen.getAllByLabelText('Folder name'), 1).closest('div') as HTMLElement;
     dropAt(target, 80);
     expect(store.moveGroup).toHaveBeenCalledWith('g1', 'g2', 'after');
   });
@@ -697,14 +762,24 @@ describe('MarkersPanel reordering', () => {
       [line1, line2],
     );
     startDragging('Reorder folder', 0);
-    const target = screen.getAllByLabelText('Folder name')[1].closest('div') as HTMLElement;
+    const target = itemAt(screen.getAllByLabelText('Folder name'), 1).closest('div') as HTMLElement;
     dropAt(target, 10);
     expect(store.moveMarker).not.toHaveBeenCalled();
   });
 
+  it('moves nothing when a folder is dropped on a card or on the ungrouped list', () => {
+    const { store } = renderPanel([createMarker('a', 'Central')], [line1]);
+    startDragging('Reorder folder', 0);
+    dropAt(itemAt(cards(), 0), 10);
+    startDragging('Reorder folder', 0);
+    dropAt(parentOf(screen.getByText('Ungrouped')), 10);
+    expect(store.moveMarker).not.toHaveBeenCalled();
+    expect(store.moveGroup).not.toHaveBeenCalled();
+  });
+
   it('leaves the board alone when a drop lands with nothing being dragged', () => {
     const { store } = renderPanel([createMarker('a', 'Central')]);
-    dropAt(cards()[0], 10);
+    dropAt(itemAt(cards(), 0), 10);
     expect(store.moveMarker).not.toHaveBeenCalled();
   });
 });
@@ -722,12 +797,6 @@ describe('MarkersPanel reordering feedback', () => {
     return createMarker(id, label);
   }
 
-  function cards(): HTMLElement[] {
-    return screen
-      .getAllByRole('button', { name: 'Centre the map on this marker' })
-      .map((backdrop) => backdrop.parentElement as HTMLElement);
-  }
-
   function dragOver(element: HTMLElement, clientY: number, height = 100): void {
     vi.spyOn(element, 'getBoundingClientRect').mockReturnValue({
       height,
@@ -738,12 +807,12 @@ describe('MarkersPanel reordering feedback', () => {
     fireEvent(element, event);
   }
 
-  function startDragging(name: string, index: number) {
+  function startDragging(name: string, index: number): { effectAllowed: string; setData: Mock } {
     const dataTransfer = {
       effectAllowed: 'none',
       setData: vi.fn(),
     };
-    fireEvent.dragStart(screen.getAllByRole('button', { name })[index], { dataTransfer });
+    fireEvent.dragStart(itemAt(screen.getAllByRole('button', { name }), index), { dataTransfer });
 
     return dataTransfer;
   }
@@ -759,44 +828,44 @@ describe('MarkersPanel reordering feedback', () => {
   it('fades the card being dragged', () => {
     renderPanel([createMarker('a', 'Central')]);
     startDragging('Reorder marker', 0);
-    expect(cards()[0].style.opacity).toBe('0.4');
+    expect(itemAt(cards(), 0).style.opacity).toBe('0.4');
   });
 
   it('draws a line on the edge the marker would land against', () => {
     renderPanel([createMarker('a', 'Central'), createMarker('b', 'Sé')]);
     startDragging('Reorder marker', 0);
-    dragOver(cards()[1], 10);
-    expect(cards()[1].style.boxShadow).toContain('-3px');
+    dragOver(itemAt(cards(), 1), 10);
+    expect(itemAt(cards(), 1).style.boxShadow).toContain('-3px');
   });
 
   it('moves the line to the other edge in the lower half', () => {
     renderPanel([createMarker('a', 'Central'), createMarker('b', 'Sé')]);
     startDragging('Reorder marker', 0);
-    dragOver(cards()[1], 90);
-    expect(cards()[1].style.boxShadow).toContain('0px 3px');
+    dragOver(itemAt(cards(), 1), 90);
+    expect(itemAt(cards(), 1).style.boxShadow).toContain('0px 3px');
   });
 
   it('clears the line once the pointer leaves', () => {
     renderPanel([createMarker('a', 'Central'), createMarker('b', 'Sé')]);
     startDragging('Reorder marker', 0);
-    dragOver(cards()[1], 10);
-    fireEvent.dragLeave(cards()[1]);
-    expect(cards()[1].style.boxShadow).toBe('');
+    dragOver(itemAt(cards(), 1), 10);
+    fireEvent.dragLeave(itemAt(cards(), 1));
+    expect(itemAt(cards(), 1).style.boxShadow).toBe('');
   });
 
   it('clears everything when the drag ends without a drop', () => {
     renderPanel([createMarker('a', 'Central'), createMarker('b', 'Sé')]);
     startDragging('Reorder marker', 0);
-    dragOver(cards()[1], 10);
-    fireEvent.dragEnd(screen.getAllByRole('button', { name: 'Reorder marker' })[0]);
-    expect(cards()[0].style.opacity).toBe('');
-    expect(cards()[1].style.boxShadow).toBe('');
+    dragOver(itemAt(cards(), 1), 10);
+    fireEvent.dragEnd(itemAt(screen.getAllByRole('button', { name: 'Reorder marker' }), 0));
+    expect(itemAt(cards(), 0).style.opacity).toBe('');
+    expect(itemAt(cards(), 1).style.boxShadow).toBe('');
   });
 
   it('marks no drop target while nothing is being dragged', () => {
     renderPanel([createMarker('a', 'Central'), createMarker('b', 'Sé')]);
-    dragOver(cards()[1], 10);
-    expect(cards()[1].style.boxShadow).toBe('');
+    dragOver(itemAt(cards(), 1), 10);
+    expect(itemAt(cards(), 1).style.boxShadow).toBe('');
   });
 
   it('lights up the folder a marker is about to join', () => {
@@ -820,7 +889,7 @@ describe('MarkersPanel reordering feedback', () => {
     renderPanel([createMarker('a', 'Central'), createMarker('b', 'Sé')], [empty]);
     const section = screen.getByLabelText('Folder name').closest('div') as HTMLElement;
     startDragging('Reorder marker', 0);
-    dragOver(cards()[1], 10);
+    dragOver(itemAt(cards(), 1), 10);
     expect(section.style.borderColor).toBe('');
   });
 
@@ -834,9 +903,20 @@ describe('MarkersPanel reordering feedback', () => {
     };
     renderPanel([createMarker('a', 'Central')], [empty]);
     startDragging('Reorder marker', 0);
-    const ungrouped = screen.getByText('Ungrouped').parentElement as HTMLElement;
+    const ungrouped = parentOf(screen.getByText('Ungrouped'));
     dragOver(ungrouped, 10);
     expect(ungrouped.style.boxShadow).toContain('inset');
+  });
+
+  it('offers a dragged folder neither a card nor the ungrouped list', () => {
+    renderPanel([grouped('a', 'Central'), createMarker('b', 'Sé')], [line1]);
+    startDragging('Reorder folder', 0);
+    const ungrouped = parentOf(screen.getByText('Ungrouped'));
+    const card = itemAt(cards(), 0);
+    dragOver(card, 10);
+    dragOver(ungrouped, 10);
+    expect(card.style.boxShadow).toBe('');
+    expect(ungrouped.style.boxShadow).toBe('');
   });
 
   // A board filed entirely into folders would otherwise carry a permanent empty

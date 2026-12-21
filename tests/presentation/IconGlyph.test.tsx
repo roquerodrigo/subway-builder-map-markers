@@ -10,10 +10,19 @@ import { IconGlyph } from '@/presentation/components/IconGlyph';
 const stationIcon = markerIcon('station');
 const targetIcon = markerIcon('target');
 
+function elementIn(root: Element, selector: string): Element {
+  const element = root.querySelector(selector);
+  if (!element) {
+    throw new Error(`nothing matches ${selector}`);
+  }
+
+  return element;
+}
+
 function renderGlyph(
   icon: MarkerIcon,
   props: { color?: string; size?: number; strokeWidth?: number } = {},
-): SVGSVGElement {
+): Element {
   const { container } = render(
     <IconGlyph
       icon={icon}
@@ -21,7 +30,7 @@ function renderGlyph(
     />,
   );
 
-  return container.querySelector('svg') as SVGSVGElement;
+  return elementIn(container, 'svg');
 }
 
 describe('IconGlyph', () => {
@@ -33,7 +42,7 @@ describe('IconGlyph', () => {
 
   it('applies each primitive attribute to the rendered element', () => {
     const svg = renderGlyph(stationIcon);
-    const rect = svg.querySelector('rect') as SVGRectElement;
+    const rect = elementIn(svg, 'rect');
     expect(rect.getAttribute('x')).toBe('5');
     expect(rect.getAttribute('y')).toBe('4');
     expect(rect.getAttribute('width')).toBe('14');
@@ -63,14 +72,14 @@ describe('IconGlyph', () => {
 
   it('resolves a currentColor attribute to the given colour so filled parts tint too', () => {
     const svg = renderGlyph(targetIcon, { color: '#ef4444' });
-    const filled = svg.querySelector('circle[fill]') as SVGCircleElement;
+    const filled = elementIn(svg, 'circle[fill]');
     expect(filled.getAttribute('fill')).toBe('#ef4444');
     expect(svg.getAttribute('stroke')).toBe('#ef4444');
   });
 
   it('leaves attributes that are not currentColor untouched', () => {
     const svg = renderGlyph(targetIcon, { color: '#ef4444' });
-    const outline = svg.querySelector('circle') as SVGCircleElement;
+    const outline = elementIn(svg, 'circle');
     expect(outline.getAttribute('r')).toBe('8');
     expect(outline.getAttribute('fill')).toBeNull();
   });

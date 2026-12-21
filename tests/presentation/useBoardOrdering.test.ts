@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import { dropSideOf } from '@/presentation/hooks/useBoardOrdering';
 
-function hover(clientY: number, top: number, height: number) {
+function hover(clientY: number, top: number, height: number): Parameters<typeof dropSideOf>[0] {
   return {
     clientY,
     currentTarget: {

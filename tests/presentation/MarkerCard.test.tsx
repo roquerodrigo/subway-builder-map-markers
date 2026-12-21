@@ -6,6 +6,8 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { h } from '@/infrastructure/ui/react';
 import { MarkerCard } from '@/presentation/components/MarkerCard';
 
+import { itemAt } from '../support/itemAt';
+
 const marker = {
   color: '#ef4444',
   icon: 'station',
@@ -14,7 +16,11 @@ const marker = {
   position: [-46.63, -23.55] as [number, number],
 };
 
-function renderCard(overrides: { selected?: boolean } = {}) {
+interface RenderedCard extends Record<'onFocus' | 'onRemove' | 'onSelect' | 'onUpdate', Mock> {
+  card: HTMLElement;
+}
+
+function renderCard(overrides: { selected?: boolean } = {}): RenderedCard {
   const handlers = {
     onFocus: vi.fn(),
     onRemove: vi.fn(),
@@ -251,7 +257,9 @@ describe('MarkerCard folders', () => {
     },
   ];
 
-  function renderWithFolders(memberships: typeof groups = []) {
+  function renderWithFolders(
+    memberships: typeof groups = [],
+  ): Record<'onAddToGroup' | 'onOpenGroup' | 'onRemoveFromGroup', Mock> {
     const onAddToGroup = vi.fn();
     const onOpenGroup = vi.fn();
     const onRemoveFromGroup = vi.fn();
@@ -299,7 +307,7 @@ describe('MarkerCard folders', () => {
   });
 
   it('offers only the folders it is not on yet', () => {
-    renderWithFolders([groups[0]]);
+    renderWithFolders([itemAt(groups, 0)]);
     const options = screen.getAllByRole('option').map((option) => option.textContent);
     expect(options).toEqual(['Add to folder…', 'Line 2']);
   });

@@ -1,3 +1,5 @@
+import type { Mock } from 'vitest';
+
 import { fireEvent, render, screen } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -6,6 +8,23 @@ import type { Marker } from '@/domain/marker/Marker';
 
 import { h } from '@/infrastructure/ui/react';
 import { FolderView } from '@/presentation/components/FolderView';
+
+import { itemAt } from '../support/itemAt';
+
+type HandlerName =
+  | 'onAddToGroup'
+  | 'onBack'
+  | 'onDelete'
+  | 'onFocus'
+  | 'onOpenGroup'
+  | 'onRecolor'
+  | 'onRemove'
+  | 'onRemoveFromGroup'
+  | 'onRename'
+  | 'onSelect'
+  | 'onSortAlongPath'
+  | 'onToggleHidden'
+  | 'onUpdate';
 
 function group(overrides: Partial<MarkerGroup> = {}): MarkerGroup {
   return {
@@ -34,7 +53,7 @@ function renderSection(
     groups?: MarkerGroup[];
     markers?: Marker[];
   } = {},
-) {
+): Record<HandlerName, Mock> {
   const handlers = {
     onAddToGroup: vi.fn(),
     onBack: vi.fn(),
@@ -140,7 +159,7 @@ describe('FolderView', () => {
 
   it('takes a marker off this folder through onRemoveFromGroup', () => {
     const { onRemoveFromGroup } = renderSection({ markers: [marker('m1')] });
-    fireEvent.click(screen.getAllByRole('button', { name: 'Show marker settings' })[0]);
+    fireEvent.click(itemAt(screen.getAllByRole('button', { name: 'Show marker settings' }), 0));
     fireEvent.click(screen.getByRole('button', { name: 'Take off Line 1' }));
     expect(onRemoveFromGroup).toHaveBeenCalledWith('m1', 'g1');
   });
@@ -156,7 +175,7 @@ describe('FolderView', () => {
       groups: [group(), other],
       markers: [marker('m1')],
     });
-    fireEvent.click(screen.getAllByRole('button', { name: 'Show marker settings' })[0]);
+    fireEvent.click(itemAt(screen.getAllByRole('button', { name: 'Show marker settings' }), 0));
     fireEvent.change(screen.getByLabelText('Add to folder'), { target: { value: 'g2' } });
     expect(handlers.onAddToGroup).toHaveBeenCalledWith('m1', 'g2');
   });

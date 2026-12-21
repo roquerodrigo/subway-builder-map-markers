@@ -1,3 +1,5 @@
+import type { Mock } from 'vitest';
+
 import { fireEvent, render, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 
@@ -17,7 +19,9 @@ function group(overrides: Partial<MarkerGroup> = {}): MarkerGroup {
   };
 }
 
-function renderRow(overrides: { count?: number; group?: MarkerGroup } = {}) {
+function renderRow(
+  overrides: { count?: number; group?: MarkerGroup } = {},
+): Record<'onDelete' | 'onOpen' | 'onRename' | 'onToggleHidden', Mock> {
   const handlers = {
     onDelete: vi.fn(),
     onOpen: vi.fn(),

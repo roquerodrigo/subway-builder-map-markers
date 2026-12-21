@@ -1,3 +1,5 @@
+import type { MockInstance } from 'vitest';
+
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { SettingsStore } from '@/application/SettingsStore';
@@ -6,7 +8,13 @@ import { SettingsRepository } from '@/infrastructure/persistence/SettingsReposit
 
 const PERSIST_DEBOUNCE_MS = 250;
 
-function createStore() {
+interface Fixture {
+  repository: SettingsRepository;
+  save: MockInstance<SettingsRepository['save']>;
+  store: SettingsStore;
+}
+
+function createStore(): Fixture {
   const repository = new SettingsRepository();
 
   return {

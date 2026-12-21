@@ -8,7 +8,7 @@ import { MarkerRepository } from '@/infrastructure/persistence/MarkerRepository'
 import { createModStorage } from '@/infrastructure/persistence/ModStorage';
 import { GameSession } from '@/infrastructure/store/GameSession';
 
-function createFixture() {
+function createFixture(): MarkerStore {
   const state: GameStateSnapshot = {};
   const session = new GameSession({}, { getState: () => state });
 
@@ -37,9 +37,11 @@ function sequence(store: MarkerStore, groupId: string): string[] {
   return (group?.markerIds ?? []).map((id) => byId.get(id) ?? id);
 }
 
-function withMarkers(...names: string[]): { ids: Record<string, string>; store: MarkerStore } {
+function withMarkers<Name extends string>(
+  ...names: Name[]
+): { ids: Record<Name, string>; store: MarkerStore } {
   const store = createFixture();
-  const ids: Record<string, string> = {};
+  const ids = {} as Record<Name, string>;
   for (const name of names) {
     const marker = store.add([0, 0]);
     store.update(marker.id, { label: name });
@@ -130,7 +132,7 @@ describe('MarkerStore ordering a folder s line', () => {
   it('reorders the folder without touching board order', () => {
     const { ids, store } = withMarkers('a', 'b', 'c');
     const line = store.addGroup('Line 1');
-    for (const name of ['a', 'b', 'c']) {
+    for (const name of ['a', 'b', 'c'] as const) {
       store.addToGroup(ids[name], line.id);
     }
 

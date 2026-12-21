@@ -7,9 +7,17 @@ import { MarkerRepository } from '@/infrastructure/persistence/MarkerRepository'
 import { createModStorage } from '@/infrastructure/persistence/ModStorage';
 import { GameSession } from '@/infrastructure/store/GameSession';
 
+import { itemAt } from '../support/itemAt';
+
 const PERSIST_DEBOUNCE_MS = 250;
 
-function createFixture() {
+interface Fixture {
+  repository: MarkerRepository;
+  state: GameStateSnapshot;
+  store: MarkerStore;
+}
+
+function createFixture(): Fixture {
   const state: GameStateSnapshot = {};
   const session = new GameSession({}, { getState: () => state });
   const repository = new MarkerRepository(createModStorage());
@@ -75,7 +83,7 @@ describe('MarkerStore folders', () => {
     const second = store.add([1, 1]);
     store.addToGroup(first.id, group.id);
     store.addToGroup(second.id, group.id);
-    expect(store.groups()[0].markerIds).toEqual([first.id, second.id]);
+    expect(itemAt(store.groups(), 0).markerIds).toEqual([first.id, second.id]);
   });
 
   // A station joins a line between two of its stops; appending it to the end would
@@ -91,7 +99,12 @@ describe('MarkerStore folders', () => {
 
     store.addToGroup(between.id, group.id);
 
-    expect(store.groups()[0].markerIds).toEqual([ends[0].id, between.id, ends[1].id, ends[2].id]);
+    expect(itemAt(store.groups(), 0).markerIds).toEqual([
+      itemAt(ends, 0).id,
+      between.id,
+      itemAt(ends, 1).id,
+      itemAt(ends, 2).id,
+    ]);
   });
 
   it('extends the line past its terminus when the new stop is out there', () => {
@@ -105,7 +118,11 @@ describe('MarkerStore folders', () => {
 
     store.addToGroup(beyond.id, group.id);
 
-    expect(store.groups()[0].markerIds).toEqual([ends[0].id, ends[1].id, beyond.id]);
+    expect(itemAt(store.groups(), 0).markerIds).toEqual([
+      itemAt(ends, 0).id,
+      itemAt(ends, 1).id,
+      beyond.id,
+    ]);
   });
 
   // An interchange is on every line that stops there.
@@ -139,7 +156,7 @@ describe('MarkerStore folders', () => {
     const listener = vi.fn();
     store.subscribe(listener);
     store.addToGroup(marker.id, group.id);
-    expect(store.groups()[0].markerIds).toEqual([marker.id]);
+    expect(itemAt(store.groups(), 0).markerIds).toEqual([marker.id]);
     expect(listener).not.toHaveBeenCalled();
   });
 
@@ -158,7 +175,7 @@ describe('MarkerStore folders', () => {
     const listener = vi.fn();
     store.subscribe(listener);
     store.addToGroup('no-such-marker', group.id);
-    expect(store.groups()[0].markerIds).toEqual([]);
+    expect(itemAt(store.groups(), 0).markerIds).toEqual([]);
     expect(listener).not.toHaveBeenCalled();
   });
 
@@ -190,7 +207,7 @@ describe('MarkerStore folders', () => {
     const { store } = createFixture();
     const group = store.addGroup('Line 1');
     store.recolorGroup(group.id, '#22c55e');
-    expect(store.groups()[0].color).toBe('#22c55e');
+    expect(itemAt(store.groups(), 0).color).toBe('#22c55e');
   });
 
   it('ignores a recolour to the colour it already has, and an unknown folder', () => {
@@ -210,7 +227,7 @@ describe('MarkerStore folders', () => {
       const line = store.addGroup('Line 1', '#1266af');
       const marker = store.add([0, 0]);
       store.addToGroup(marker.id, line.id);
-      expect(store.all()[0].color).toBe('#1266af');
+      expect(itemAt(store.all(), 0).color).toBe('#1266af');
     });
 
     it('goes black where two lines meet', () => {
@@ -220,7 +237,7 @@ describe('MarkerStore folders', () => {
       const marker = store.add([0, 0]);
       store.addToGroup(marker.id, one.id);
       store.addToGroup(marker.id, two.id);
-      expect(store.all()[0].color).toBe('#000000');
+      expect(itemAt(store.all(), 0).color).toBe('#000000');
     });
 
     it('takes the remaining line s colour when it comes off the other', () => {
@@ -231,7 +248,7 @@ describe('MarkerStore folders', () => {
       store.addToGroup(marker.id, one.id);
       store.addToGroup(marker.id, two.id);
       store.removeFromGroup(marker.id, one.id);
-      expect(store.all()[0].color).toBe('#008162');
+      expect(itemAt(store.all(), 0).color).toBe('#008162');
     });
 
     it('follows the folder when the folder is recoloured', () => {
@@ -240,7 +257,7 @@ describe('MarkerStore folders', () => {
       const marker = store.add([0, 0]);
       store.addToGroup(marker.id, line.id);
       store.recolorGroup(line.id, '#22c55e');
-      expect(store.all()[0].color).toBe('#22c55e');
+      expect(itemAt(store.all(), 0).color).toBe('#22c55e');
     });
 
     it('leaves a colour the player picked alone', () => {
@@ -249,7 +266,7 @@ describe('MarkerStore folders', () => {
       const marker = store.add([0, 0]);
       store.update(marker.id, { color: '#ff00ff' });
       store.addToGroup(marker.id, line.id);
-      expect(store.all()[0].color).toBe('#ff00ff');
+      expect(itemAt(store.all(), 0).color).toBe('#ff00ff');
     });
   });
 
@@ -262,9 +279,9 @@ describe('MarkerStore folders', () => {
       const two = store.addGroup('Line 2');
       const marker = store.add([0, 0]);
       store.addToGroup(marker.id, one.id);
-      expect(store.all()[0].icon).toBe('station');
+      expect(itemAt(store.all(), 0).icon).toBe('station');
       store.addToGroup(marker.id, two.id);
-      expect(store.all()[0].icon).toBe('interchange');
+      expect(itemAt(store.all(), 0).icon).toBe('interchange');
     });
 
     it('turns it back into a stop when it comes off one of them', () => {
@@ -275,7 +292,7 @@ describe('MarkerStore folders', () => {
       store.addToGroup(marker.id, one.id);
       store.addToGroup(marker.id, two.id);
       store.removeFromGroup(marker.id, two.id);
-      expect(store.all()[0].icon).toBe('station');
+      expect(itemAt(store.all(), 0).icon).toBe('station');
     });
 
     it('settles a board that arrives with the wrong icon, on load', async () => {
@@ -335,7 +352,7 @@ describe('MarkerStore folders', () => {
       store.update(marker.id, { icon: 'bus' });
       store.addToGroup(marker.id, one.id);
       store.addToGroup(marker.id, two.id);
-      expect(store.all()[0].icon).toBe('bus');
+      expect(itemAt(store.all(), 0).icon).toBe('bus');
     });
   });
 
@@ -343,7 +360,7 @@ describe('MarkerStore folders', () => {
     const { store } = createFixture();
     const group = store.addGroup('Line 1');
     store.renameGroup(group.id, 'Blue Line');
-    expect(store.groups()[0].name).toBe('Blue Line');
+    expect(itemAt(store.groups(), 0).name).toBe('Blue Line');
   });
 
   it('ignores a rename to the same name and a rename of an unknown folder', () => {
@@ -378,9 +395,9 @@ describe('MarkerStore folders', () => {
     const { store } = createFixture();
     const group = store.addGroup('Line 1');
     store.setGroupHidden(group.id, true);
-    expect(store.groups()[0].hidden).toBe(true);
+    expect(itemAt(store.groups(), 0).hidden).toBe(true);
     store.toggleGroupHidden(group.id);
-    expect(store.groups()[0].hidden).toBe(false);
+    expect(itemAt(store.groups(), 0).hidden).toBe(false);
   });
 
   it('ignores hiding a folder that is already in that state, and an unknown folder', () => {
@@ -418,7 +435,7 @@ describe('MarkerStore folders', () => {
               to: group.id,
             },
             {
-              id: ids[index - 1],
+              id: itemAt(ids, index - 1),
               side: 'after',
             },
           );
@@ -476,7 +493,7 @@ describe('MarkerStore folders', () => {
       const savedMarkers = await repository.loadForSave('/saves/a.metro');
       const savedGroups = await repository.loadGroupsForSave('/saves/a.metro');
       const byId = new Map(savedMarkers.map((marker) => [marker.id, marker.position[0]]));
-      expect(savedGroups[0].markerIds.map((id) => byId.get(id))).toEqual([0, 1, 2]);
+      expect(itemAt(savedGroups, 0).markerIds.map((id) => byId.get(id))).toEqual([0, 1, 2]);
     });
 
     it('leaves the markers of every other folder where they are', () => {
@@ -492,7 +509,7 @@ describe('MarkerStore folders', () => {
       store.addToGroup(first.id, other.id);
       store.addToGroup(second.id, other.id);
       store.sortGroupAlongPath(sorted);
-      expect(store.groups()[1].markerIds).toEqual([first.id, second.id]);
+      expect(itemAt(store.groups(), 1).markerIds).toEqual([first.id, second.id]);
     });
 
     it('sorts a line without disturbing the interchange it shares with another', () => {
@@ -503,11 +520,11 @@ describe('MarkerStore folders', () => {
         [1, 0],
       ]);
       const other = store.addGroup('Line 2');
-      const shared = store.all()[0];
+      const shared = itemAt(store.all(), 0);
       store.addToGroup(shared.id, other.id);
       store.sortGroupAlongPath(sorted);
       expect(sequence(store, sorted)).toEqual([0, 1, 2]);
-      expect(store.groups()[1].markerIds).toEqual([shared.id]);
+      expect(itemAt(store.groups(), 1).markerIds).toEqual([shared.id]);
     });
 
     it('does nothing when the folder is already in order', () => {
@@ -556,7 +573,7 @@ describe('MarkerStore folders', () => {
         [1, 0],
         [3, 0],
       ]);
-      store.remove(store.all()[3].id);
+      store.remove(itemAt(store.all(), 3).id);
       store.sortGroupAlongPath(groupId);
       expect(sequence(store, groupId)).toEqual([0, 1, 2]);
     });
@@ -644,7 +661,7 @@ describe('MarkerStore folders', () => {
       playing(state, '/saves/a.metro', 'sao-paulo');
       await store.sync();
       expect(store.groups().map((group) => group.name)).toEqual(['Line 1']);
-      expect(store.all()[0].groupId).toBe('g1');
+      expect(itemAt(store.all(), 0).groupId).toBe('g1');
     });
 
     it('inherits the city cache folders when the save has none of its own', async () => {

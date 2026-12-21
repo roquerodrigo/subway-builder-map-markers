@@ -5,6 +5,8 @@ import type { Coordinate } from '@/shared/game/Coordinate';
 import { planarDistance } from '@/domain/geo/LocalPlane';
 import { insertionIndexFor, orderAlongPath } from '@/domain/route/PathOrder';
 
+import { itemAt } from '../support/itemAt';
+
 interface Stop {
   name: string;
   position: Coordinate;
@@ -20,7 +22,7 @@ function makeStops(positions: Coordinate[]): Stop[] {
 function pathLength(stops: Stop[]): number {
   let total = 0;
   for (let step = 1; step < stops.length; step++) {
-    total += planarDistance(stops[step - 1].position, stops[step].position);
+    total += planarDistance(itemAt(stops, step - 1).position, itemAt(stops, step).position);
   }
 
   return total;
@@ -31,8 +33,8 @@ function shuffled<Item>(items: Item[]): Item[] {
   const order = [...items];
   for (let index = 0; index < order.length; index++) {
     const target = (index * 7 + 3) % order.length;
-    const held = order[index];
-    order[index] = order[target];
+    const held = itemAt(order, index);
+    order[index] = itemAt(order, target);
     order[target] = held;
   }
 
@@ -68,7 +70,7 @@ describe('orderAlongPath', () => {
       const ordered = orderAlongPath(shuffled(line));
       const names = ordered.map((stop) => stop.name);
       const forwards = line.map((stop) => stop.name);
-      expect([names, [...names].reverse()]).toContainEqual(forwards);
+      expect([names, names.toReversed()]).toContainEqual(forwards);
     });
 
     // A path is as short run either way, so the tie is broken towards the list the
@@ -210,8 +212,8 @@ describe('orderAlongPath', () => {
       ]);
       const ordered = orderAlongPath(stops);
       expect(new Set(ordered)).toEqual(new Set(stops));
-      expect(ordered[0].position).toEqual([0, 0]);
-      expect(ordered[3].position).toEqual([2, 0]);
+      expect(itemAt(ordered, 0).position).toEqual([0, 0]);
+      expect(itemAt(ordered, 3).position).toEqual([2, 0]);
     });
   });
 

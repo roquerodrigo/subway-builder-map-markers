@@ -7,7 +7,7 @@ const STORAGE_KEY = 'floating-panel-map-markers';
 function mountPanel(
   rect: { height: number; left: number; top: number; width: number },
   position = 'fixed',
-) {
+): { content: HTMLElement; wrapper: HTMLElement } {
   const wrapper = document.createElement('div');
   wrapper.style.position = position;
   const content = document.createElement('div');
@@ -44,7 +44,7 @@ function setViewport(width: number, height: number): void {
 function storedGeometry(): null | Record<string, number> {
   const raw = window.localStorage.getItem(STORAGE_KEY);
 
-  return raw === null ? null : JSON.parse(raw);
+  return raw === null ? null : (JSON.parse(raw) as Record<string, number>);
 }
 
 beforeEach(() => {

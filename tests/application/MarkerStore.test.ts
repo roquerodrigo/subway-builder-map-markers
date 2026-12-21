@@ -10,10 +10,16 @@ import { GameSession } from '@/infrastructure/store/GameSession';
 
 const PERSIST_DEBOUNCE_MS = 250;
 
+interface Fixture {
+  repository: MarkerRepository;
+  state: GameStateSnapshot;
+  store: MarkerStore;
+}
+
 // The store is exercised against the real repository over the real (jsdom)
 // localStorage: the load order it implements is only meaningful against buckets that
 // behave like the ones the game sees.
-function createFixture() {
+function createFixture(): Fixture {
   const state: GameStateSnapshot = {};
   const session = new GameSession({}, { getState: () => state });
   const repository = new MarkerRepository(createModStorage());

@@ -7,7 +7,14 @@ import type { MarkerSettings } from '@/domain/settings/MarkerSettings';
 import { DEFAULT_SETTINGS } from '@/domain/settings/MarkerSettings';
 import { useSettings } from '@/presentation/hooks/useSettings';
 
-function createSettingsDouble(initial: MarkerSettings = DEFAULT_SETTINGS) {
+interface SettingsDouble {
+  get: () => MarkerSettings;
+  listenerCount: () => number;
+  set: (patch: Partial<MarkerSettings>) => void;
+  subscribe: (listener: () => void) => () => void;
+}
+
+function createSettingsDouble(initial: MarkerSettings = DEFAULT_SETTINGS): SettingsDouble {
   const listeners = new Set<() => void>();
   let settings = initial;
 

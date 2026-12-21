@@ -4,6 +4,8 @@ import type { Coordinate } from '@/shared/game/Coordinate';
 
 import { PLATFORM_LENGTH_METERS, stationPath } from '@/domain/route/StationPath';
 
+import { itemAt } from '../support/itemAt';
+
 const METERS_PER_DEGREE = 111320;
 
 function bearing(from: Coordinate, to: Coordinate, latitude = 0): number {
@@ -28,8 +30,8 @@ function meters(from: Coordinate, to: Coordinate): number {
 function sharpestTurnDegrees(path: Coordinate[], latitude = 0): number {
   let sharpest = 0;
   for (let index = 1; index < path.length - 1; index++) {
-    const incoming = bearing(path[index - 1], path[index], latitude);
-    const outgoing = bearing(path[index], path[index + 1], latitude);
+    const incoming = bearing(itemAt(path, index - 1), itemAt(path, index), latitude);
+    const outgoing = bearing(itemAt(path, index), itemAt(path, index + 1), latitude);
     sharpest = Math.max(sharpest, Math.abs(((outgoing - incoming + 540) % 360) - 180));
   }
 
@@ -60,8 +62,8 @@ describe('stationPath platforms', () => {
     ];
     const { platforms } = stationPath(markers);
     platforms.forEach((platform, index) => {
-      expect((platform[0][0] + platform[1][0]) / 2).toBeCloseTo(markers[index][0], 9);
-      expect((platform[0][1] + platform[1][1]) / 2).toBeCloseTo(markers[index][1], 9);
+      expect((platform[0][0] + platform[1][0]) / 2).toBeCloseTo(itemAt(markers, index)[0], 9);
+      expect((platform[0][1] + platform[1][1]) / 2).toBeCloseTo(itemAt(markers, index)[1], 9);
     });
   });
 
@@ -73,7 +75,7 @@ describe('stationPath platforms', () => {
       [0.05, 0],
       [0.1, 0],
     ]);
-    expect(bearing(platforms[1][0], platforms[1][1])).toBeCloseTo(0, 6);
+    expect(bearing(itemAt(platforms, 1)[0], itemAt(platforms, 1)[1])).toBeCloseTo(0, 6);
   });
 
   it('turns the platform with the line', () => {
@@ -82,7 +84,7 @@ describe('stationPath platforms', () => {
       [0.05, 0.05],
       [0.1, 0.1],
     ]);
-    expect(bearing(platforms[1][0], platforms[1][1])).toBeCloseTo(45, 1);
+    expect(bearing(itemAt(platforms, 1)[0], itemAt(platforms, 1)[1])).toBeCloseTo(45, 1);
   });
 
   it('points an end platform at its only neighbour', () => {
@@ -91,7 +93,7 @@ describe('stationPath platforms', () => {
       [0, 0.05],
       [0.01, 0.1],
     ]);
-    expect(bearing(platforms[0][0], platforms[0][1])).toBeCloseTo(90, 1);
+    expect(bearing(itemAt(platforms, 0)[0], itemAt(platforms, 0)[1])).toBeCloseTo(90, 1);
   });
 
   // Two markers closer together than a platform is long would otherwise overlap, or
@@ -103,15 +105,15 @@ describe('stationPath platforms', () => {
       [close, 0],
       [0.1, 0],
     ]);
-    expect(meters(platforms[0][0], platforms[0][1])).toBeLessThan(100);
-    expect(meters(platforms[1][0], platforms[1][1])).toBeLessThan(100);
+    expect(meters(itemAt(platforms, 0)[0], itemAt(platforms, 0)[1])).toBeLessThan(100);
+    expect(meters(itemAt(platforms, 1)[0], itemAt(platforms, 1)[1])).toBeLessThan(100);
   });
 
   it('gives a lone marker a platform of its own', () => {
     const { path, platforms } = stationPath([[0, 0]]);
     expect(platforms).toHaveLength(1);
     expect(path).toHaveLength(2);
-    expect(meters(path[0], path[1])).toBeCloseTo(PLATFORM_LENGTH_METERS, 0);
+    expect(meters(itemAt(path, 0), itemAt(path, 1))).toBeCloseTo(PLATFORM_LENGTH_METERS, 0);
   });
 
   it('draws nothing for an empty folder', () => {
@@ -139,7 +141,7 @@ describe('stationPath platforms', () => {
       ],
       { platformMeters: 500 },
     );
-    expect(meters(platforms[0][0], platforms[0][1])).toBeCloseTo(500, 0);
+    expect(meters(itemAt(platforms, 0)[0], itemAt(platforms, 0)[1])).toBeCloseTo(500, 0);
   });
 });
 
@@ -159,8 +161,8 @@ describe('stationPath line', () => {
         ).toBe(true);
       }
     }
-    expect(path[0]).toEqual(platforms[0][0]);
-    expect(path.at(-1)).toEqual(platforms[2][1]);
+    expect(path[0]).toEqual(itemAt(platforms, 0)[0]);
+    expect(path.at(-1)).toEqual(itemAt(platforms, 2)[1]);
   });
 
   // The whole point of the platform: the track is straight where the station is, and
@@ -171,8 +173,8 @@ describe('stationPath line', () => {
       [0.05, 0.02],
       [0.1, 0],
     ]);
-    const entry = indexOfPoint(path, platforms[1][0]);
-    expect(path[entry + 1]).toEqual(platforms[1][1]);
+    const entry = indexOfPoint(path, itemAt(platforms, 1)[0]);
+    expect(path[entry + 1]).toEqual(itemAt(platforms, 1)[1]);
   });
 
   it('rounds off a corner that a bare polyline would leave sharp', () => {
@@ -204,8 +206,10 @@ describe('stationPath line', () => {
       [0.05, 0.02],
       [0.1, 0],
     ]);
-    const exit = indexOfPoint(path, platforms[0][1]);
-    const turn = bearing(path[exit], path[exit + 1]) - bearing(platforms[0][0], platforms[0][1]);
+    const exit = indexOfPoint(path, itemAt(platforms, 0)[1]);
+    const turn =
+      bearing(itemAt(path, exit), itemAt(path, exit + 1)) -
+      bearing(itemAt(platforms, 0)[0], itemAt(platforms, 0)[1]);
     expect(Math.abs(turn)).toBeLessThan(2);
   });
 
@@ -275,8 +279,8 @@ describe('stationPath geographic fitting', () => {
     ]).path;
     expect(farNorth).toHaveLength(atEquator.length);
     farNorth.forEach(([lng, lat], index) => {
-      expect(lat - 60).toBeCloseTo(atEquator[index][1], 3);
-      expect(lng / 2).toBeCloseTo(atEquator[index][0], 3);
+      expect(lat - 60).toBeCloseTo(itemAt(atEquator, index)[1], 3);
+      expect(lng / 2).toBeCloseTo(itemAt(atEquator, index)[0], 3);
     });
   });
 
@@ -285,7 +289,10 @@ describe('stationPath geographic fitting', () => {
       [0, 60],
       [0.1, 60],
     ]);
-    expect(meters(platforms[0][0], platforms[0][1])).toBeCloseTo(PLATFORM_LENGTH_METERS, 0);
+    expect(meters(itemAt(platforms, 0)[0], itemAt(platforms, 0)[1])).toBeCloseTo(
+      PLATFORM_LENGTH_METERS,
+      0,
+    );
   });
 
   it('survives a line at the pole, where the longitude scaling would collapse', () => {
