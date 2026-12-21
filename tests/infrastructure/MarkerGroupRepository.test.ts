@@ -5,6 +5,8 @@ import type { ModStorage } from '@/infrastructure/persistence/ModStorage';
 
 import { MarkerRepository } from '@/infrastructure/persistence/MarkerRepository';
 
+import { itemAt } from '../support/itemAt';
+
 interface MemoryStorage extends ModStorage {
   entries: Map<string, unknown>;
 }
@@ -72,7 +74,7 @@ describe('MarkerRepository folders', () => {
     await repository.saveGroupsForSave('save-a', [group()], null);
     expect(storage.entries.get('groups:save:save-a')).toEqual({
       groups: [group()],
-      savedAt: expect.any(Number),
+      savedAt: expect.any(Number) as number,
       version: 1,
     });
   });
@@ -83,14 +85,14 @@ describe('MarkerRepository folders', () => {
   });
 
   it('does not warn about a folder bucket that is simply empty', async () => {
-    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
     const repository = new MarkerRepository(createMemoryStorage());
     await repository.loadGroupsForSave('unknown');
     expect(warn).not.toHaveBeenCalled();
   });
 
   it('discards folders written by an unknown schema version', async () => {
-    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
     const storage = createMemoryStorage();
     storage.entries.set('groups:save:save-a', {
       groups: [group()],
@@ -102,7 +104,7 @@ describe('MarkerRepository folders', () => {
   });
 
   it('discards a payload whose folders are not a list', async () => {
-    vi.spyOn(console, 'warn').mockImplementation(() => {});
+    vi.spyOn(console, 'warn').mockImplementation(() => undefined);
     const storage = createMemoryStorage();
     storage.entries.set('groups:recent:sao-paulo', {
       groups: 'not a list',
@@ -160,7 +162,7 @@ describe('MarkerRepository folders', () => {
     const repository = new MarkerRepository(createMemoryStorage());
     await repository.saveGroupsForSave('save-a', [group({ name: 'own' })], null);
     await repository.saveGroupsRecent('sao-paulo', [group({ name: 'cached' })]);
-    expect((await repository.loadGroupsForSave('save-a'))[0].name).toBe('own');
-    expect((await repository.loadGroupsRecent('sao-paulo'))[0].name).toBe('cached');
+    expect(itemAt(await repository.loadGroupsForSave('save-a'), 0).name).toBe('own');
+    expect(itemAt(await repository.loadGroupsRecent('sao-paulo'), 0).name).toBe('cached');
   });
 });

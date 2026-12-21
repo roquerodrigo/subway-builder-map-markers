@@ -5,6 +5,8 @@ import type { Marker } from '@/domain/marker/Marker';
 
 import { withLegacyGroupIds, withSequencesFromLegacy } from '@/domain/group/LegacyGroupLink';
 
+import { itemAt } from '../support/itemAt';
+
 function group(id: string, markerIds: string[] = []): MarkerGroup {
   return {
     color: null,
@@ -30,8 +32,8 @@ describe('withSequencesFromLegacy', () => {
   it('fills a folder written before folders held sequences, in board order', () => {
     const markers = [marker('3', 'a'), marker('1', 'a'), marker('2', 'b')];
     const migrated = withSequencesFromLegacy([group('a'), group('b')], markers);
-    expect(migrated[0].markerIds).toEqual(['3', '1']);
-    expect(migrated[1].markerIds).toEqual(['2']);
+    expect(itemAt(migrated, 0).markerIds).toEqual(['3', '1']);
+    expect(itemAt(migrated, 1).markerIds).toEqual(['2']);
   });
 
   // The sequence is the truth now: a folder that carries one has already been reordered
@@ -40,21 +42,21 @@ describe('withSequencesFromLegacy', () => {
     const groups = [group('a', ['1', '2'])];
     const migrated = withSequencesFromLegacy(groups, [marker('3', 'a')]);
     expect(migrated).toBe(groups);
-    expect(migrated[0].markerIds).toEqual(['1', '2']);
+    expect(itemAt(migrated, 0).markerIds).toEqual(['1', '2']);
   });
 
   // Emptying a folder is an edit like any other; refilling it from stale marker ids
   // would undo it on the next load.
   it('leaves an emptied folder empty when no marker names it', () => {
     const migrated = withSequencesFromLegacy([group('a')], [marker('1'), marker('2', 'b')]);
-    expect(migrated[0].markerIds).toEqual([]);
+    expect(itemAt(migrated, 0).markerIds).toEqual([]);
   });
 
   it('migrates only the folders that need it', () => {
     const groups = [group('a', ['1']), group('b')];
     const migrated = withSequencesFromLegacy(groups, [marker('2', 'b')]);
     expect(migrated[0]).toBe(groups[0]);
-    expect(migrated[1].markerIds).toEqual(['2']);
+    expect(itemAt(migrated, 1).markerIds).toEqual(['2']);
   });
 
   it('handles a board with no folders at all', () => {
@@ -73,11 +75,11 @@ describe('withLegacyGroupIds', () => {
   // the first line that stops there.
   it('takes the first folder when a marker is on several lines', () => {
     const groups = [group('a', ['1']), group('b', ['1'])];
-    expect(withLegacyGroupIds([marker('1')], groups)[0].groupId).toBe('a');
+    expect(itemAt(withLegacyGroupIds([marker('1')], groups), 0).groupId).toBe('a');
   });
 
   it('clears the mirror on a marker no folder holds', () => {
-    expect(withLegacyGroupIds([marker('1', 'a')], [group('a')])[0].groupId).toBeNull();
+    expect(itemAt(withLegacyGroupIds([marker('1', 'a')], [group('a')]), 0).groupId).toBeNull();
   });
 
   it('leaves a marker alone when its mirror is already right', () => {
@@ -88,6 +90,6 @@ describe('withLegacyGroupIds', () => {
   it('does not touch the markers it was given', () => {
     const markers = [marker('1')];
     withLegacyGroupIds(markers, [group('a', ['1'])]);
-    expect(markers[0].groupId).toBeUndefined();
+    expect(itemAt(markers, 0).groupId).toBeUndefined();
   });
 });

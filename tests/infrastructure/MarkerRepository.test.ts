@@ -6,6 +6,8 @@ import type { ModStorage } from '@/infrastructure/persistence/ModStorage';
 import { DEFAULT_MARKER_ICON } from '@/domain/marker/MarkerIconSet';
 import { MarkerRepository } from '@/infrastructure/persistence/MarkerRepository';
 
+import { itemAt } from '../support/itemAt';
+
 interface MemoryStorage extends ModStorage {
   entries: Map<string, unknown>;
 }
@@ -96,13 +98,28 @@ describe('MarkerRepository', () => {
     expect(recovered?.markers.map((stored) => stored.label)).toEqual(['kept by the session']);
   });
 
+  it('recovers the fuller board when no bucket says when it was written', async () => {
+    vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+    const storage = createMemoryStorage();
+    const bucketOf = (...labels: string[]): object => ({
+      city: 'RMSP',
+      markers: labels.map((label) => marker({ label })),
+      version: 1,
+    });
+    storage.entries.set('save:save-a', bucketOf('one'));
+    storage.entries.set('save:save-b', bucketOf('one', 'two', 'three'));
+    storage.entries.set('save:save-c', bucketOf('one', 'two'));
+    const recovered = await new MarkerRepository(storage).loadLatestForCity('RMSP');
+    expect(recovered?.markers.map((stored) => stored.label)).toEqual(['one', 'two', 'three']);
+  });
+
   it('stores a schema version alongside the markers', async () => {
     const storage = createMemoryStorage();
     const repository = new MarkerRepository(storage);
     await repository.saveForSave('save-a', [marker()], null);
     expect(storage.entries.get('save:save-a')).toEqual({
       markers: [marker()],
-      savedAt: expect.any(Number),
+      savedAt: expect.any(Number) as number,
       version: 1,
     });
   });
@@ -121,19 +138,19 @@ describe('MarkerRepository', () => {
     const repository = new MarkerRepository(createMemoryStorage());
     await repository.saveForSave('save-a', [marker({ label: 'own' })], null);
     await repository.saveRecent('sao-paulo', [marker({ label: 'cached' })]);
-    expect((await repository.loadForSave('save-a'))[0].label).toBe('own');
-    expect((await repository.loadRecent('sao-paulo'))[0].label).toBe('cached');
+    expect(itemAt(await repository.loadForSave('save-a'), 0).label).toBe('own');
+    expect(itemAt(await repository.loadRecent('sao-paulo'), 0).label).toBe('cached');
   });
 
   it('does not warn about a bucket that is simply empty', async () => {
-    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
     const repository = new MarkerRepository(createMemoryStorage());
     await repository.loadForSave('unknown');
     expect(warn).not.toHaveBeenCalled();
   });
 
   it('discards a payload written by an unknown schema version', async () => {
-    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
     const storage = createMemoryStorage();
     storage.entries.set('save:save-a', {
       markers: [marker()],
@@ -145,7 +162,7 @@ describe('MarkerRepository', () => {
   });
 
   it('discards a payload whose markers are not a list', async () => {
-    vi.spyOn(console, 'warn').mockImplementation(() => {});
+    vi.spyOn(console, 'warn').mockImplementation(() => undefined);
     const storage = createMemoryStorage();
     storage.entries.set('recent:sao-paulo', {
       markers: 'not a list',
@@ -187,7 +204,7 @@ describe('MarkerRepository', () => {
       version: 1,
     });
     const repository = new MarkerRepository(storage);
-    const [healed] = await repository.loadForSave('save-a');
+    const healed = itemAt(await repository.loadForSave('save-a'), 0);
     expect(healed.icon).toBe(DEFAULT_MARKER_ICON);
   });
 
@@ -204,7 +221,7 @@ describe('MarkerRepository', () => {
       version: 1,
     });
     const repository = new MarkerRepository(storage);
-    const [healed] = await repository.loadForSave('save-a');
+    const healed = itemAt(await repository.loadForSave('save-a'), 0);
     expect(healed).toEqual({
       color: '#3b82f6',
       icon: DEFAULT_MARKER_ICON,
@@ -226,7 +243,7 @@ describe('MarkerRepository', () => {
       version: 1,
     });
     const repository = new MarkerRepository(storage);
-    const [healed] = await repository.loadForSave('save-a');
+    const healed = itemAt(await repository.loadForSave('save-a'), 0);
     expect(healed.id).toBe('kept-id');
   });
 
@@ -241,7 +258,7 @@ describe('MarkerRepository', () => {
       version: 1,
     });
     const repository = new MarkerRepository(storage);
-    const [loaded] = await repository.loadForSave('save-a');
+    const loaded = itemAt(await repository.loadForSave('save-a'), 0);
     expect(loaded.position).not.toBe(stored.position);
     expect(loaded.position).toEqual([1, 2]);
   });

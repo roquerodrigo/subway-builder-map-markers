@@ -11,6 +11,8 @@ import {
   readBoardBackup,
 } from '@/domain/backup/BoardBackup';
 
+import { itemAt } from '../support/itemAt';
+
 function folder(
   id: string,
   markerIds: string[],
@@ -73,10 +75,10 @@ describe('boardBackupOf', () => {
       markers: [marker('a')],
     };
     const backup = boardBackupOf(board, null, EXPORTED_AT);
-    backup.groups[0].markerIds.push('b');
-    backup.markers[0].position[0] = 0;
-    expect(board.groups[0].markerIds).toEqual(['a']);
-    expect(board.markers[0].position).toEqual([-46.6, -23.5]);
+    itemAt(backup.groups, 0).markerIds.push('b');
+    itemAt(backup.markers, 0).position[0] = 0;
+    expect(itemAt(board.groups, 0).markerIds).toEqual(['a']);
+    expect(itemAt(board.markers, 0).position).toEqual([-46.6, -23.5]);
   });
 });
 
@@ -98,9 +100,8 @@ describe('readBoardBackup', () => {
       groups: [folder('line', ['a', 'b'])],
       markers: [marker('a'), marker('b')],
     };
-    const reading = readBoardBackup(
-      JSON.parse(JSON.stringify(boardBackupOf(board, 'RMSP', EXPORTED_AT))),
-    );
+    const contents = JSON.stringify(boardBackupOf(board, 'RMSP', EXPORTED_AT));
+    const reading = readBoardBackup(JSON.parse(contents));
     expect(reading).toEqual({
       board,
       ok: true,
@@ -178,7 +179,7 @@ describe('readBoardBackup', () => {
       groups: [folder('line', ['a', 'gone', 'a'])],
       markers: [marker('a')],
     });
-    expect(reading.ok && reading.board.groups[0].markerIds).toEqual(['a']);
+    expect(reading.ok && itemAt(reading.board.groups, 0).markerIds).toEqual(['a']);
   });
 
   it('reads a file with markers and no folders', () => {

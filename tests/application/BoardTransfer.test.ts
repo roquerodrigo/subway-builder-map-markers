@@ -8,6 +8,8 @@ import { BOARD_BACKUP_FORMAT } from '@/domain/backup/BoardBackup';
 import { MarkerRepository } from '@/infrastructure/persistence/MarkerRepository';
 import { createModStorage } from '@/infrastructure/persistence/ModStorage';
 
+import { itemAt } from '../support/itemAt';
+
 const EXPORTED_AT = new Date(2026, 10, 29, 12);
 
 function newStore(): MarkerStore {
@@ -65,7 +67,7 @@ describe('BoardTransfer', () => {
       markers: 1,
       ok: true,
     });
-    const [fileName, contents] = saveFile.mock.calls[0];
+    const [fileName, contents] = itemAt(saveFile.mock.calls, 0);
     expect(fileName).toBe('map-markers-RMSP-2026-11-29.json');
     const saved = JSON.parse(contents) as Record<string, unknown>;
     expect(saved).toMatchObject({
@@ -90,7 +92,7 @@ describe('BoardTransfer', () => {
     other.addGroup('Old folder');
 
     const outcome = new BoardTransfer(other, () => 'RMSP', saveFile).importBoard(
-      saveFile.mock.calls[0][1],
+      itemAt(saveFile.mock.calls, 0)[1],
     );
 
     expect(outcome).toEqual({
@@ -100,15 +102,15 @@ describe('BoardTransfer', () => {
     });
     expect(other.all().map((imported) => imported.label)).toEqual(['Luz']);
     expect(other.groups().map((group) => group.name)).toEqual(['Line 1']);
-    expect(other.groups()[0].markerIds).toEqual([other.all()[0].id]);
+    expect(itemAt(other.groups(), 0).markerIds).toEqual([itemAt(other.all(), 0).id]);
   });
 
   it('leaves the board as it was when a file is imported into the board it came from', () => {
     store.add([-46.63, -23.55], { label: 'Luz' });
     store.addGroup('Line 1');
     transfer.exportBoard();
-    transfer.importBoard(saveFile.mock.calls[0][1]);
-    transfer.importBoard(saveFile.mock.calls[0][1]);
+    transfer.importBoard(itemAt(saveFile.mock.calls, 0)[1]);
+    transfer.importBoard(itemAt(saveFile.mock.calls, 0)[1]);
     expect(store.all().map((marker) => marker.label)).toEqual(['Luz']);
     expect(store.groups().map((group) => group.name)).toEqual(['Line 1']);
   });

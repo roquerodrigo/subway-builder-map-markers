@@ -1,4 +1,4 @@
-import type { Mock } from 'vitest';
+import type { Mock, MockInstance } from 'vitest';
 
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -20,15 +20,22 @@ interface HookRecorder {
   registered: Map<string, (arg?: string) => void>;
 }
 
-function createStoreSpies() {
+interface StoreSpies {
+  resumeSavedGame: MockInstance<MarkerStore['resumeSavedGame']>;
+  startNewGame: MockInstance<MarkerStore['startNewGame']>;
+  store: MarkerStore;
+  sync: MockInstance<MarkerStore['sync']>;
+}
+
+function createStoreSpies(): StoreSpies {
   const store = new MarkerStore(
     new MarkerRepository(createModStorage()),
     new GameSession({}, null),
   );
 
   return {
-    resumeSavedGame: vi.spyOn(store, 'resumeSavedGame').mockImplementation(() => {}),
-    startNewGame: vi.spyOn(store, 'startNewGame').mockImplementation(() => {}),
+    resumeSavedGame: vi.spyOn(store, 'resumeSavedGame').mockImplementation(() => undefined),
+    startNewGame: vi.spyOn(store, 'startNewGame').mockImplementation(() => undefined),
     store,
     sync: vi.spyOn(store, 'sync').mockResolvedValue(undefined),
   };
@@ -49,7 +56,7 @@ function recordHooks(names: string[] = ALL_HOOKS): HookRecorder {
   };
 }
 
-let fixture: ReturnType<typeof createStoreSpies>;
+let fixture: StoreSpies;
 let onSynced: Mock<() => void>;
 
 beforeEach(() => {
@@ -139,7 +146,7 @@ describe('SaveScopeRegistrar', () => {
 
   it('re-renders the map only once the store has finished loading', async () => {
     const { hooks, registered } = recordHooks();
-    let finishSync = (): void => {};
+    let finishSync = (): void => undefined;
     fixture.sync.mockImplementation(
       () =>
         new Promise<void>((resolve) => {

@@ -1,17 +1,32 @@
-import type { MockInstance } from 'vitest';
+import type { Mock, MockInstance } from 'vitest';
 
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import type { FloatingPanelConfig } from '@/shared/game/SubwayBuilderApi';
+
 import { FloatingPanelRegistrar } from '@/infrastructure/ui/FloatingPanelRegistrar';
+
+import { itemAt } from '../../support/itemAt';
 
 const START_HOOKS = ['onGameInit', 'onGameLoaded', 'onCityLoad', 'onMapReady'];
 const ALL_HOOKS = [...START_HOOKS, 'onGameEnd'];
 
-function createHooksDouble() {
-  const callbacks = new Map<string, (argument?: string) => void>();
-  const hooks: Record<string, (callback: (argument?: string) => void) => void> = {};
+type HookCallback = (argument?: string) => void;
+
+interface HooksDouble {
+  callbacks: Map<string, HookCallback>;
+  hooks: Record<string, (callback: HookCallback) => void>;
+}
+
+interface UiDouble {
+  addFloatingPanel: Mock<(config: FloatingPanelConfig) => void>;
+}
+
+function createHooksDouble(): HooksDouble {
+  const callbacks = new Map<string, HookCallback>();
+  const hooks: HooksDouble['hooks'] = {};
   for (const name of ALL_HOOKS) {
-    hooks[name] = vi.fn((callback) => callbacks.set(name, callback));
+    hooks[name] = vi.fn((callback: HookCallback) => callbacks.set(name, callback));
   }
 
   return {
@@ -20,7 +35,7 @@ function createHooksDouble() {
   };
 }
 
-function createUiDouble() {
+function createUiDouble(): UiDouble {
   return { addFloatingPanel: vi.fn() };
 }
 
@@ -40,7 +55,7 @@ describe('FloatingPanelRegistrar register', () => {
     const render = vi.fn();
     new FloatingPanelRegistrar({ ui }, render, vi.fn()).register();
     expect(ui.addFloatingPanel).toHaveBeenCalledOnce();
-    const config = ui.addFloatingPanel.mock.calls[0][0];
+    const config = itemAt(ui.addFloatingPanel.mock.calls, 0)[0];
     expect(config.id).toBe('map-markers');
     expect(config.icon).toBe('MapPin');
     expect(config.title).toBe('Map Markers');

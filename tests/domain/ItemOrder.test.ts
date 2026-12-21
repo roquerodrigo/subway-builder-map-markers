@@ -6,8 +6,8 @@ function ids(items: { id: string }[]): string[] {
   return items.map((item) => item.id);
 }
 
-function list(...ids: string[]): { id: string }[] {
-  return ids.map((id) => ({ id }));
+function list(...names: string[]): { id: string }[] {
+  return names.map((id) => ({ id }));
 }
 
 describe('moveBefore', () => {

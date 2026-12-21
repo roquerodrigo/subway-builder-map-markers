@@ -2,6 +2,8 @@ import { describe, expect, it } from 'vitest';
 
 import { OPTIMAL_SPACING_FACTOR } from '@/domain/marker/Marker';
 
+import { itemAt } from '../support/itemAt';
+
 // The distance from an equilateral triangle's center to each of its corners,
 // computed from the corners rather than from the closed-form identity, so the
 // spacing factor is checked against real geometry.
@@ -14,7 +16,7 @@ function equilateralCircumradius(side: number): number {
   const centerX = corners.reduce((sum, corner) => sum + corner[0], 0) / corners.length;
   const centerY = corners.reduce((sum, corner) => sum + corner[1], 0) / corners.length;
 
-  return Math.hypot(corners[0][0] - centerX, corners[0][1] - centerY);
+  return Math.hypot(itemAt(corners, 0)[0] - centerX, itemAt(corners, 0)[1] - centerY);
 }
 
 describe('OPTIMAL_SPACING_FACTOR', () => {

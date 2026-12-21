@@ -1,3 +1,5 @@
+import type { Mock } from 'vitest';
+
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 
@@ -10,19 +12,27 @@ import type {
 import { h } from '@/infrastructure/ui/react';
 import { BackupSection } from '@/presentation/components/BackupSection';
 
+const NOTHING_IMPORTED: BoardImportOutcome = {
+  folders: 0,
+  markers: 0,
+  ok: true,
+};
+
+interface TransferDouble {
+  boardSize: Mock<() => number>;
+  exportBoard: Mock<() => BoardExportOutcome>;
+  importBoard: Mock<(contents: string) => BoardImportOutcome>;
+}
+
 function chooseFile(file: File): void {
   fireEvent.change(screen.getByLabelText('Markers file to import'), { target: { files: [file] } });
 }
 
 function renderSection(
   exported: BoardExportOutcome,
-  imported: BoardImportOutcome = {
-    folders: 0,
-    markers: 0,
-    ok: true,
-  },
+  imported: BoardImportOutcome = NOTHING_IMPORTED,
   boardSize = 0,
-) {
+): TransferDouble {
   const transfer = {
     boardSize: vi.fn(() => boardSize),
     exportBoard: vi.fn(() => exported),

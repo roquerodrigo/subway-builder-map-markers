@@ -9,6 +9,7 @@ import { MarkerLayer } from '@/infrastructure/map/MarkerLayer';
 
 import type { FakeGlMap } from './fakeGlMap';
 
+import { itemAt } from '../../support/itemAt';
 import { createFakeGlMap, MAP_RECT_LEFT, MAP_RECT_TOP } from './fakeGlMap';
 
 const OPEN: MarkerLayerView = {
@@ -179,13 +180,13 @@ describe('MarkerLayer', () => {
       );
       const badges = badgesOf(map);
       expect(badges).toHaveLength(2);
-      expect(badges[0].label.textContent).toBe('Alpha');
-      expect(badges[1].label.textContent).toBe('Beta');
+      expect(itemAt(badges, 0).label.textContent).toBe('Alpha');
+      expect(itemAt(badges, 1).label.textContent).toBe('Beta');
     });
 
     it('places each badge at the projected pixel of its position', () => {
       makeLayer().render([makeMarker({ position: [1, 2] })], null, OPEN);
-      expect(badgesOf(map)[0].root.style.transform).toBe('translate3d(100px, -200px, 0px)');
+      expect(itemAt(badgesOf(map), 0).root.style.transform).toBe('translate3d(100px, -200px, 0px)');
     });
 
     it('paints the badge with the marker color and its icon glyph', () => {
@@ -199,14 +200,14 @@ describe('MarkerLayer', () => {
         null,
         OPEN,
       );
-      const { badge } = badgesOf(map)[0];
+      const { badge } = itemAt(badgesOf(map), 0);
       expect(badge.style.background).toBe(asCssColor('#ef4444'));
       expect(badge.querySelectorAll('circle')).toHaveLength(2);
     });
 
     it('falls back to a known glyph when the icon is unknown', () => {
       makeLayer().render([makeMarker({ icon: 'not-a-real-icon' })], null, OPEN);
-      expect(badgesOf(map)[0].badge.querySelector('svg')).not.toBeNull();
+      expect(itemAt(badgesOf(map), 0).badge.querySelector('svg')).not.toBeNull();
     });
 
     it('fades the whole overlay to the requested opacity', () => {
@@ -229,7 +230,7 @@ describe('MarkerLayer', () => {
   describe('selection', () => {
     it('enlarges and rings the selected marker', () => {
       makeLayer().render([makeMarker({ color: '#ef4444' })], 'alpha', OPEN);
-      const { badge } = badgesOf(map)[0];
+      const { badge } = itemAt(badgesOf(map), 0);
       expect(badge.style.transform).toBe('translate(-50%, -50%) scale(1.14)');
       expect(badge.style.zIndex).toBe('2');
       expect(badge.style.boxShadow).toContain('rgba(239, 68, 68, 0.4)');
@@ -237,7 +238,7 @@ describe('MarkerLayer', () => {
 
     it('leaves an unselected marker plain', () => {
       makeLayer().render([makeMarker()], 'somebody-else', OPEN);
-      const { badge } = badgesOf(map)[0];
+      const { badge } = itemAt(badgesOf(map), 0);
       expect(badge.style.transform).toBe('translate(-50%, -50%)');
       expect(badge.style.zIndex).toBe('1');
     });
@@ -246,7 +247,7 @@ describe('MarkerLayer', () => {
   describe('labels', () => {
     it('shows the label of a named marker', () => {
       makeLayer().render([makeMarker({ label: 'Alpha' })], null, OPEN);
-      expect(badgesOf(map)[0].label.style.display).toBe('block');
+      expect(itemAt(badgesOf(map), 0).label.style.display).toBe('block');
     });
 
     it('hides every label while names are turned off', () => {
@@ -254,12 +255,12 @@ describe('MarkerLayer', () => {
         opacity: 1,
         showLabels: false,
       });
-      expect(badgesOf(map)[0].label.style.display).toBe('none');
+      expect(itemAt(badgesOf(map), 0).label.style.display).toBe('none');
     });
 
     it('hides the label of a marker whose name is only whitespace', () => {
       makeLayer().render([makeMarker({ label: '   ' })], null, OPEN);
-      const { label } = badgesOf(map)[0];
+      const { label } = itemAt(badgesOf(map), 0);
       expect(label.style.display).toBe('none');
       expect(label.textContent).toBe('');
     });
@@ -276,7 +277,7 @@ describe('MarkerLayer', () => {
     it('reuses the existing element when a marker changes', () => {
       const layer = makeLayer();
       layer.render([makeMarker({ color: '#ef4444' })], null, OPEN);
-      const before = badgesOf(map)[0].root;
+      const before = itemAt(badgesOf(map), 0).root;
       layer.render(
         [
           makeMarker({
@@ -287,7 +288,7 @@ describe('MarkerLayer', () => {
         null,
         OPEN,
       );
-      const after = badgesOf(map)[0];
+      const after = itemAt(badgesOf(map), 0);
       expect(after.root).toBe(before);
       expect(after.badge.style.background).toBe(asCssColor('#22c55e'));
       expect(after.label.textContent).toBe('Renamed');
@@ -298,7 +299,7 @@ describe('MarkerLayer', () => {
       layer.render([makeMarker(), makeMarker({ id: 'beta' })], null, OPEN);
       layer.render([makeMarker({ id: 'beta' })], null, OPEN);
       expect(badgesOf(map)).toHaveLength(1);
-      expect(badgesOf(map)[0].label.textContent).toBe('Alpha');
+      expect(itemAt(badgesOf(map), 0).label.textContent).toBe('Alpha');
     });
 
     it('drops the badges of markers that are gone', () => {
@@ -314,7 +315,7 @@ describe('MarkerLayer', () => {
       makeLayer().render([makeMarker({ position: [1, 2] })], null, OPEN);
       map.pan(10, 5);
       map.emit('move');
-      expect(badgesOf(map)[0].root.style.transform).toBe('translate3d(110px, -195px, 0px)');
+      expect(itemAt(badgesOf(map), 0).root.style.transform).toBe('translate3d(110px, -195px, 0px)');
     });
 
     it('ignores a marker that has no element yet when the map moves', () => {
@@ -335,7 +336,7 @@ describe('MarkerLayer', () => {
       layer.render([makeMarker()], null, OPEN);
       layer.setInteractive(true);
       expect(overlayOf(map).style.zIndex).toBe('10');
-      const { badge } = badgesOf(map)[0];
+      const { badge } = itemAt(badgesOf(map), 0);
       expect(badge.style.pointerEvents).toBe('auto');
       expect(badge.style.cursor).toBe('grab');
     });
@@ -346,7 +347,7 @@ describe('MarkerLayer', () => {
       layer.render([makeMarker()], null, OPEN);
       layer.setInteractive(false);
       expect(overlayOf(map).style.zIndex).toBe('3');
-      const { badge } = badgesOf(map)[0];
+      const { badge } = itemAt(badgesOf(map), 0);
       expect(badge.style.pointerEvents).toBe('none');
       expect(badge.style.cursor).toBe('default');
     });
@@ -355,14 +356,14 @@ describe('MarkerLayer', () => {
       makeLayer().render([makeMarker()], null, OPEN);
       expect(overlayOf(map).style.zIndex).toBe('3');
       expect(overlayOf(map).style.pointerEvents).toBe('none');
-      expect(badgesOf(map)[0].badge.style.pointerEvents).toBe('none');
+      expect(itemAt(badgesOf(map), 0).badge.style.pointerEvents).toBe('none');
     });
 
     it('creates a later badge already interactive when the panel is open', () => {
       const layer = makeLayer();
       layer.setInteractive(true);
       layer.render([makeMarker()], null, OPEN);
-      expect(badgesOf(map)[0].badge.style.pointerEvents).toBe('auto');
+      expect(itemAt(badgesOf(map), 0).badge.style.pointerEvents).toBe('auto');
       expect(overlayOf(map).style.zIndex).toBe('10');
     });
 
@@ -404,7 +405,9 @@ describe('MarkerLayer', () => {
       currentMap = replacement;
       layer.render([makeMarker()], null, OPEN);
       expect(badgesOf(replacement)).toHaveLength(1);
-      expect(badgesOf(replacement)[0].root.style.transform).toBe('translate3d(100px, -200px, 0px)');
+      expect(itemAt(badgesOf(replacement), 0).root.style.transform).toBe(
+        'translate3d(100px, -200px, 0px)',
+      );
     });
 
     it('moves the move listener onto the new map', () => {
@@ -450,7 +453,7 @@ describe('MarkerLayer', () => {
     } {
       layer.setInteractive(true);
       layer.render(markers, null, OPEN);
-      const parts = badgesOf(map)[0];
+      const parts = itemAt(badgesOf(map), 0);
 
       return {
         badge: parts.badge,
@@ -599,7 +602,7 @@ describe('MarkerLayer', () => {
       layer.setInteractive(true);
       layer.render([makeMarker()], null, OPEN);
 
-      return badgesOf(map)[0].badge;
+      return itemAt(badgesOf(map), 0).badge;
     }
 
     it('selects the marker when the pointer does not move', () => {
@@ -646,7 +649,7 @@ describe('MarkerLayer', () => {
       layer.setInteractive(true);
       layer.render([makeMarker()], null, OPEN);
 
-      return badgesOf(map)[0].badge;
+      return itemAt(badgesOf(map), 0).badge;
     }
 
     it('disables the map pan for the duration of the drag', () => {
@@ -688,7 +691,7 @@ describe('MarkerLayer', () => {
       const layer = makeLayer();
       layer.setInteractive(true);
       layer.render([makeMarker()], null, OPEN);
-      const badge = badgesOf(map)[0].badge;
+      const badge = itemAt(badgesOf(map), 0).badge;
       pressOn(badge, {
         clientX: 100,
         clientY: 100,
@@ -713,7 +716,7 @@ describe('MarkerLayer', () => {
     it('ignores a press while the panel is closed', () => {
       const layer = makeLayer();
       layer.render([makeMarker()], null, OPEN);
-      pressOn(badgesOf(map)[0].badge, {
+      pressOn(itemAt(badgesOf(map), 0).badge, {
         clientX: 100,
         clientY: 100,
       });
@@ -769,7 +772,7 @@ describe('MarkerLayer', () => {
       const layer = makeLayer({ snapPosition });
       layer.setInteractive(true);
       layer.render([makeMarker()], null, OPEN);
-      const { badge, root } = badgesOf(map)[0];
+      const { badge, root } = itemAt(badgesOf(map), 0);
       pressOn(badge, {
         clientX: 120,
         clientY: 10,
@@ -791,7 +794,7 @@ describe('MarkerLayer', () => {
       });
       layer.setInteractive(true);
       layer.render([makeMarker()], null, OPEN);
-      const { badge } = badgesOf(map)[0];
+      const { badge } = itemAt(badgesOf(map), 0);
       pressOn(badge, {
         clientX: 120,
         clientY: 10,

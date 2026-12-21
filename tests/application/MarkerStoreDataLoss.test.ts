@@ -7,10 +7,12 @@ import { MarkerStore } from '@/application/MarkerStore';
 import { MarkerRepository } from '@/infrastructure/persistence/MarkerRepository';
 import { createModStorage } from '@/infrastructure/persistence/ModStorage';
 
+import { itemAt } from '../support/itemAt';
+
 interface Session {
-  cityCode(): null | string;
-  saveId(): null | string;
-  sessionId(): null | string;
+  cityCode: () => null | string;
+  saveId: () => null | string;
+  sessionId: () => null | string;
 }
 
 const PERSIST_DEBOUNCE_MS = 250;
@@ -237,7 +239,7 @@ describe('MarkerStore data loss', () => {
     await store.sync();
 
     store.add([-46.6, -23.6]);
-    store.update(store.all()[0].id, { label: 'drawn without a city' });
+    store.update(itemAt(store.all(), 0).id, { label: 'drawn without a city' });
     expect(labels(store)).toEqual(['drawn without a city']);
 
     state.save = '/saves/_auto__FIRST.metro';
@@ -260,7 +262,7 @@ describe('MarkerStore data loss', () => {
     await store.sync();
 
     store.add([-46.6, -23.6]);
-    store.update(store.all()[0].id, { label: 'renamed just now' });
+    store.update(itemAt(store.all(), 0).id, { label: 'renamed just now' });
 
     state.save = '/saves/_auto__FIRST.metro';
     await store.sync();
@@ -285,10 +287,10 @@ describe('MarkerStore data loss', () => {
 
     await store.sync();
     store.add([-46.6, -23.6]);
-    store.update(store.all()[0].id, { label: 'keep me' });
+    store.update(itemAt(store.all(), 0).id, { label: 'keep me' });
     await vi.advanceTimersByTimeAsync(PERSIST_DEBOUNCE_MS);
 
-    store.update(store.all()[0].id, { label: 'renamed within the window' });
+    store.update(itemAt(store.all(), 0).id, { label: 'renamed within the window' });
     await store.sync();
     await vi.advanceTimersByTimeAsync(PERSIST_DEBOUNCE_MS);
 

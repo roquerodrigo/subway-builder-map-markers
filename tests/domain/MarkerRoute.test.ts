@@ -5,6 +5,8 @@ import type { Marker } from '@/domain/marker/Marker';
 
 import { markerRoutes } from '@/domain/route/MarkerRoute';
 
+import { itemAt } from '../support/itemAt';
+
 function makeGroup(overrides: Partial<MarkerGroup> = {}): MarkerGroup {
   return {
     color: null,
@@ -69,11 +71,11 @@ describe('markerRoutes', () => {
     ];
     const routes = markerRoutes(markers, groups);
     expect(routes.map((route) => route.groupId)).toEqual(['line-1', 'line-2']);
-    expect(routes[0].points).toEqual([
+    expect(itemAt(routes, 0).points).toEqual([
       [1, 1],
       [2, 2],
     ]);
-    expect(routes[1].points).toEqual([
+    expect(itemAt(routes, 1).points).toEqual([
       [5, 5],
       [6, 6],
     ]);
@@ -119,7 +121,7 @@ describe('markerRoutes', () => {
   it('skips an id whose marker is gone', () => {
     const group = makeGroup({ markerIds: ['a', 'removed', 'b'] });
     const markers = [makeMarker('a'), makeMarker('b', { position: [1, 1] })];
-    expect(markerRoutes(markers, [group])[0].points).toEqual([
+    expect(itemAt(markerRoutes(markers, [group]), 0).points).toEqual([
       [0, 0],
       [1, 1],
     ]);
@@ -142,11 +144,11 @@ describe('markerRoutes', () => {
       makeMarker('b', { position: [-1, -1] }),
     ];
     const routes = markerRoutes(markers, groups);
-    expect(routes[0].points).toEqual([
+    expect(itemAt(routes, 0).points).toEqual([
       [0, 0],
       [1, 1],
     ]);
-    expect(routes[1].points).toEqual([
+    expect(itemAt(routes, 1).points).toEqual([
       [0, 0],
       [-1, -1],
     ]);
@@ -165,7 +167,7 @@ describe('markerRoutes', () => {
           position: [1, 1],
         }),
       ];
-      expect(markerRoutes(markers, [group])[0].color).toBe('#22c55e');
+      expect(itemAt(markerRoutes(markers, [group]), 0).color).toBe('#22c55e');
     });
 
     it('falls back to the first marker color when the folder has none', () => {
@@ -176,7 +178,7 @@ describe('markerRoutes', () => {
           position: [1, 1],
         }),
       ];
-      expect(markerRoutes(markers, [makeGroup({ markerIds: ['a', 'b'] })])[0].color).toBe(
+      expect(itemAt(markerRoutes(markers, [makeGroup({ markerIds: ['a', 'b'] })]), 0).color).toBe(
         '#3b82f6',
       );
     });

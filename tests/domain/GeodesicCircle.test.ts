@@ -2,6 +2,8 @@ import { describe, expect, it } from 'vitest';
 
 import { geodesicCircle } from '@/domain/marker/GeodesicCircle';
 
+import { itemAt } from '../support/itemAt';
+
 // Metres between two lng/lat points, independent of the implementation under test.
 function haversineMeters(a: [number, number], b: [number, number]): number {
   const toRad = (degrees: number): number => (degrees * Math.PI) / 180;
@@ -45,6 +47,8 @@ describe('geodesicCircle', () => {
     const center: [number, number] = [0, 0];
     const small = geodesicCircle(center, 100);
     const large = geodesicCircle(center, 2000);
-    expect(haversineMeters(center, small[0])).toBeLessThan(haversineMeters(center, large[0]));
+    expect(haversineMeters(center, itemAt(small, 0))).toBeLessThan(
+      haversineMeters(center, itemAt(large, 0)),
+    );
   });
 });

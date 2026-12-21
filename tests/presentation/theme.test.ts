@@ -17,6 +17,6 @@ describe('theme', () => {
   });
 
   it('draws the selection ring inset so the scrolling list cannot clip it', () => {
-    expect(selectedCardStyle('#3b82f6').boxShadow.startsWith('inset ')).toBe(true);
+    expect(selectedCardStyle('#3b82f6').boxShadow?.startsWith('inset ')).toBe(true);
   });
 });

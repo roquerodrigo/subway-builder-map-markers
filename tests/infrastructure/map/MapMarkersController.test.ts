@@ -3,7 +3,6 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { MarkerGroup } from '@/domain/group/MarkerGroup';
 import type { MarkerSettings } from '@/domain/settings/MarkerSettings';
 import type { RoadNamer } from '@/infrastructure/game/RoadNamer';
-import type { SettingsRepository } from '@/infrastructure/persistence/SettingsRepository';
 import type { SubwayBuilderApi } from '@/shared/game/SubwayBuilderApi';
 
 import { MarkerStore } from '@/application/MarkerStore';
@@ -13,10 +12,12 @@ import { DEFAULT_SETTINGS } from '@/domain/settings/MarkerSettings';
 import { MapMarkersController } from '@/infrastructure/map/MapMarkersController';
 import { MarkerRepository } from '@/infrastructure/persistence/MarkerRepository';
 import { createModStorage } from '@/infrastructure/persistence/ModStorage';
+import { SettingsRepository } from '@/infrastructure/persistence/SettingsRepository';
 import { GameSession } from '@/infrastructure/store/GameSession';
 
 import type { FakeGlMap } from './fakeGlMap';
 
+import { itemAt } from '../../support/itemAt';
 import { createFakeGlMap, MAP_RECT_LEFT, MAP_RECT_TOP } from './fakeGlMap';
 
 interface RouteFeature {
@@ -24,21 +25,24 @@ interface RouteFeature {
   properties: { color: string; groupId: string; role: string };
 }
 
-function badgeRootsOf(map: FakeGlMap): HTMLElement[] {
-  return Array.from(overlayOf(map).children) as HTMLElement[];
-}
-
 // Kept in memory so a debounced write can never outlive its test and leak into the
 // settings the next one loads.
-function createSettingsRepository(initial: MarkerSettings): SettingsRepository {
-  let stored = initial;
+class InMemorySettingsRepository extends SettingsRepository {
+  constructor(private stored: MarkerSettings) {
+    super();
+  }
 
-  return {
-    load: (): MarkerSettings => stored,
-    save: (settings: MarkerSettings): void => {
-      stored = settings;
-    },
-  };
+  override load(): MarkerSettings {
+    return this.stored;
+  }
+
+  override save(settings: MarkerSettings): void {
+    this.stored = settings;
+  }
+}
+
+function badgeRootsOf(map: FakeGlMap): HTMLElement[] {
+  return Array.from(overlayOf(map).children) as HTMLElement[];
 }
 
 // Metres between two lng/lat points, independent of the geometry under test.
@@ -81,10 +85,10 @@ describe('MapMarkersController', () => {
   ): void {
     map = createFakeGlMap({ scale: options.scale });
     currentMap = map;
-    api = { utils: { getMap: (): unknown => currentMap } };
+    api = { utils: { getMap: () => currentMap } };
     store = new MarkerStore(new MarkerRepository(createModStorage()), new GameSession(api, null));
     settings = new SettingsStore(
-      createSettingsRepository({
+      new InMemorySettingsRepository({
         ...DEFAULT_SETTINGS,
         ...options.settings,
       }),
@@ -145,7 +149,7 @@ describe('MapMarkersController', () => {
       store.add([1, 2]);
       controller.start();
       settings.update({ showLabels: false });
-      const label = badgeRootsOf(map)[0].children[1] as HTMLElement;
+      const label = itemAt(badgeRootsOf(map), 0).children[1] as HTMLElement;
       expect(label.style.display).toBe('none');
     });
 
@@ -188,8 +192,8 @@ describe('MapMarkersController', () => {
         },
       });
       expect(store.all()).toHaveLength(1);
-      expect(store.all()[0].position).toEqual([5, 6]);
-      expect(store.selected()).toBe(store.all()[0].id);
+      expect(itemAt(store.all(), 0).position).toEqual([5, 6]);
+      expect(store.selected()).toBe(itemAt(store.all(), 0).id);
     });
 
     it('disarms itself once the marker is placed', () => {
@@ -383,7 +387,7 @@ describe('MapMarkersController', () => {
     }
 
     function firstBadge(): HTMLElement {
-      return badgeRootsOf(map)[0].children[0] as HTMLElement;
+      return itemAt(badgeRootsOf(map), 0).children[0] as HTMLElement;
     }
 
     it('selects the marker whose badge is clicked', () => {
@@ -407,7 +411,7 @@ describe('MapMarkersController', () => {
           pointerId: 1,
         }),
       );
-      expect(store.selected()).toBe(store.all()[0].id);
+      expect(store.selected()).toBe(itemAt(store.all(), 0).id);
     });
 
     // The store is what the panel reads, so it has to follow the drag live rather
@@ -435,8 +439,8 @@ describe('MapMarkersController', () => {
         }),
       );
       flushFrames();
-      expect(store.all()[0].position).toEqual([5, -3]);
-      expect(store.all()[0].id).toBe(marker.id);
+      expect(itemAt(store.all(), 0).position).toEqual([5, -3]);
+      expect(itemAt(store.all(), 0).id).toBe(marker.id);
     });
   });
 
@@ -455,7 +459,7 @@ describe('MapMarkersController', () => {
       const dragged = store.add([0.01, 0]);
       controller.start();
       controller.setPanelOpen(true);
-      const badge = badgeRootsOf(map)[1].children[0] as HTMLElement;
+      const badge = itemAt(badgeRootsOf(map), 1).children[0] as HTMLElement;
       badge.dispatchEvent(
         new PointerEvent('pointerdown', {
           bubbles: true,
@@ -515,7 +519,7 @@ describe('MapMarkersController', () => {
         settings: { snapToSpacing: true },
       });
       dragOntoTheRing();
-      expect(store.selected()).toBe(store.all()[1].id);
+      expect(store.selected()).toBe(itemAt(store.all(), 1).id);
     });
   });
 
@@ -648,7 +652,7 @@ describe('MapMarkersController', () => {
           lng: 0,
         },
       });
-      expect(store.all()[0].label).toBe('Av Paulista');
+      expect(itemAt(store.all(), 0).label).toBe('Av Paulista');
     });
 
     it('reads the player s naming scheme as soon as placement is armed', () => {
@@ -668,7 +672,7 @@ describe('MapMarkersController', () => {
           lng: 0,
         },
       });
-      expect(store.all()[0].label).toBe('Marker 1');
+      expect(itemAt(store.all(), 0).label).toBe('Marker 1');
     });
 
     it('takes the colour of the folder it lands on', () => {
@@ -685,7 +689,7 @@ describe('MapMarkersController', () => {
           lng: 0.5,
         },
       });
-      expect(store.all()[2].color).toBe('#22c55e');
+      expect(itemAt(store.all(), 2).color).toBe('#22c55e');
     });
 
     // Placed while a folder is open in the panel: it belongs to that folder even
@@ -705,8 +709,8 @@ describe('MapMarkersController', () => {
           lng: 5,
         },
       });
-      const placed = store.all()[2];
-      expect(store.groups()[0].markerIds).toContain(placed.id);
+      const placed = itemAt(store.all(), 2);
+      expect(itemAt(store.groups(), 0).markerIds).toContain(placed.id);
       expect(placed.color).toBe('#22c55e');
     });
 
@@ -725,7 +729,7 @@ describe('MapMarkersController', () => {
           lng: 5,
         },
       });
-      expect(store.groups()[0].markerIds).toHaveLength(2);
+      expect(itemAt(store.groups(), 0).markerIds).toHaveLength(2);
     });
   });
 
@@ -743,11 +747,11 @@ describe('MapMarkersController', () => {
           lng: 0.5,
         },
       });
-      const placed = store.all()[2];
-      expect(store.groups()[0].markerIds).toContain(placed.id);
+      const placed = itemAt(store.all(), 2);
+      expect(itemAt(store.groups(), 0).markerIds).toContain(placed.id);
       // Between the two stops it was dropped between, not tacked onto the end.
-      expect(store.groups()[0].markerIds.indexOf(placed.id)).toBe(1);
-      expect(group.id).toBe(store.groups()[0].id);
+      expect(itemAt(store.groups(), 0).markerIds.indexOf(placed.id)).toBe(1);
+      expect(group.id).toBe(itemAt(store.groups(), 0).id);
     });
 
     it('leaves a marker dropped away from every line unattached', () => {
@@ -763,7 +767,7 @@ describe('MapMarkersController', () => {
           lng: 0.5,
         },
       });
-      expect(store.groups()[0].markerIds).toHaveLength(2);
+      expect(itemAt(store.groups(), 0).markerIds).toHaveLength(2);
     });
 
     it('leaves it unattached while the lines are turned off', () => {
@@ -780,7 +784,7 @@ describe('MapMarkersController', () => {
           lng: 0.5,
         },
       });
-      expect(store.groups()[0].markerIds).toHaveLength(2);
+      expect(itemAt(store.groups(), 0).markerIds).toHaveLength(2);
     });
 
     // A hidden folder isn't on the map, so a marker can't land on its line.
@@ -798,7 +802,7 @@ describe('MapMarkersController', () => {
           lng: 0.5,
         },
       });
-      expect(store.groups()[0].markerIds).toHaveLength(2);
+      expect(itemAt(store.groups(), 0).markerIds).toHaveLength(2);
     });
   });
 
@@ -835,7 +839,7 @@ describe('MapMarkersController', () => {
       map.zoom = 11.5;
       map.emit('move');
       expect(overlayOf(map).style.display).toBe('');
-      expect((badgeRootsOf(map)[0].children[1] as HTMLElement).style.display).toBe('none');
+      expect((itemAt(badgeRootsOf(map), 0).children[1] as HTMLElement).style.display).toBe('none');
     });
 
     it('keeps the folder line while the badges are gone', () => {
@@ -861,10 +865,10 @@ describe('MapMarkersController', () => {
       controller.start();
       controller.setPanelOpen(true); // badges only take clicks while the panel is open
       store.select(null);
-      const badge = badgeRootsOf(map)[0].children[0] as HTMLElement;
+      const badge = itemAt(badgeRootsOf(map), 0).children[0] as HTMLElement;
       badge.dispatchEvent(new MouseEvent('pointerdown', { bubbles: true }));
       window.dispatchEvent(new MouseEvent('pointerup', { bubbles: true }));
-      expect(store.selected()).toBe(store.all()[0].id);
+      expect(store.selected()).toBe(itemAt(store.all(), 0).id);
     });
   });
 
@@ -876,11 +880,11 @@ describe('MapMarkersController', () => {
         [5, 6],
       ]);
       controller.start();
-      const drawn = routeFeatures()[0].geometry.coordinates;
+      const drawn = itemAt(routeFeatures(), 0).geometry.coordinates;
       // The line starts and ends at the ends of the first and last platforms, so it
       // runs past the markers rather than stopping on them.
-      expect(drawn[0][0]).toBeLessThan(1);
-      expect(drawn.at(-1)[0]).toBeGreaterThan(5);
+      expect(itemAt(drawn, 0)[0]).toBeLessThan(1);
+      expect(itemAt(drawn, -1)[0]).toBeGreaterThan(5);
       // Curved, so it carries far more points than the three markers it runs through.
       expect(drawn.length).toBeGreaterThan(3);
     });
@@ -902,11 +906,11 @@ describe('MapMarkersController', () => {
         [3, 4],
       ]);
       controller.start();
-      store.update(store.all()[1].id, { position: [9, 9] });
-      const drawn = routeFeatures()[0].geometry.coordinates;
-      expect(drawn.at(-1)[0]).toBeGreaterThan(8.9);
-      expect(drawn.at(-1)[1]).toBeGreaterThan(8.9);
-      expect(routeFeatures()[0].properties.groupId).toBe(group.id);
+      store.update(itemAt(store.all(), 1).id, { position: [9, 9] });
+      const drawn = itemAt(routeFeatures(), 0).geometry.coordinates;
+      expect(itemAt(drawn, -1)[0]).toBeGreaterThan(8.9);
+      expect(itemAt(drawn, -1)[1]).toBeGreaterThan(8.9);
+      expect(itemAt(routeFeatures(), 0).properties.groupId).toBe(group.id);
     });
 
     it('leaves markers outside every folder unconnected', () => {

@@ -66,7 +66,7 @@ describe('withLegacyReads', () => {
         shared: 1,
       }),
     );
-    expect((await storage.keys()).sort()).toEqual(['old', 'recent', 'shared']);
+    expect((await storage.keys()).toSorted()).toEqual(['old', 'recent', 'shared']);
   });
 
   it('writes only to the new home', async () => {
