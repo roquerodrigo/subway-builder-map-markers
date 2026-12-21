@@ -22,6 +22,7 @@
   "devDependencies": {
     "@roquerodrigo/lint-config": "^1.2.0",
     "@testing-library/react": "^16.3.3",
+    "@types/node": "^26.6.12",
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
     "@vitest/coverage-v8": "^5.1.2",

@@ -14,12 +14,17 @@ import { readFileSync } from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 
-const dataDir =
-  process.env.SB_DATA_DIR ||
-  path.join(os.homedir(), 'Library', 'Application Support', 'metro-maker4');
+import { environmentValue } from './environment.mjs';
+import { recordOf } from './unknown-record.mjs';
+
+const dataDir = environmentValue(
+  'SB_DATA_DIR',
+  path.join(os.homedir(), 'Library', 'Application Support', 'metro-maker4'),
+);
+/** @type {Readonly<Record<string, unknown>>} */
 let discovery;
 try {
-  discovery = JSON.parse(readFileSync(path.join(dataDir, 'control.json'), 'utf8'));
+  discovery = recordOf(JSON.parse(readFileSync(path.join(dataDir, 'control.json'), 'utf8')));
 } catch {
   console.error('no control.json — launch the game with `npm run debug` (it passes --control)');
   process.exit(1);
@@ -30,27 +35,31 @@ if (!command) {
   console.error("usage: control.mjs --status | --tools | <tool> ['<json params>']");
   process.exit(1);
 }
+const port = String(discovery.port);
 const headers = {
-  Authorization: `Bearer ${discovery.token}`,
+  Authorization: `Bearer ${String(discovery.token)}`,
   'Content-Type': 'application/json',
 };
-const base = `http://127.0.0.1:${discovery.port}`;
+const base = `http://127.0.0.1:${port}`;
 
 try {
   if (command === '--status') {
     console.log(await (await fetch(`${base}/status`, { headers })).text());
   } else {
     const method = command === '--tools' ? 'list_tools' : command;
+    /** @type {unknown} */
+    const params = rawParams ? JSON.parse(rawParams) : {};
     const response = await fetch(`${base}/rpc`, {
       body: JSON.stringify({
         method,
-        params: rawParams ? JSON.parse(rawParams) : {},
+        params,
       }),
       headers,
       method: 'POST',
     });
-    const reply = await response.json();
-    if (!reply.ok) {
+    const reply = recordOf(await response.json());
+    const succeeded = Boolean(reply.ok);
+    if (!succeeded) {
       console.error(reply.error);
       process.exit(1);
     }
@@ -58,8 +67,8 @@ try {
   }
 } catch (error) {
   console.error(
-    `control server unreachable on :${discovery.port} — is the game running via \`npm run debug\`?`,
-    error.message,
+    `control server unreachable on :${port} — is the game running via \`npm run debug\`?`,
+    error instanceof Error ? error.message : error,
   );
   process.exit(1);
 }
