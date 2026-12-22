@@ -94,10 +94,13 @@ function candidateStarts(count: number): number[] {
 }
 
 function distancesBetween(points: Coordinate[]): DistanceBetween {
-  const table = points.map((from) => points.map((to) => planarDistance(from, to)));
+  // One flat table: 2-opt reads it millions of times, and nested rows double the time of a sort.
+  const table = Float64Array.from(
+    points.flatMap((from) => points.map((to) => planarDistance(from, to))),
+  );
 
   return (from, to) => {
-    const distance = table[from]?.[to];
+    const distance = table[from * points.length + to];
     if (distance === undefined) {
       throw new RangeError(`no distance between the points ${from} and ${to}`);
     }
